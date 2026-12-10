@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store | Kabungto.ph</title>
+<style>
+  :root{
+    --theme:#c2571a;            /* the store's own color, set from STORE.theme */
+    --theme-soft:#fbeee5;
+    --green:#1f5e3b; --cream:#f7f3ea; --ink:#1d2420; --muted:#5f6b64; --line:#e3ddd0;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:880px;margin:0 auto;padding:0 18px}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center}
+
+  /* Thin Kabungto bar */
+  .kbar{background:#fff;border-bottom:1px solid var(--line);font-size:13px}
+  .kbar .wrap{display:flex;align-items:center;gap:10px;height:46px}
+  .kbar b{color:var(--green)}
+  .kbar .back{margin-left:auto;color:var(--green);font-weight:600}
+
+  /* 1. Cover */
+  .cover{height:220px;position:relative}
+  .cover .img{position:absolute;inset:0;font-size:13px}
+
+  /* 2. Identity */
+  .id{background:#fff;border-bottom:1px solid var(--line)}
+  .id .wrap{display:flex;gap:16px;align-items:flex-end;padding-bottom:18px}
+  .logo{position:relative;z-index:2;flex:none;width:96px;height:96px;border-radius:20px;border:4px solid #fff;margin-top:-48px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:11px;background-color:var(--theme-soft)}
+  .name h1{font-size:26px;letter-spacing:-.4px;line-height:1.15}
+  .name p{color:var(--muted);margin-top:2px}
+
+  /* 3. Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+  .chip.open{background:#e3f4e8;border-color:#bfe3c9;color:#1d6b3a}
+  .chip.closed{background:#fbe6e3;border-color:#f1c9c4;color:#a3352a}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+  /* 4. Actions */
+  .actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:16px}
+  .act{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:12px;font-weight:700;font-size:15px;border:1.5px solid var(--theme);color:var(--theme);background:#fff}
+  .act.main{background:var(--theme);color:#fff}
+
+  section{margin-top:26px}
+  h2{font-size:19px;letter-spacing:-.2px;margin-bottom:12px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+
+  /* 5. Menu */
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+  .tab{flex:none;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;background:#fff;border:1px solid var(--line)}
+  .tab.on{background:var(--theme);border-color:var(--theme);color:#fff}
+  .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .item .img{height:110px}
+  .item div.b{padding:10px 12px}
+  .item b{display:block;font-size:14.5px}
+  .item .price{color:var(--theme);font-weight:800;margin-top:2px}
+  .item.out{opacity:.55}
+  .sold{display:inline-block;font-size:11px;font-weight:700;background:#eee;color:#666;padding:2px 7px;border-radius:6px;margin-top:4px}
+  .cat{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 8px}
+  .cat:first-child{margin-top:0}
+  .boards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .boards .img{height:200px;border-radius:12px}
+
+  /* 6. Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .gallery .img{aspect-ratio:1;border-radius:10px}
+
+  /* 7-8. About + hours */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .hours{width:100%;border-collapse:collapse;font-size:14px}
+  .hours td{padding:6px 0;border-top:1px solid var(--line)}
+  .hours tr:first-child td{border-top:0}
+  .hours td:last-child{text-align:right;color:var(--muted)}
+  .hours tr.today td{font-weight:700;color:var(--theme)}
+  .map{height:150px;border-radius:10px;margin-top:12px}
+  .addr{font-size:14px;margin-top:10px}
+
+  /* 9. Footer */
+  footer{margin-top:34px;background:#fff;border-top:1px solid var(--line);padding:20px 0;font-size:13px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+  footer b{color:var(--green)}
+
+  @media (max-width:640px){
+    .cover{height:160px}
+    .logo{width:78px;height:78px;margin-top:-39px;border-radius:16px}
+    .name h1{font-size:22px}
+    .actions{grid-template-columns:1fr 1fr}
+    .act.main{grid-column:1/-1}
+    .menu{grid-template-columns:1fr 1fr}
+    .item .img{height:96px}
+    .gallery{grid-template-columns:repeat(4,1fr);gap:6px}
+    .two{grid-template-columns:1fr}
+    .boards .img{height:150px}
+  }
+</style>
+</head>
+<body>
+
+<div class="kbar"><div class="wrap">
+  <b>Kabungto.ph</b> <span>&middot; <span id="k-town"></span> store</span>
+  <a class="back" href="index.html">&larr; Back to <span id="k-town2"></span></a>
+</div></div>
+
+<div class="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
+
+<div class="id"><div class="wrap">
+  <div class="logo img">Store<br>logo</div>
+  <div class="name"><h1 id="s-name"></h1><p id="s-tag"></p></div>
+</div></div>
+
+<div class="wrap">
+  <div class="chips" id="chips"></div>
+
+  <div class="actions">
+    <a class="act main" id="a-msg" href="#">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.5 5.5 3.8 7.2V22l3.5-1.9c.9.3 1.8.4 2.7.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4l-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z" fill="currentColor"/></svg>
+      Order via Messenger</a>
+    <a class="act" id="a-call" href="#">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
+      Call</a>
+    <a class="act" id="a-map" href="#">
+      <svg width="16" height="18" viewBox="0 0 12 14"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="currentColor"/></svg>
+      Directions</a>
+  </div>
+
+  <section id="sec-menu">
+    <h2>Menu</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="menu"></div>
+  </section>
+
+  <section id="sec-boards">
+    <h2>Menu photos</h2>
+    <div class="boards"><div class="img">Photo of menu board</div><div class="img">Photo of menu board</div></div>
+  </section>
+
+  <section id="sec-gallery">
+    <h2>Gallery</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="two">
+    <div class="panel" id="sec-about"><h2>About us</h2><p id="s-about"></p></div>
+    <div class="panel">
+      <h2>Hours &amp; location</h2>
+      <table class="hours" id="hours"></table>
+      <p class="addr" id="s-addr"></p>
+      <div class="map img">Map placeholder</div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <span>Store page on <b>Kabungto.ph</b> &middot; <span id="k-town3"></span>, <span id="k-prov"></span></span>
+  <span>Own a store? Get your own page &middot; Report wrong info</span>
+</div></footer>
+
+<script>
+/* ===== STORE DATA =====
+   This is everything an owner can change. Later it will come from the
+   owner's dashboard (Supabase). For now it is sample data. */
+const STORE = {
+  town: "Dagami", province: "Leyte",
+  name: "[Sample Carinderia]",
+  tagline: "Lutong bahay, every day",
+  category: "Carinderia",
+  barangay: "[Barangay]",
+  theme: "#c2571a",                 // owner picks from a few colors
+  messenger: "https://m.me/[page]",
+  phone: "09XX-XXX-XXXX",
+  address: "[Street], [Barangay], Dagami, Leyte",
+  about: "[Short story of the store: who runs it, since when, what you're known for. Two or three sentences.]",
+  hours: { Mon:"6:00 AM–8:00 PM", Tue:"6:00 AM–8:00 PM", Wed:"6:00 AM–8:00 PM", Thu:"6:00 AM–8:00 PM",
+           Fri:"6:00 AM–8:00 PM", Sat:"6:00 AM–9:00 PM", Sun:"Closed" },
+  menu: [
+    { cat:"Ulam",   items:[ {n:"[Adobo]",p:60}, {n:"[Sinigang]",p:70}, {n:"[Pinakbet]",p:55,out:true} ] },
+    { cat:"Rice & Extras", items:[ {n:"[Rice]",p:15}, {n:"[Egg]",p:20} ] },
+    { cat:"Drinks", items:[ {n:"[Softdrinks]",p:25}, {n:"[Iced tea]",p:20}, {n:"[Bottled water]",p:15} ] }
+  ],
+  gallery: 8,
+  show: { boards:true, gallery:true, about:true }   // owner can hide sections
+};
+
+/* ===== Render (do not edit below for normal changes) ===== */
+const $ = id => document.getElementById(id);
+const root = document.documentElement.style;
+root.setProperty("--theme", STORE.theme);
+root.setProperty("--theme-soft", STORE.theme + "22");
+document.title = STORE.name.replace(/[\[\]]/g,"") + " | " + STORE.town + " | Kabungto.ph";
+["k-town","k-town2","k-town3"].forEach(i => $(i).textContent = STORE.town);
+$("k-prov").textContent = STORE.province;
+$("s-name").textContent = STORE.name;
+$("s-tag").textContent = STORE.tagline;
+$("s-about").textContent = STORE.about;
+$("s-addr").textContent = STORE.address;
+$("a-msg").href = STORE.messenger;
+$("a-call").href = "tel:" + STORE.phone.replace(/[^0-9+]/g,"");
+
+// Open now?
+const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const now = new Date(), today = days[now.getDay()];
+function toMin(t){ const m=t.trim().match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return null;
+  let h=+m[1]%12; if(m[3].toUpperCase()=="PM") h+=12; return h*60+ +m[2]; }
+let open=false; const h=STORE.hours[today];
+if(h && h!=="Closed"){ const [a,b]=h.split("–").map(toMin); const n=now.getHours()*60+now.getMinutes(); open = n>=a && n<b; }
+$("chips").innerHTML =
+  `<span class="chip ${open?"open":"closed"}"><i class="dot"></i>${open?"Open now":"Closed now"}</span>
+   <span class="chip">${STORE.category}</span>
+   <span class="chip">${STORE.barangay}, ${STORE.town}</span>`;
+
+// Hours table
+$("hours").innerHTML = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d =>
+  `<tr class="${d===today?"today":""}"><td>${d}${d===today?" (today)":""}</td><td>${STORE.hours[d]}</td></tr>`).join("");
+
+// Menu
+$("tabs").innerHTML = `<span class="tab on">All</span>` + STORE.menu.map(c=>`<span class="tab">${c.cat}</span>`).join("");
+$("menu").innerHTML = STORE.menu.map(c => `<div class="cat">${c.cat}</div><div class="menu">` +
+  c.items.map(i => `<div class="item ${i.out?"out":""}"><div class="img">Food photo</div><div class="b"><b>${i.n}</b>
+    <div class="price">&#8369;${i.p}</div>${i.out?'<span class="sold">Sold out</span>':""}</div></div>`).join("") + `</div>`).join("");
+
+// Gallery
+$("gallery").innerHTML = Array.from({length:STORE.gallery},()=>`<div class="img">Photo</div>`).join("");
+
+// Hidden sections
+if(!STORE.show.boards)  $("sec-boards").remove();
+if(!STORE.show.gallery) $("sec-gallery").remove();
+if(!STORE.show.about)   $("sec-about").remove();
+</script>
+</body>
+</html>
