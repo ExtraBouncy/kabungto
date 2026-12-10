@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kabungto.ph — Dagami | Your town guide</title>
+<style>
+  :root{
+    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
+    --cream:#f7f3ea; --card:#ffffff; --ink:#1d2420; --muted:#5f6b64;
+    --line:#e3ddd0; --amber:#fff4d6; --amber-line:#f0c96a; --red:#c0392b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .ph{color:var(--muted);font-style:italic}
+
+  /* Header */
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;gap:16px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{flex:none}
+  .brand b{font-size:20px;color:var(--green);letter-spacing:-.3px}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
+  .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--green);background:var(--green-soft)}
+  nav{margin-left:auto;display:flex;gap:22px;font-size:14px;font-weight:500}
+  nav a:hover{color:var(--green)}
+  .menu{display:none;margin-left:auto}
+
+  /* Hero */
+  .hero{background:var(--green);color:#fff;padding:34px 0 30px}
+  .hero h1{font-size:30px;letter-spacing:-.5px}
+  .hero p{opacity:.88;margin-top:4px}
+  .search{margin-top:18px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 16px;color:var(--muted);font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+
+  /* Alert */
+  .alert{margin-top:-14px;background:var(--amber);border:1px solid var(--amber-line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;position:relative}
+  .alert span b{margin-right:4px}
+  .alert .upd{margin-left:auto;color:var(--muted);font-size:12.5px}
+
+  section{margin-top:28px}
+  h2{font-size:19px;letter-spacing:-.2px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  h2 a{font-size:13px;color:var(--green);font-weight:600}
+
+  /* Quick cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:flex-start}
+  .ico{flex:none;width:42px;height:42px;border-radius:10px;background:var(--green-soft);display:grid;place-items:center}
+  .card h3{font-size:15.5px}
+  .card p{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* Emergency */
+  .sos{background:#fff;border:1px solid #f1c9c4;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .sos strong{color:var(--red);font-size:14.5px;margin-right:4px}
+  .call{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;background:#fff}
+  .call i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+
+  /* Two col */
+  .two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0;padding-top:4px}
+  .tag{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:6px}
+  .t-tech{background:#e5eefc;color:#2a5bb8}.t-gov{background:var(--green-soft);color:var(--green)}.t-bills{background:#fdeee0;color:#a35a14}
+  .row b{display:block;font-size:14.5px}
+  .row small{color:var(--muted);font-size:12.5px}
+
+  .stores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .store{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600}
+  .store .img{height:92px;position:relative}
+  .badge{position:absolute;top:8px;left:8px;background:var(--green);color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px}
+  .store div.b{padding:10px 12px}
+  .store b{font-size:14px;display:block}
+  .store small{color:var(--muted);font-size:12px}
+  .btn{margin-top:8px;display:block;text-align:center;background:var(--green);color:#fff;font-size:12.5px;font-weight:600;border-radius:8px;padding:7px}
+
+  .explore .img{height:170px;border-radius:10px}
+  .explore b{display:block;margin-top:10px}
+
+  footer{margin-top:36px;background:#fff;border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--muted)}
+  footer .f{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+  footer b{color:var(--ink)}
+
+  @media (max-width:760px){
+    nav{display:none}.menu{display:block}
+    .town{display:none}
+    .hero{padding:24px 0 26px}.hero h1{font-size:23px}
+    .cards{grid-template-columns:1fr 1fr;gap:10px}
+    .card{flex-direction:column;gap:8px;padding:13px}
+    .card p{display:none}
+    .two{grid-template-columns:1fr}
+    .alert .upd{margin-left:0}
+    .mtown{display:inline-flex!important;margin-top:12px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+  }
+  .mtown{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#1f5e3b"/><path d="M10 20l9-8 9 8v8a1 1 0 0 1-1 1h-5v-6h-6v6h-5a1 1 0 0 1-1-1z" fill="#f7f3ea"/></svg>
+      <span><b>Kabungto.ph</b><small>Your town guide &middot; Community hub</small></span>
+    </a>
+    <span class="town">Dagami
+      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="#1f5e3b" stroke-width="1.6" fill="none"/></svg></span>
+    <nav>
+      <a href="#">Hotlines</a><a href="#">Permits</a><a href="#">Fares</a><a href="#">Directory</a><a href="#">Guides</a><a href="#">Stores</a>
+    </nav>
+    <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Maupay nga adlaw, kabungto!</h1>
+    <p>Everything you need in Dagami, in one place.</p>
+    <span class="town mtown">Town: Dagami &#9662;</span>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
+      Search fares, permits, stores, hotlines, guides&hellip;
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="alert">
+    <span><b>Power:</b><span class="ph">[DORELCO advisory placeholder]</span></span>
+    <span><b>Last van to Tacloban:</b><span class="ph">[time placeholder]</span></span>
+    <span class="upd">Updated: [date]</span>
+  </div>
+
+  <section>
+    <h2>What do you need today?</h2>
+    <div class="cards">
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="#1f5e3b"/></svg></div><div><h3>Emergency Hotlines</h3><p>RHU, BFP, PNP, MDRRMO &mdash; tap to call</p></div></a>
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#1f5e3b" stroke-width="2"/><path d="M9 12h7M9 16h7M9 8h4" stroke="#1f5e3b" stroke-width="2"/></svg></div><div><h3>Permits &amp; Requirements</h3><p>Clearance, cedula, business permit, IDs</p></div></a>
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="2" fill="none" stroke="#1f5e3b" stroke-width="2"/><circle cx="7.5" cy="18" r="2" fill="#1f5e3b"/><circle cx="16.5" cy="18" r="2" fill="#1f5e3b"/><path d="M3 11h18" stroke="#1f5e3b" stroke-width="2"/></svg></div><div><h3>Fares &amp; Schedules</h3><p>Tricycle fares, van trips and times</p></div></a>
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M4 9h16v11H4z" fill="none" stroke="#1f5e3b" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" stroke="#1f5e3b" stroke-width="2" fill="none"/></svg></div><div><h3>Business Directory</h3><p>Eateries, LPG, water, repair shops</p></div></a>
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="#1f5e3b" stroke-width="2"/><path d="M11 18h2" stroke="#1f5e3b" stroke-width="2" stroke-linecap="round"/></svg></div><div><h3>Guides &amp; Tech Help</h3><p>How-tos, phone fixes, troubleshooters</p></div></a>
+      <a class="card" href="#"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11z" fill="none" stroke="#1f5e3b" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" stroke="#1f5e3b" stroke-width="2" fill="none"/></svg></div><div><h3>Order from Stores</h3><p>Local food and shops near you</p></div></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="sos">
+      <strong>Emergency? Tap to call</strong>
+      <a class="call" href="#"><i></i>RHU / Ambulance &middot; [number]</a>
+      <a class="call" href="#"><i></i>BFP Fire &middot; [number]</a>
+      <a class="call" href="#"><i></i>PNP &middot; [number]</a>
+      <a class="call" href="#"><i></i>MDRRMO &middot; [number]</a>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2>Latest guides <a href="#">See all</a></h2>
+      <div class="row"><span class="tag t-gov">Gov</span><div><b>[Guide title — e.g. How to get a barangay clearance]</b><small>Updated [date] &middot; Government &amp; documents</small></div></div>
+      <div class="row"><span class="tag t-tech">Tech</span><div><b>[Guide title — e.g. Phone won't charge: find the cause]</b><small>Updated [date] &middot; Troubleshooter</small></div></div>
+      <div class="row"><span class="tag t-bills">Bills</span><div><b>[Guide title — e.g. GCash OTP not arriving]</b><small>Updated [date] &middot; Bills &amp; money apps</small></div></div>
+      <div class="row"><span class="tag t-tech">Tech</span><div><b>[Guide title — e.g. Best budget phones under &#8369;10k]</b><small>Updated [date] &middot; Buying guide</small></div></div>
+    </div>
+    <div class="panel">
+      <h2>Featured stores <a href="#">See all</a></h2>
+      <div class="stores">
+        <div class="store"><div class="img">Photo placeholder<span class="badge">Featured</span></div><div class="b"><b>[Store name]</b><small>[Category] &middot; [Barangay]</small><a class="btn" href="#">Order via Messenger</a></div></div>
+        <div class="store"><div class="img">Photo placeholder<span class="badge">Featured</span></div><div class="b"><b>[Store name]</b><small>[Category] &middot; [Barangay]</small><a class="btn" href="#">Order via Messenger</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2>Town bulletin &amp; jobs <a href="#">See all</a></h2>
+      <div class="row"><span class="tag t-gov">News</span><div><b>[Announcement title]</b><small>[Date] &middot; [Source]</small></div></div>
+      <div class="row"><span class="tag t-bills">Job</span><div><b>[Job title — e.g. Sales clerk, poblacion]</b><small>[Date posted] &middot; [Employer]</small></div></div>
+      <div class="row"><span class="tag t-tech">Event</span><div><b>[Event title — e.g. Fiesta schedule]</b><small>[Event date] &middot; [Venue]</small></div></div>
+    </div>
+    <div class="panel explore">
+      <h2>Explore Dagami <a href="#">See all</a></h2>
+      <div class="img">Photo placeholder</div>
+      <b>[Place name — verified local spot]</b>
+      <small class="ph">[Short description placeholder]</small>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap f">
+    <span><b>Kabungto.ph</b> &middot; Independent community guide &middot; Not affiliated with the Municipal Government</span>
+    <span>About &middot; Report wrong info &middot; List your business &middot; More towns coming soon</span>
+  </div>
+</footer>
+</body>
+</html>
