@@ -104,7 +104,7 @@
 
 <div class="kbar"><div class="wrap">
   <b>Kabungto.ph</b> <span>&middot; <span id="k-town"></span> store</span>
-  <a class="back" href="index.html">&larr; Back to <span id="k-town2"></span></a>
+  <a class="back" href="stores.html">&larr; Back to Stores</a>
 </div></div>
 
 <div class="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
@@ -193,7 +193,7 @@ const root = document.documentElement.style;
 root.setProperty("--theme", STORE.theme);
 root.setProperty("--theme-soft", STORE.theme + "22");
 document.title = STORE.name.replace(/[\[\]]/g,"") + " | " + STORE.town + " | Kabungto.ph";
-["k-town","k-town2","k-town3"].forEach(i => $(i).textContent = STORE.town);
+["k-town","k-town3"].forEach(i => $(i).textContent = STORE.town);
 $("k-prov").textContent = STORE.province;
 $("s-name").textContent = STORE.name;
 $("s-tag").textContent = STORE.tagline;
