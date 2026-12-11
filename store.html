@@ -223,7 +223,7 @@ async function load() {
   if (!s) return notFound("This store could not be found.");
 
   const [cats, types, plans, hours, groups, items, photos, settings] = await Promise.all([
-    K.get("categories", `select=id,name&id=eq.${s.category_id}`),
+    K.get("categories", `select=id,name,template&id=eq.${s.category_id}`),
     K.get("business_types", `select=*&code=eq.${s.type_code}`),
     K.get("plans", `select=*&code=eq.${s.plan_code}`),
     K.get("store_hours", `select=*&store_id=eq.${s.id}&order=day`),
@@ -234,6 +234,22 @@ async function load() {
   ]);
   const cat = cats[0], type = types[0] || {}, plan = plans[0] || {};
   const fullPage = s.is_live && plan.has_page;
+
+  // Page template for this store's category (e.g. "kainan" for carinderias); "simple" is this page itself
+  const tplCode = (cat && cat.template) || "simple";
+  if (fullPage && tplCode !== "simple") {
+    try {
+      const [tpl] = await Promise.all([
+        K.get("templates", `select=code,cover_width,cover_height&code=eq.${encodeURIComponent(tplCode)}`).then(r => r[0]).catch(() => null),
+        loadTemplate(tplCode)
+      ]);
+      document.documentElement.style.setProperty("--theme", s.theme_color);
+      document.title = `${s.name.replace(/[\[\]]/g,"")} | ${town.name} | Kabungto.ph`;
+      window.KabungtoTemplates[tplCode]({ s, town, cat, type, plan, hours, groups, items, photos, view: VIEW,
+        coverRatio: tpl ? tpl.cover_width / tpl.cover_height : 0.8 });
+      return done();
+    } catch (e) { console.error("Template failed, showing the simple page", e); }
+  }
   const setting = k => { const r = settings.find(x => x.key === k); return r ? Number(r.value) : null; };
   if (setting("cover_width") && setting("cover_height"))
     document.documentElement.style.setProperty("--cover-ratio", setting("cover_width") / setting("cover_height"));
@@ -333,6 +349,22 @@ async function load() {
 }
 
 function done() { $("loading").remove(); }
+
+// Load a page template's files: css/template-<code>.css and js/template-<code>.js
+function loadTemplate(code) {
+  const v = KABUNGTO.version;
+  const css = new Promise(ok => {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/template-${code}.css?v=${v}`;
+    l.onload = l.onerror = ok; document.head.appendChild(l);
+  });
+  const js = new Promise((ok, no) => {
+    if (window.KabungtoTemplates && window.KabungtoTemplates[code]) return ok();
+    const sc = document.createElement("script"); sc.src = `js/template-${code}.js?v=${v}`;
+    sc.onload = () => window.KabungtoTemplates && window.KabungtoTemplates[code] ? ok() : no(new Error("Template missing: " + code));
+    sc.onerror = () => no(new Error("Could not load template " + code)); document.head.appendChild(sc);
+  });
+  return Promise.all([css, js]);
+}
 function notFound(msg) {
   $("loading").classList.add("err");
   $("loading").innerHTML = `${msg}<br><br><a href="directory.html" style="color:var(--green)">&larr; See all stores</a>`;

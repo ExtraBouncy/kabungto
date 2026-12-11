@@ -10,6 +10,21 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.12.0 — 2026-12-11 · Page templates + "Kainan" style for carinderias
+- **Page templates by category.** Each category picks its store page design in the database (`categories.template`). **Food & Carinderia** and **Bakery** now use the new **Kainan** style; all other categories keep the current page (**Simple**) until their own templates are designed.
+- **Kainan store page** (`js/template-kainan.js`, `css/template-kainan.css`):
+  - Big sign-board headline, cover photo (4:5) with a "since" tag, quick facts (open now, price range from the menu, dine-in/take-out).
+  - Moving red ribbon of the store's available dishes.
+  - Menu cards with big photo and price beside the name, grouped, "Sold out" shown; dishes without photos get neat text cards.
+  - Menu board photos, About ("Serving Dagami since …"), Photos, Visit us with Messenger/Call/Directions, hours grouped by day with "Today", hours note, red footer with the giant store name and a closing line.
+  - Phone: sticky Order via Messenger / Call bar. Photo viewer works on every photo. Uses the owner's page color. Free Google fonts (Anton, DM Sans, Kalam). Labels in English for now.
+  - Stores whose trial or plan has ended still show the simple listing.
+- **Dashboard:**
+  - Home: "Page style" card and a "Finish your page" checklist with progress.
+  - Info: new **Page details** card for Kainan (big headline, since year, services, hours note, closing line).
+  - Photos: the cover crop now uses the shape of the store's page style (Kainan 1200 × 1500, Simple 1500 × 600), with a warning and "Adjust cover" when the category (and style) changes.
+- **Database (migration 12):** `templates` table (name, description, cover size per template), `categories.template`, `stores.page` for the page details; `stores_view` rebuilt to include it.
+
 ## v0.11.0 — 2026-12-11 · Photo viewer on the store page
 - Tapping a **menu photo, gallery photo or menu item photo** now opens a full-screen photo viewer **on the same page**. No new tab on computers, and no download on phones.
 - **Phone:** pinch or double-tap to zoom, drag to move around a zoomed photo, swipe left/right for the next photo, swipe down or tap outside the photo to close. The phone's **Back** button closes the viewer and stays on the store page.

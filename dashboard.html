@@ -55,7 +55,7 @@
 
   /* Page preview card */
   .pv{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .pv .cover{aspect-ratio:var(--cover-ratio,2.5)}
+  .pv .cover{aspect-ratio:2.5}
   .pv .row{display:flex;gap:10px;align-items:flex-end;padding:0 12px 12px}
   .pv .plogo{flex:none;width:52px;height:52px;border-radius:12px;border:3px solid #fff;margin-top:-26px;position:relative;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .pv b{font-size:15px}
@@ -137,6 +137,23 @@
   .zoom{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
   .zoom input{flex:1;accent-color:var(--green)}
   .crop-help{font-size:12.5px;color:var(--muted);margin-bottom:12px;text-align:center}
+
+  /* Page style + setup checklist */
+  .style-card{display:flex;gap:14px;align-items:center}
+  .style-card .sw-ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--green-soft);display:grid;place-items:center;font-size:22px}
+  .style-card b{font-size:15px}
+  .prog{height:8px;border-radius:999px;background:var(--green-soft);overflow:hidden;margin:4px 0 10px}
+  .prog i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s}
+  .chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .chk:first-of-type{border-top:0}
+  .chk .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff}
+  .chk.done .dot{background:var(--green);border-color:var(--green)}
+  .chk.done span{color:var(--muted);text-decoration:line-through}
+  .chk button{margin-left:auto}
+  .svc{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px;font-size:14px}
+  .svc label{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+  .svc input{width:18px;height:18px;accent-color:var(--green)}
+  .shape-warn{font-size:12.5px;color:#8a6410;background:#fff4d6;border:1px solid #f0c96a;border-radius:8px;padding:7px 10px;margin-top:10px}
 
   /* Settings toggles */
   .tg{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
@@ -241,6 +258,18 @@
           <div class="row-btns"><a class="btn sm" id="view-page2" href="#" target="_blank" rel="noopener">View my page</a><button class="btn danger sm" data-logout>Log out</button></div>
         </div>
       </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Page style</h2>
+          <div class="style-card"><div class="sw-ico" id="style-ico">&#127860;</div><div><b id="style-name"></b><div class="muted" id="style-desc"></div></div></div>
+          <p class="muted" style="margin-top:10px">Your page style comes from your category. Change the category in <a href="#info" data-go-link="info" style="color:var(--green);font-weight:600">Info</a>.</p>
+        </div>
+        <div class="card">
+          <h2>Finish your page <span class="muted" id="chk-pct"></span></h2>
+          <div class="prog"><i id="chk-bar" style="width:0"></i></div>
+          <div id="checklist"></div>
+        </div>
+      </div>
       <div class="card">
         <h2>Quick actions</h2>
         <div class="qa">
@@ -282,6 +311,18 @@
         <label class="f">Address <span class="hint">(street, landmark)</span><input id="f-addr" maxlength="200"></label>
         <label class="f">About us<textarea id="f-about" maxlength="1500"></textarea></label>
       </div>
+      <div class="card hide" id="page-details">
+        <h2>Page details <span class="pill" id="pd-style"></span></h2>
+        <p class="muted" style="margin-bottom:12px">These show on your page. Leave any of them empty and that part is simply hidden.</p>
+        <label class="f">Big headline <span class="hint">(the large words at the top, e.g. LUTONG BAHAY SA KANTO; empty = your tagline)</span><input id="pd-headline" maxlength="60" placeholder="e.g. Lutong bahay sa kanto"></label>
+        <div class="grid2">
+          <label class="f">Since <span class="hint">(year you opened)</span><input id="pd-since" inputmode="numeric" maxlength="4" placeholder="e.g. 2015"></label>
+          <label class="f">Closing line <span class="hint">(big words in the footer)</span><input id="pd-closing" maxlength="60" placeholder="Hungry? Order now."></label>
+        </div>
+        <div style="font-size:13px;font-weight:600">Services</div>
+        <div class="svc"><label><input type="checkbox" data-svc="dine_in">Dine-in</label><label><input type="checkbox" data-svc="take_out">Take-out</label><label><input type="checkbox" data-svc="delivery">Delivery</label></div>
+        <label class="f">Hours note <span class="hint">(e.g. Last cooking at 8 PM. When the ulam runs out, we close.)</span><input id="pd-hnote" maxlength="160"></label>
+      </div>
       <div class="card">
         <h2>Page color</h2>
         <p class="muted">Pick the color for your buttons and prices.</p>
@@ -309,6 +350,8 @@
           <button class="btn danger sm hide" id="rm-logo">Remove logo</button>
           <button class="btn danger sm hide" id="rm-cover">Remove cover</button>
         </div>
+        <p class="muted" style="margin-top:8px">Cover size for your page style: <b id="cover-shape"></b></p>
+        <p class="shape-warn hide" id="cover-warn">Your cover was made for a different page style. Tap <b>Adjust cover</b> to fit it to the new shape.</p>
       </div>
       <div class="card">
         <h2>Gallery <span class="muted" id="g-count"></span></h2>
@@ -406,7 +449,19 @@ const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 // Data from the database
 let user, S, plan = {}, cats = [], groups = [], items = [], photos = [], maxKB = 300;
 // Standard photo sizes (from the app_settings table)
-let SIZE = { cover: [1500, 600], logo: [500, 500] };
+let SIZE = { cover: [1500, 600], logo: [500, 500], defaultCover: [1500, 600] };
+let templates = [];
+// The page template of the saved category: decides the page design and the cover shape
+function curTemplate() {
+  const c = cats.find(x => x.id === S.category_id);
+  const code = (c && c.template) || "simple";
+  return templates.find(t => t.code === code) || { code, name: code === "simple" ? "Simple" : code, description: "" };
+}
+function applyTemplateSize() {
+  const t = curTemplate();
+  SIZE.cover = t.cover_width && t.cover_height ? [t.cover_width, t.cover_height] : SIZE.defaultCover;
+  document.documentElement.style.setProperty("--cover-ratio", SIZE.cover[0] / SIZE.cover[1]);
+}
 // Unsaved edits (Info + Settings tabs)
 let D, dirty = false;
 let curTab = "home";
@@ -455,21 +510,23 @@ async function load() {
       <div class="row-btns"><button class="btn ghost" onclick="logout()">Log out</button></div>`);
   }
 
-  const [pl, ct, gr, it, ph, hr, st] = await Promise.all([
+  const [pl, ct, gr, it, ph, hr, st, tp] = await Promise.all([
     q(sb.from("plans").select("*").eq("code", S.plan_code)),
-    q(sb.from("categories").select("id,name,type_code,sort").eq("is_active", true).order("sort")),
+    q(sb.from("categories").select("id,name,type_code,template,sort").eq("is_active", true).order("sort")),
     q(sb.from("item_groups").select("*").eq("store_id", S.id).order("sort")),
     q(sb.from("items").select("*").eq("store_id", S.id).order("sort")),
     q(sb.from("store_photos").select("*").eq("store_id", S.id).order("sort")),
     q(sb.from("store_hours").select("*").eq("store_id", S.id)),
-    q(sb.from("app_settings").select("key,value"))
+    q(sb.from("app_settings").select("key,value")),
+    sb.from("templates").select("*").then(r => r.data || []).catch(() => [])
   ]);
+  templates = tp || [];
   plan = pl[0] || {}; cats = ct; groups = gr; items = it; photos = ph;
   const set = k => { const r = st.find(x => x.key === k); return r ? Number(r.value) : null; };
   maxKB = set("max_photo_kb") || 300;
-  SIZE.cover = [set("cover_width") || 1500, set("cover_height") || 600];
+  SIZE.defaultCover = [set("cover_width") || 1500, set("cover_height") || 600];
   SIZE.logo = [set("logo_size") || 500, set("logo_size") || 500];
-  document.documentElement.style.setProperty("--cover-ratio", SIZE.cover[0] / SIZE.cover[1]);
+  applyTemplateSize();
   S.hours = hr;
   resetDraft();
 
@@ -491,7 +548,8 @@ function resetDraft() {
     phone: S.phone || "", messenger_url: S.messenger_url || "", address: S.address || "", about: S.about || "",
     theme_color: S.theme_color || "#c2571a", temp_closed: !!S.temp_closed,
     show_sections: Object.assign({ gallery: true, menu_boards: true, about: true, map: true }, S.show_sections || {}),
-    hours: h
+    hours: h,
+    page: Object.assign({ headline: "", since: "", closing: "", hours_note: "", services: [] }, S.page || {})
   };
   setDirty(false);
 }
@@ -556,7 +614,34 @@ function renderHome() {
   if (plan.max_items != null) lim.push(`${plan.max_items} menu items`);
   if (plan.max_gallery != null) lim.push(`${plan.max_gallery} gallery photos`);
   $("plan-limits").textContent = lim.length ? `Your plan allows ${lim.join(" and ")}.` : "";
+  renderStyleAndChecklist();
 }
+
+// Page style card + "Finish your page" checklist (Home tab)
+function renderStyleAndChecklist() {
+  const t = curTemplate();
+  $("style-name").textContent = t.name;
+  $("style-desc").textContent = t.description || "";
+  $("style-ico").innerHTML = t.code === "kainan" ? "&#127860;" : "&#128196;";
+  const withPhoto = items.filter(i => i.photo_path).length;
+  const openDays = (S.hours || []).filter(h => !h.is_closed && h.opens).length;
+  const list = [
+    ["Add your logo", photosOf("logo").length > 0, "photos"],
+    ["Add a cover photo", photosOf("cover").length > 0, "photos"],
+    ["Add your phone or Messenger link", !!(S.phone || S.messenger_url), "info"],
+    ["Add at least 3 menu items", items.length >= 3, "menu"],
+    ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
+    ["Set your opening hours", openDays > 0, "info"],
+    ["Write a short About us", !!S.about, "info"]
+  ];
+  if (t.code === "kainan") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
+  const done = list.filter(x => x[1]).length, pct = Math.round(done / list.length * 100);
+  $("chk-pct").textContent = `${done} of ${list.length}`;
+  $("chk-bar").style.width = pct + "%";
+  $("checklist").innerHTML = list.map(([txt, ok, tab]) => `<div class="chk ${ok ? "done" : ""}"><span class="dot">${ok ? "&#10003;" : ""}</span><span>${txt}</span>${ok ? "" : `<button class="btn ghost sm" data-chk="${tab}">Go</button>`}</div>`).join("");
+  $("checklist").querySelectorAll("[data-chk]").forEach(b => b.onclick = () => go(b.dataset.chk));
+}
+document.querySelectorAll("[data-go-link]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.goLink); });
 
 /* ---------- menu: items and groups (saved right away) ---------- */
 function itemRow(m) {
@@ -718,9 +803,28 @@ function renderInfo() {
     cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
   Object.entries(F).forEach(([k, id]) => {
     $(id).value = D[k];
-    $(id).oninput = $(id).onchange = () => { D[k] = $(id).value; renderHead(); setDirty(true); };
+    $(id).oninput = $(id).onchange = () => { D[k] = $(id).value; renderHead(); setDirty(true); if (k === "category_id") renderPageDetails(); };
   });
-  renderColors(); renderHours();
+  renderColors(); renderHours(); renderPageDetails();
+}
+// Extra fields for page styles that use them (Kainan)
+function renderPageDetails() {
+  const c = cats.find(x => x.id === D.category_id), code = (c && c.template) || "simple";
+  const t = templates.find(x => x.code === code);
+  $("page-details").classList.toggle("hide", code !== "kainan");
+  $("pd-style").textContent = t ? t.name : code;
+  const map = { headline: "pd-headline", since: "pd-since", closing: "pd-closing", hours_note: "pd-hnote" };
+  Object.entries(map).forEach(([k, id]) => {
+    $(id).value = D.page[k] || "";
+    $(id).oninput = () => { D.page[k] = k === "since" ? $(id).value.replace(/\D/g, "").slice(0, 4) : $(id).value; if (k === "since") $(id).value = D.page.since; setDirty(true); };
+  });
+  document.querySelectorAll("[data-svc]").forEach(x => {
+    x.checked = D.page.services.includes(x.dataset.svc);
+    x.onchange = () => {
+      D.page.services = [...document.querySelectorAll("[data-svc]")].filter(y => y.checked).map(y => y.dataset.svc);
+      setDirty(true);
+    };
+  });
 }
 function renderColors() {
   const custom = !COLORS.includes(D.theme_color.toLowerCase());
@@ -782,6 +886,11 @@ $("save").onclick = async () => {
     theme_color: D.theme_color, temp_closed: D.temp_closed, show_sections: D.show_sections
   };
   if (cat) upd.type_code = cat.type_code;
+  const pg = D.page, clean = v => String(v || "").trim() || undefined;
+  if (pg.since && (Number(pg.since) < 1900 || Number(pg.since) > new Date().getFullYear())) { go("info"); return toast("Please enter a real year for \"Since\".", true); }
+  upd.page = JSON.parse(JSON.stringify(Object.assign({}, S.page || {}, {
+    headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note),
+    services: pg.services.length ? pg.services : undefined })));
   const hours = DAY_ORDER.map(d => ({ store_id: S.id, day: d,
     opens: D.hours[d] ? D.hours[d][0] : null, closes: D.hours[d] ? D.hours[d][1] : null, is_closed: !D.hours[d] }));
   const btn = $("save"); btn.disabled = true; btn.textContent = "Saving…";
@@ -789,7 +898,9 @@ $("save").onclick = async () => {
     const [saved] = await q(sb.from("stores").update(upd).eq("id", S.id).select());
     const hr = await q(sb.from("store_hours").upsert(hours, { onConflict: "store_id,day" }).select());
     Object.assign(S, saved); S.hours = hr;
-    resetDraft(); renderAll(); toast("Changes saved");
+    const before = SIZE.cover.join("x");
+    resetDraft(); applyTemplateSize(); renderAll(); toast("Changes saved");
+    if (before !== SIZE.cover.join("x") && photosOf("cover").length) setTimeout(() => toast(`Your page style is now ${curTemplate().name}. Tap "Adjust cover" in Photos to fit the new shape.`), 2000);
   } catch (e) { fail(e); }
   finally { btn.disabled = false; btn.textContent = "Save changes"; }
 };
@@ -992,6 +1103,17 @@ function renderPhotos() {
   $("rm-logo").onclick = () => removePhoto(logo.id); $("rm-cover").onclick = () => removePhoto(cover.id);
   document.querySelector('[data-pick="logo"]').textContent = logo ? "Change logo" : "Add logo";
   document.querySelector('[data-pick="cover"]').textContent = cover ? "Change cover" : "Add cover";
+  // Warn when the cover was cropped for another page style (different shape)
+  $("cover-warn").classList.add("hide");
+  const cimg = $("ph-cover").querySelector("img");
+  if (cimg) {
+    const chk = () => {
+      const want = SIZE.cover[0] / SIZE.cover[1], have = cimg.naturalWidth / cimg.naturalHeight;
+      $("cover-warn").classList.toggle("hide", !(have && Math.abs(have - want) / want > 0.06));
+    };
+    cimg.complete ? chk() : cimg.addEventListener("load", chk, { once: true });
+  }
+  $("cover-shape").textContent = `${SIZE.cover[0]} × ${SIZE.cover[1]}`;
 
   const tile = p => `<div class="img"><img src="${K.photoUrl(p.path)}" alt=""><button class="del" data-del="${p.id}" title="Remove">&times;</button></div>`;
   const g = photosOf("gallery"), lim = plan.max_gallery, full = lim != null && g.length >= lim;
