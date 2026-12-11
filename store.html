@@ -100,29 +100,40 @@
     .two{grid-template-columns:1fr}
     .boards .img{height:150px}
   }
+
+  .notice{display:none;margin-top:14px;background:#fff4d6;border:1px solid #f0c96a;border-radius:12px;padding:12px 14px;font-size:14px}
+  .loading{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;font-weight:600;color:var(--muted);z-index:50}
+  .loading.err{color:#a3352a;text-align:center;padding:20px}
+  .cover img,.logo img,.item img,.gallery img,.boards img{width:100%;height:100%;object-fit:cover;display:block}
+  .logo{overflow:hidden}
+  a.map{text-decoration:underline;color:var(--muted)}
+  .act.off{opacity:.45;pointer-events:none}
+  .empty-note{color:var(--muted);font-size:14px;padding:6px 0}
 </style>
 </head>
 <body>
 
+<div class="loading" id="loading">Loading store&hellip;</div>
 <div class="kbar"><div class="wrap">
   <a class="home" href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> <b>Kabungto.ph</b> <span>&middot; <span id="k-town"></span></span></a>
   <a class="back" href="directory.html">&larr; Back to Stores</a>
 </div></div>
 
-<div class="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
+<div class="cover" id="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
 
 <div class="id"><div class="wrap">
-  <div class="logo img">Store<br>logo</div>
+  <div class="logo img" id="logo">Store<br>logo</div>
   <div class="name"><h1 id="s-name"></h1><p id="s-tag"></p></div>
 </div></div>
 
 <div class="wrap">
   <div class="chips" id="chips"></div>
+  <div class="notice" id="notice"></div>
 
   <div class="actions">
     <a class="act main" id="a-msg" href="#">
       <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.5 5.5 3.8 7.2V22l3.5-1.9c.9.3 1.8.4 2.7.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4l-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z" fill="currentColor"/></svg>
-      Order via Messenger</a>
+      <span id="a-msg-label">Order via Messenger</span></a>
     <a class="act" id="a-call" href="#">
       <svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
       Call</a>
@@ -132,14 +143,14 @@
   </div>
 
   <section id="sec-menu">
-    <h2>Menu</h2>
+    <h2 id="menu-title">Menu</h2>
     <div class="tabs" id="tabs"></div>
     <div id="menu"></div>
   </section>
 
   <section id="sec-boards">
     <h2>Menu photos</h2>
-    <div class="boards"><div class="img">Photo of menu board</div><div class="img">Photo of menu board</div></div>
+    <div class="boards" id="boards"></div>
   </section>
 
   <section id="sec-gallery">
@@ -153,7 +164,7 @@
       <h2>Hours &amp; location</h2>
       <table class="hours" id="hours"></table>
       <p class="addr" id="s-addr"></p>
-      <div class="map img">Map placeholder</div>
+      <a class="map img" id="map" target="_blank" rel="noopener">Open in Google Maps</a>
     </div>
   </section>
 </div>
@@ -163,76 +174,132 @@
   <span>Own a store? Get your own page &middot; Report wrong info</span>
 </div></footer>
 
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
 <script>
-/* ===== STORE DATA =====
-   This is everything an owner can change. Later it will come from the
-   owner's dashboard (Supabase). For now it is sample data. */
-const STORE = {
-  town: "Dagami", province: "Leyte",
-  name: "[Sample Carinderia]",
-  tagline: "Lutong bahay, every day",
-  category: "Carinderia",
-  barangay: "[Barangay]",
-  theme: "#c2571a",                 // owner picks from a few colors
-  messenger: "https://m.me/[page]",
-  phone: "09XX-XXX-XXXX",
-  address: "[Street], [Barangay], Dagami, Leyte",
-  about: "[Short story of the store: who runs it, since when, what you're known for. Two or three sentences.]",
-  hours: { Mon:"6:00 AM–8:00 PM", Tue:"6:00 AM–8:00 PM", Wed:"6:00 AM–8:00 PM", Thu:"6:00 AM–8:00 PM",
-           Fri:"6:00 AM–8:00 PM", Sat:"6:00 AM–9:00 PM", Sun:"Closed" },
-  menu: [
-    { cat:"Ulam",   items:[ {n:"[Adobo]",p:60}, {n:"[Sinigang]",p:70}, {n:"[Pinakbet]",p:55,out:true} ] },
-    { cat:"Rice & Extras", items:[ {n:"[Rice]",p:15}, {n:"[Egg]",p:20} ] },
-    { cat:"Drinks", items:[ {n:"[Softdrinks]",p:25}, {n:"[Iced tea]",p:20}, {n:"[Bottled water]",p:15} ] }
-  ],
-  gallery: 8,
-  show: { boards:true, gallery:true, about:true }   // owner can hide sections
-};
-
-/* ===== Render (do not edit below for normal changes) ===== */
+/* Store page: shows one store from the database.
+   Link format: store.html?s=<store web name>, e.g. store.html?s=sample-carinderia */
 const $ = id => document.getElementById(id);
-const root = document.documentElement.style;
-root.setProperty("--theme", STORE.theme);
-root.setProperty("--theme-soft", STORE.theme + "22");
-document.title = STORE.name.replace(/[\[\]]/g,"") + " | " + STORE.town + " | Kabungto.ph";
-["k-town","k-town3"].forEach(i => $(i).textContent = STORE.town);
-$("k-prov").textContent = STORE.province;
-$("s-name").textContent = STORE.name;
-$("s-tag").textContent = STORE.tagline;
-$("s-about").textContent = STORE.about;
-$("s-addr").textContent = STORE.address;
-$("a-msg").href = STORE.messenger;
-$("a-call").href = "tel:" + STORE.phone.replace(/[^0-9+]/g,"");
 
-// Open now?
-const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const now = new Date(), today = days[now.getDay()];
-function toMin(t){ const m=t.trim().match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return null;
-  let h=+m[1]%12; if(m[3].toUpperCase()=="PM") h+=12; return h*60+ +m[2]; }
-let open=false; const h=STORE.hours[today];
-if(h && h!=="Closed"){ const [a,b]=h.split("–").map(toMin); const n=now.getHours()*60+now.getMinutes(); open = n>=a && n<b; }
-$("chips").innerHTML =
-  `<span class="chip ${open?"open":"closed"}"><i class="dot"></i>${open?"Open now":"Closed now"}</span>
-   <span class="chip">${STORE.category}</span>
-   <span class="chip">${STORE.barangay}, ${STORE.town}</span>`;
+async function load() {
+  const slug = new URLSearchParams(location.search).get("s");
+  const town = await K.town();
+  if (!town) throw new Error("Town not found");
+  ["k-town","k-town3"].forEach(i => $(i).textContent = town.name);
+  $("k-prov").textContent = town.province;
+  document.querySelector(".back").href = "directory.html";
 
-// Hours table
-$("hours").innerHTML = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d =>
-  `<tr class="${d===today?"today":""}"><td>${d}${d===today?" (today)":""}</td><td>${STORE.hours[d]}</td></tr>`).join("");
+  if (!slug) return notFound("No store was chosen.");
+  const rows = await K.get("stores_view", `select=*&town_id=eq.${town.id}&slug=eq.${encodeURIComponent(slug)}`);
+  const s = rows[0];
+  if (!s) return notFound("This store could not be found.");
 
-// Menu
-$("tabs").innerHTML = `<span class="tab on">All</span>` + STORE.menu.map(c=>`<span class="tab">${c.cat}</span>`).join("");
-$("menu").innerHTML = STORE.menu.map(c => `<div class="cat">${c.cat}</div><div class="menu">` +
-  c.items.map(i => `<div class="item ${i.out?"out":""}"><div class="img">Food photo</div><div class="b"><b>${i.n}</b>
-    <div class="price">&#8369;${i.p}</div>${i.out?'<span class="sold">Sold out</span>':""}</div></div>`).join("") + `</div>`).join("");
+  const [cats, types, plans, hours, groups, items, photos] = await Promise.all([
+    K.get("categories", `select=id,name&id=eq.${s.category_id}`),
+    K.get("business_types", `select=*&code=eq.${s.type_code}`),
+    K.get("plans", `select=*&code=eq.${s.plan_code}`),
+    K.get("store_hours", `select=*&store_id=eq.${s.id}&order=day`),
+    K.get("item_groups", `select=*&store_id=eq.${s.id}&order=sort`),
+    K.get("items", `select=*&store_id=eq.${s.id}&order=sort`),
+    K.get("store_photos", `select=*&store_id=eq.${s.id}&order=sort`)
+  ]);
+  const cat = cats[0], type = types[0] || {}, plan = plans[0] || {};
+  const fullPage = s.is_live && plan.has_page;
 
-// Gallery
-$("gallery").innerHTML = Array.from({length:STORE.gallery},()=>`<div class="img">Photo</div>`).join("");
+  // Look and text
+  document.documentElement.style.setProperty("--theme", s.theme_color);
+  document.documentElement.style.setProperty("--theme-soft", s.theme_color + "22");
+  document.title = `${s.name.replace(/[\[\]]/g,"")} | ${town.name} | Kabungto.ph`;
+  $("s-name").textContent = s.name;
+  $("s-tag").textContent = s.tagline || "";
+  $("s-about").textContent = s.about || "";
+  $("s-addr").textContent = s.address || [s.barangay, town.name, town.province].filter(Boolean).join(", ");
 
-// Hidden sections
-if(!STORE.show.boards)  $("sec-boards").remove();
-if(!STORE.show.gallery) $("sec-gallery").remove();
-if(!STORE.show.about)   $("sec-about").remove();
+  // Photos
+  const ph = k => photos.filter(p => p.kind === k);
+  const cover = ph("cover")[0], logo = ph("logo")[0];
+  if (cover) $("cover").innerHTML = `<img src="${K.photoUrl(cover.path)}" alt="">`;
+  if (logo)  $("logo").innerHTML  = `<img src="${K.photoUrl(logo.path)}" alt="">`;
+
+  // Status chips
+  const open = K.openNow(hours, s.temp_closed);
+  $("chips").innerHTML =
+    `<span class="chip ${open ? "open" : "closed"}"><i class="dot"></i>${s.temp_closed ? "Closed today" : open ? "Open now" : "Closed now"}</span>` +
+    (cat ? `<span class="chip">${K.esc(cat.name)}</span>` : "") +
+    `<span class="chip">${K.esc(s.barangay || "")}${s.barangay ? ", " : ""}${K.esc(town.name)}</span>`;
+
+  // Buttons
+  $("a-msg-label").textContent = type.main_button || "Message us";
+  if (s.messenger_url) $("a-msg").href = s.messenger_url; else $("a-msg").classList.add("off");
+  if (s.phone) $("a-call").href = K.telHref(s.phone); else $("a-call").classList.add("off");
+  $("a-map").href = K.mapHref(s.address || `${s.barangay || ""} ${town.name} ${town.province}`);
+  $("a-map").target = "_blank";
+  $("map").href = $("a-map").href;
+
+  // Hours
+  const today = new Date().getDay();
+  const order = [1,2,3,4,5,6,0];
+  $("hours").innerHTML = order.map(d => {
+    const h = hours.find(r => r.day === d);
+    const txt = !h || h.is_closed ? "Closed" : `${K.fmtTime(h.opens)} &ndash; ${K.fmtTime(h.closes)}`;
+    return `<tr class="${d === today ? "today" : ""}"><td>${K.DAYS[d]}${d === today ? " (today)" : ""}</td><td>${txt}</td></tr>`;
+  }).join("");
+
+  // Free listing or expired trial: simple version of the page
+  if (!fullPage) {
+    ["sec-menu","sec-boards","sec-gallery","sec-about"].forEach(i => $(i) && $(i).remove());
+    $("a-msg").style.display = "none";
+    document.querySelector(".actions").style.gridTemplateColumns = "1fr 1fr";
+    $("notice").style.display = "block";
+    $("notice").textContent = "This store's full page isn't active right now. You can still call them or get directions.";
+    return done();
+  }
+
+  // Menu / items
+  $("menu-title").textContent = type.items_label || "Menu";
+  const used = groups.filter(g => items.some(i => i.group_id === g.id));
+  const loose = items.filter(i => !i.group_id || !groups.some(g => g.id === i.group_id));
+  const sections = used.map(g => ({ name: g.name, list: items.filter(i => i.group_id === g.id) }));
+  if (loose.length) sections.push({ name: used.length ? "Others" : "", list: loose });
+  if (!items.length) {
+    $("tabs").remove();
+    $("menu").innerHTML = `<p class="empty-note">No items yet.</p>`;
+  } else {
+    $("tabs").innerHTML = `<span class="tab on" data-g="">All</span>` + sections.filter(x => x.name).map(x => `<span class="tab" data-g="${K.esc(x.name)}">${K.esc(x.name)}</span>`).join("");
+    $("menu").innerHTML = sections.map(x => `<div data-sec="${K.esc(x.name)}">${x.name ? `<div class="cat">${K.esc(x.name)}</div>` : ""}<div class="menu">` +
+      x.list.map(i => `<div class="item ${i.is_available ? "" : "out"}">
+        <div class="img">${i.photo_path ? `<img src="${K.photoUrl(i.photo_path)}" alt="">` : "Photo"}</div>
+        <div class="b"><b>${K.esc(i.name)}</b>${i.price != null ? `<div class="price">${K.peso(i.price)}</div>` : ""}
+        ${i.is_available ? "" : '<span class="sold">Sold out</span>'}</div></div>`).join("") + `</div></div>`).join("");
+    $("tabs").addEventListener("click", e => {
+      const t = e.target.closest(".tab"); if (!t) return;
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+      document.querySelectorAll("[data-sec]").forEach(d => d.style.display = !t.dataset.g || d.dataset.sec === t.dataset.g ? "" : "none");
+    });
+  }
+
+  // Menu board photos and gallery (hidden by the owner's settings or when empty)
+  const show = s.show_sections || {};
+  const boards = ph("menu_board"), gallery = ph("gallery");
+  if (show.menu_boards === false || !boards.length) $("sec-boards").remove();
+  else $("boards").innerHTML = boards.map(p => `<div class="img"><img src="${K.photoUrl(p.path)}" alt="Menu board"></div>`).join("");
+  if (show.gallery === false || !gallery.length) $("sec-gallery").remove();
+  else $("gallery").innerHTML = gallery.map(p => `<div class="img"><img src="${K.photoUrl(p.path)}" alt=""></div>`).join("");
+  if (show.about === false || !s.about) $("sec-about").remove();
+  if (show.map === false) $("map").remove();
+  done();
+}
+
+function done() { $("loading").remove(); }
+function notFound(msg) {
+  $("loading").classList.add("err");
+  $("loading").innerHTML = `${msg}<br><br><a href="directory.html" style="color:var(--green)">&larr; See all stores</a>`;
+}
+load().catch(err => {
+  console.error(err);
+  $("loading").classList.add("err");
+  $("loading").innerHTML = `Sorry, the store couldn't load. Please check your internet and try again.<br><br><a href="directory.html" style="color:var(--green)">&larr; Back to Stores</a>`;
+});
 </script>
 </body>
 </html>

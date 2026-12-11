@@ -57,13 +57,14 @@
   /* Featured */
   .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .fcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-  .fcard > .img{height:130px;position:relative}
+  .fcard > .img,.fcard > a > .img{height:130px;position:relative}
+  .fcard > a,.card > a{display:block}
   .badge{position:absolute;top:10px;left:10px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
 
   /* Rich (paid) and simple (free) cards */
   .list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-  .card > .img{height:96px}
+  .card > .img,.card > a > .img{height:96px}
   .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
   .who{display:flex;gap:10px;align-items:center}
   .slogo{flex:none;width:42px;height:42px;border-radius:10px;font-size:9px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.12);margin-top:-30px;position:relative}
@@ -72,7 +73,7 @@
   .st{font-size:12px;font-weight:700}
   .st.open{color:#1d6b3a}.st.closed{color:#a3352a}
   .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:6px}
-  .btn{text-align:center;font-size:13px;font-weight:700;border-radius:9px;padding:9px 6px;border:1.5px solid var(--green);color:var(--green);background:#fff}
+  .btn{display:block;text-align:center;font-size:13px;font-weight:700;border-radius:9px;padding:9px 6px;border:1.5px solid var(--green);color:var(--green);background:#fff}
   .btn.main{background:var(--green);color:#fff}
   .card.free{background:#fbf9f4;border-style:dashed}
   .card.free .body{padding-top:14px}
@@ -175,80 +176,110 @@
   </div>
 </footer>
 
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
 <script>
-/* ===== TOWN SETTINGS ===== */
-const TOWN = { name: "Dagami", province: "Leyte" };
-
-/* ===== CATEGORIES ===== */
-const CATS = ["All","Food & Carinderia","Sari-sari","Bakery","LPG & Water","Repair & Services","Others"];
-
-/* ===== STORES (sample data) =====
-   plan: "page"  = paid store page (rich card, opens store.html)
-         "free"  = free directory listing (simple card, Call only)
-   featured: true = paid Featured spot at the top                */
-const STORES = [
-  {name:"[Sample Carinderia]", cat:"Food & Carinderia", brgy:"Poblacion 1", plan:"page", featured:true,  open:true,  order:true,  page:"store.html"},
-  {name:"[Sample Bakery]",     cat:"Bakery",            brgy:"Poblacion 2", plan:"page", featured:true,  open:true,  order:true,  page:"store.html"},
-  {name:"[Sample LPG Center]", cat:"LPG & Water",       brgy:"Poblacion 3", plan:"page", featured:true,  open:false, order:true,  page:"store.html"},
-  {name:"[Sample Milk Tea]",   cat:"Food & Carinderia", brgy:"Poblacion 1", plan:"page", featured:false, open:true,  order:true,  page:"store.html"},
-  {name:"[Sample Phone Repair]",cat:"Repair & Services",brgy:"Poblacion 2", plan:"page", featured:false, open:true,  order:false, page:"store.html"},
-  {name:"[Sample Sari-sari]",  cat:"Sari-sari",         brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"},
-  {name:"[Sample Water Refill]",cat:"LPG & Water",      brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"},
-  {name:"[Sample Vulcanizing]",cat:"Repair & Services", brgy:"[Barangay]",  plan:"free", open:false, order:false, phone:"09XX-XXX-XXXX"},
-  {name:"[Sample Eatery]",     cat:"Food & Carinderia", brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"}
-];
-
-/* ===== Render (do not edit below for normal changes) ===== */
-document.querySelectorAll("[data-town]").forEach(e=>e.textContent=TOWN.name);
-document.querySelectorAll("[data-province]").forEach(e=>e.textContent=TOWN.province);
-document.title = "Stores in " + TOWN.name + " | Kabungto.ph";
-
-const st = {cat:"All", q:"", open:false, order:false, brgy:""};
+/* Directory: lists every published store in the town, from the database.
+   Paid/trial pages show as rich cards; free listings and expired trials as simple cards. */
 const $ = id => document.getElementById(id);
+const st = {cat:"", q:"", open:false, order:false, brgy:""};
+let STORES = [];
 
-$("cats").innerHTML = CATS.map(c=>`<button class="chip ${c==="All"?"on":""}" data-c="${c}">${c}</button>`).join("");
-[...new Set(STORES.map(s=>s.brgy))].sort().forEach(b=>$("f-brgy").insertAdjacentHTML("beforeend",`<option>${b}</option>`));
+async function load() {
+  const town = await K.town();
+  if (!town) throw new Error("Town not found");
+  document.querySelectorAll("[data-town]").forEach(e => e.textContent = town.name);
+  document.querySelectorAll("[data-province]").forEach(e => e.textContent = town.province);
+  document.title = "Stores in " + town.name + " | Kabungto.ph";
 
-const status = s => `<span class="st ${s.open?"open":"closed"}">&#9679; ${s.open?"Open now":"Closed now"}</span>`;
-function rich(s, big){
-  return `<a class="${big?"fcard":"card"}" href="${s.page}">
-    <div class="img">${big?'<span class="badge">Featured</span>':""}Store photo</div>
-    <div class="body">
-      <div class="who"><div class="slogo img">Logo</div><div><b>${s.name}</b><span class="meta">${s.cat} &middot; ${s.brgy}</span></div></div>
-      ${status(s)}
-      <div class="btns"><span class="btn">View store</span>${s.order?'<span class="btn main">Order via Messenger</span>':'<span class="btn main">Call</span>'}</div>
-    </div></a>`;
+  const [stores, cats, plans] = await Promise.all([
+    K.get("stores_view", `select=id,slug,name,tagline,barangay,phone,messenger_url,plan_code,category_id,is_featured,is_live,temp_closed&town_id=eq.${town.id}&order=name`),
+    K.get("categories", "select=id,name,sort&order=sort"),
+    K.get("plans", "select=code,has_page")
+  ]);
+  const ids = stores.map(s => s.id);
+  const [hours, photos] = ids.length ? await Promise.all([
+    K.get("store_hours", `select=store_id,day,opens,closes,is_closed&store_id=in.(${ids.join(",")})`),
+    K.get("store_photos", `select=store_id,kind,path&kind=in.(logo,cover)&store_id=in.(${ids.join(",")})`)
+  ]) : [[], []];
+
+  const catName = Object.fromEntries(cats.map(c => [c.id, c.name]));
+  const hasPage = Object.fromEntries(plans.map(p => [p.code, p.has_page]));
+  STORES = stores.map(s => ({
+    ...s,
+    cat: catName[s.category_id] || "Others",
+    page: s.is_live && hasPage[s.plan_code],
+    open: K.openNow(hours.filter(h => h.store_id === s.id), s.temp_closed),
+    order: !!s.messenger_url,
+    logo: (photos.find(p => p.store_id === s.id && p.kind === "logo") || {}).path,
+    cover: (photos.find(p => p.store_id === s.id && p.kind === "cover") || {}).path
+  }));
+
+  // Only show categories that have stores, in the order set in the database
+  const used = cats.filter(c => STORES.some(s => s.category_id === c.id));
+  $("cats").innerHTML = `<button class="chip on" data-c="">All</button>` +
+    used.map(c => `<button class="chip" data-c="${K.esc(c.name)}">${K.esc(c.name)}</button>`).join("");
+  [...new Set(STORES.map(s => s.barangay).filter(Boolean))].sort()
+    .forEach(b => $("f-brgy").insertAdjacentHTML("beforeend", `<option>${K.esc(b)}</option>`));
+  render();
 }
-function simple(s){
-  return `<div class="card free"><div class="body">
-      <span class="free-tag">Listing</span>
-      <div><b>${s.name}</b><span class="meta">${s.cat} &middot; ${s.brgy}</span></div>
-      ${status(s)}
-      <div class="btns"><a class="btn" href="tel:${s.phone.replace(/[^0-9+]/g,"")}">Call ${s.phone}</a></div>
+
+const statusTag = s => `<span class="st ${s.open ? "open" : "closed"}">&#9679; ${s.temp_closed ? "Closed today" : s.open ? "Open now" : "Closed now"}</span>`;
+const pic = (path, label, extra) => path
+  ? `<div class="img" style="padding:0">${extra || ""}<img src="${K.photoUrl(path)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`
+  : `<div class="img">${extra || ""}${label}</div>`;
+
+function rich(s, big) {
+  const link = `store.html?s=${encodeURIComponent(s.slug)}`;
+  return `<div class="${big ? "fcard" : "card"}">
+    <a href="${link}">${pic(s.cover, "Store photo", big ? '<span class="badge">Featured</span>' : "")}</a>
+    <div class="body">
+      <div class="who"><div class="slogo img">${s.logo ? `<img src="${K.photoUrl(s.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : "Logo"}</div>
+        <div><b>${K.esc(s.name)}</b><span class="meta">${K.esc(s.cat)} &middot; ${K.esc(s.barangay || "")}</span></div></div>
+      ${statusTag(s)}
+      <div class="btns"><a class="btn" href="${link}">View store</a>${
+        s.order ? `<a class="btn main" href="${K.esc(s.messenger_url)}" target="_blank" rel="noopener">Order via Messenger</a>`
+                : `<a class="btn main" href="${K.telHref(s.phone)}">Call</a>`}</div>
     </div></div>`;
 }
-function match(s){
-  return (st.cat==="All"||s.cat===st.cat) && (!st.open||s.open) && (!st.order||s.order) &&
-         (!st.brgy||s.brgy===st.brgy) && (!st.q||(s.name+" "+s.cat).toLowerCase().includes(st.q));
+function simple(s) {
+  return `<div class="card free"><div class="body">
+      <span class="free-tag">Listing</span>
+      <div><b>${K.esc(s.name)}</b><span class="meta">${K.esc(s.cat)} &middot; ${K.esc(s.barangay || "")}</span></div>
+      ${statusTag(s)}
+      <div class="btns">${s.phone ? `<a class="btn" href="${K.telHref(s.phone)}">Call ${K.esc(s.phone)}</a>` : `<a class="btn" href="store.html?s=${encodeURIComponent(s.slug)}">Details</a>`}</div>
+    </div></div>`;
 }
-function render(){
+function match(s) {
+  return (!st.cat || s.cat === st.cat) && (!st.open || s.open) && (!st.order || (s.order && s.page)) &&
+         (!st.brgy || s.barangay === st.brgy) &&
+         (!st.q || (s.name + " " + s.cat + " " + (s.tagline || "")).toLowerCase().includes(st.q));
+}
+function render() {
   const shown = STORES.filter(match);
-  const feat = shown.filter(s=>s.plan==="page"&&s.featured);
-  // paid pages first, then free listings
-  const rest = shown.filter(s=>!(s.plan==="page"&&s.featured)).sort((a,b)=>(a.plan==="page"?0:1)-(b.plan==="page"?0:1));
-  $("feat").innerHTML = feat.map(s=>rich(s,true)).join("");
+  const feat = shown.filter(s => s.page && s.is_featured);
+  const rest = shown.filter(s => !(s.page && s.is_featured)).sort((a, b) => (a.page ? 0 : 1) - (b.page ? 0 : 1));
+  $("feat").innerHTML = feat.map(s => rich(s, true)).join("");
   $("sec-feat").style.display = feat.length ? "" : "none";
-  $("list").innerHTML = rest.map(s=>s.plan==="page"?rich(s,false):simple(s)).join("");
+  $("list").innerHTML = rest.map(s => s.page ? rich(s, false) : simple(s)).join("");
   $("empty").style.display = shown.length ? "none" : "block";
   $("count").textContent = shown.length + " of " + STORES.length + " stores";
 }
-$("cats").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b)return;
-  st.cat=b.dataset.c; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); render();});
-$("q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase(); render();});
-$("f-open").addEventListener("click",e=>{st.open=!st.open; e.currentTarget.classList.toggle("on",st.open); render();});
-$("f-order").addEventListener("click",e=>{st.order=!st.order; e.currentTarget.classList.toggle("on",st.order); render();});
-$("f-brgy").addEventListener("change",e=>{st.brgy=e.target.value; render();});
-render();
+$("cats").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  st.cat = b.dataset.c; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); render(); });
+$("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); render(); });
+$("f-open").addEventListener("click", e => { st.open = !st.open; e.currentTarget.classList.toggle("on", st.open); render(); });
+$("f-order").addEventListener("click", e => { st.order = !st.order; e.currentTarget.classList.toggle("on", st.order); render(); });
+$("f-brgy").addEventListener("change", e => { st.brgy = e.target.value; render(); });
+
+$("count").textContent = "Loading stores…";
+load().catch(err => {
+  console.error(err);
+  $("sec-feat").style.display = "none";
+  $("empty").style.display = "block";
+  $("empty").textContent = "Sorry, the stores couldn't load. Please check your internet and try again.";
+  $("count").textContent = "";
+});
 </script>
 </body>
 </html>
