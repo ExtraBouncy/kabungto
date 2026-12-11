@@ -55,5 +55,27 @@
 
   function peso(n) { return n == null ? "" : "&#8369;" + Number(n).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
 
-  window.K = { get, town, DAYS, fmtTime, openNow, photoUrl, telHref, mapHref, esc, peso };
+  // Login client (only on pages that load supabase-js from the CDN)
+  let client = null;
+  function sb() {
+    if (!client && window.supabase) client = window.supabase.createClient(C.url, C.key);
+    return client;
+  }
+
+  // Turn a database or login error into a plain message for owners
+  function friendlyError(e) {
+    const m = String((e && (e.message || e.error_description)) || e || "");
+    let x;
+    if ((x = m.match(/LIMIT_ITEMS:(\d+)/))) return `Your plan allows ${x[1]} items. Upgrade to add more.`;
+    if ((x = m.match(/LIMIT_GALLERY:(\d+)/))) return `Your plan allows ${x[1]} gallery photos. Upgrade to add more.`;
+    if (/Invalid login credentials/i.test(m)) return "Wrong email or password.";
+    if (/Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox (and Spam folder).";
+    if (/already registered|already been registered/i.test(m)) return "This email already has an account. Please log in instead.";
+    if (/Password should be at least/i.test(m)) return "Password must be at least 8 characters.";
+    if (/rate limit|too many/i.test(m)) return "Too many tries. Please wait a few minutes and try again.";
+    if (/Failed to fetch|NetworkError/i.test(m)) return "No internet connection. Please try again.";
+    return m || "Something went wrong. Please try again.";
+  }
+
+  window.K = { get, town, DAYS, fmtTime, openNow, photoUrl, telHref, mapHref, esc, peso, sb, friendlyError };
 })();

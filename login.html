@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store owner log in | Kabungto.ph</title>
+<link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="index.html"><span class="logo">LOGO</span><b>Kabungto.ph</b></a>
+  <a class="right" href="signup.html">Get your store page</a>
+</div></div>
+
+<div class="wrap">
+  <!-- Log in -->
+  <div id="v-login">
+    <h1>Store owner log in</h1>
+    <p class="lead">Manage your store page: menu, photos, hours and more.</p>
+    <div class="msg" id="msg-top"></div>
+    <form id="f-login" class="card" novalidate>
+      <label class="f">Email<input id="email" type="email" required autocomplete="email"></label>
+      <label class="f">Password<input id="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn" id="b-login" type="submit">Log in</button>
+      <div class="msg" id="msg"></div>
+      <button class="btn ghost hide" id="b-resend" type="button" style="margin-top:10px">Send the confirmation email again</button>
+      <p class="alt"><a href="#" id="l-forgot">Forgot password?</a></p>
+    </form>
+    <p class="alt">No store page yet? <a href="signup.html">Get one free</a></p>
+  </div>
+
+  <!-- Forgot password -->
+  <div id="v-forgot" class="hide">
+    <h1>Reset your password</h1>
+    <p class="lead">Enter your email and we'll send you a link to set a new password.</p>
+    <form id="f-forgot" class="card" novalidate>
+      <label class="f">Email<input id="email2" type="email" required autocomplete="email"></label>
+      <button class="btn" type="submit">Send reset link</button>
+      <div class="msg" id="msg-f"></div>
+      <p class="alt"><a href="#" id="l-back">&larr; Back to log in</a></p>
+    </form>
+  </div>
+
+  <!-- New password (from the email link) -->
+  <div id="v-newpass" class="hide">
+    <h1>Set a new password</h1>
+    <form id="f-newpass" class="card" novalidate>
+      <label class="f">New password <span class="hint">(at least 8 characters)</span><input id="newpass" type="password" minlength="8" autocomplete="new-password"></label>
+      <button class="btn" type="submit">Save new password</button>
+      <div class="msg" id="msg-n"></div>
+    </form>
+  </div>
+
+  <!-- Account status screens -->
+  <div id="v-status" class="hide">
+    <div class="card" style="text-align:center">
+      <div class="big-ico" id="s-ico" style="margin:0 auto 12px"></div>
+      <h1 id="s-title"></h1>
+      <p class="lead" id="s-text" style="margin-top:10px"></p>
+      <div style="display:grid;gap:10px;margin-top:18px" id="s-actions"></div>
+    </div>
+  </div>
+</div>
+
+<footer>Kabungto.ph &middot; Independent community guide &middot; <a href="terms.html">Terms</a> &middot; <a href="terms.html#privacy">Privacy</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const sb = K.sb();
+const CONTACT = "[Kabungto contact: email or Facebook page]";   // put the real contact here
+const views = ["v-login","v-forgot","v-newpass","v-status"];
+function show(v) { views.forEach(x => $(x).classList.toggle("hide", x !== v)); window.scrollTo(0,0); }
+function msg(box, text, ok) { $(box).className = "msg " + (ok ? "ok" : "err"); $(box).textContent = text; }
+
+function statusScreen(kind, title, text, actions) {
+  $("s-ico").className = "big-ico " + kind;
+  $("s-ico").innerHTML = kind === "stop" ? "&#9888;" : kind === "warn" ? "&#8987;" : "&#10003;";
+  $("s-title").textContent = title;
+  $("s-text").innerHTML = text;
+  $("s-actions").innerHTML = actions;
+  show("v-status");
+}
+
+// After logging in: check the owner's store before opening the dashboard
+async function afterLogin(user) {
+  const [{ data: stores, error }, { data: admin }] = await Promise.all([
+    sb.from("stores_view").select("id,name,slug,status,effective_status,takedown_kind,takedown_reason").eq("owner_id", user.id),
+    sb.from("admins").select("user_id").eq("user_id", user.id)
+  ]);
+  if (error) throw error;
+  const store = (stores || [])[0];
+  if (!store && admin && admin.length) { location.href = "dashboard.html"; return; }
+
+  if (store && store.status === "taken_down") {
+    await sb.auth.signOut();
+    if (store.takedown_kind === "unconfirmed") {
+      return statusScreen("warn", "Your store was taken down",
+        `Your store <b>${K.esc(store.name)}</b> was taken down because your email wasn't confirmed within the required time.<br><br>
+         If this is your real store, contact us to restore it: <b>${K.esc(CONTACT)}</b>`,
+        `<a class="btn ghost" href="index.html">Back to Kabungto</a>`);
+    }
+    return statusScreen("stop", "This account has been taken down",
+      `This account has been taken down for not following Kabungto's
+       <a href="terms.html" target="_blank">Terms and Conditions</a>.`,
+      `<a class="btn ghost" href="terms.html">Read the Terms and Conditions</a>`);
+  }
+  if (store && store.status === "pending") {
+    return statusScreen("warn", "Waiting for approval",
+      `Your store <b>${K.esc(store.name)}</b> is being reviewed. We'll let you know when it's live.`,
+      `<button class="btn ghost" onclick="logout()">Log out</button>`);
+  }
+  if (!store) {
+    return statusScreen("warn", "No store on this account",
+      `This account doesn't have a store page yet.`,
+      `<a class="btn" href="signup.html">Get your store page</a><button class="btn ghost" onclick="logout()">Log out</button>`);
+  }
+  location.href = "dashboard.html";
+}
+async function logout() { await sb.auth.signOut(); location.href = "login.html"; }
+
+// Log in
+$("f-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("msg").className = "msg"; $("b-resend").classList.add("hide");
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email || !password) return msg("msg", "Please enter your email and password.");
+  $("b-login").disabled = true; $("b-login").textContent = "Logging in…";
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (/Email not confirmed/i.test(error.message)) $("b-resend").classList.remove("hide");
+      throw error;
+    }
+    await afterLogin(data.user);
+  } catch (err) {
+    msg("msg", K.friendlyError(err));
+  } finally {
+    $("b-login").disabled = false; $("b-login").textContent = "Log in";
+  }
+});
+
+$("b-resend").addEventListener("click", async () => {
+  const { error } = await sb.auth.resend({ type: "signup", email: $("email").value.trim(),
+    options: { emailRedirectTo: new URL("login.html?confirmed=1", location.href).href } });
+  if (error) return msg("msg", K.friendlyError(error));
+  msg("msg", "Confirmation email sent. Please check your inbox and Spam folder.", true);
+});
+
+// Forgot password
+$("l-forgot").addEventListener("click", e => { e.preventDefault(); $("email2").value = $("email").value; show("v-forgot"); });
+$("l-back").addEventListener("click", e => { e.preventDefault(); show("v-login"); });
+$("f-forgot").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email2").value.trim();
+  if (!email) return msg("msg-f", "Please enter your email.");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL("login.html?reset=1", location.href).href });
+  if (error) return msg("msg-f", K.friendlyError(error));
+  msg("msg-f", "If that email has an account, a reset link is on its way. Check your inbox.", true);
+});
+
+// New password after clicking the reset link
+sb.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") show("v-newpass"); });
+$("f-newpass").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("newpass").value.length < 8) return msg("msg-n", "Password must be at least 8 characters.");
+  const { data, error } = await sb.auth.updateUser({ password: $("newpass").value });
+  if (error) return msg("msg-n", K.friendlyError(error));
+  msg("msg-n", "Password saved. Opening your dashboard…", true);
+  setTimeout(() => afterLogin(data.user), 900);
+});
+
+// Page opened from an email link, or already logged in
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("confirmed")) msg("msg-top", "Email confirmed! You can now log in.", true);
+  if (q.get("reset")) return;   // wait for PASSWORD_RECOVERY
+  const { data } = await sb.auth.getSession();
+  if (data.session && !q.get("confirmed")) {
+    statusScreen("ok", "You're logged in", `Logged in as <b>${K.esc(data.session.user.email)}</b>.`,
+      `<button class="btn" id="go">Open my dashboard</button><button class="btn ghost" onclick="logout()">Log out</button>`);
+    $("go").onclick = () => afterLogin(data.session.user).catch(err => alert(K.friendlyError(err)));
+  }
+})();
+</script>
+</body>
+</html>

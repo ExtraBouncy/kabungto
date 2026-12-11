@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get your store page | Kabungto.ph</title>
+<link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="brand" href="index.html"><span class="logo">LOGO</span><b>Kabungto.ph</b></a>
+  <a class="right" href="login.html">Log in</a>
+</div></div>
+
+<div class="wrap">
+  <!-- Step 1: the form -->
+  <div id="step-form">
+    <h1>Get your own store page in <span data-town>Dagami</span></h1>
+    <p class="lead">Your menu, photos and a Messenger order button on one page. Free to try.</p>
+
+    <div class="perks">
+      <div class="perk"><b id="p-days">30</b><span>days free</span></div>
+      <div class="perk"><b id="p-items">7</b><span>menu items</span></div>
+      <div class="perk"><b id="p-photos">3</b><span>gallery photos</span></div>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="card">
+        <h2>Your store</h2>
+        <label class="f">Store name<input id="store_name" required maxlength="80" placeholder="e.g. Aling Nena's Carinderia"></label>
+        <label class="f">Category<select id="category_id" required><option value="">Choose one…</option></select></label>
+        <div class="row2">
+          <label class="f">Barangay<input id="barangay" required maxlength="60" placeholder="e.g. Poblacion 1"></label>
+          <label class="f">Store phone<input id="phone" required inputmode="tel" maxlength="30" placeholder="09XX XXX XXXX"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Your account</h2>
+        <label class="f">Your name<input id="owner_name" required maxlength="80" autocomplete="name"></label>
+        <label class="f">Email <span class="hint">(we'll send a confirmation link here)</span><input id="email" type="email" required autocomplete="email"></label>
+        <label class="f">Password <span class="hint">(at least 8 characters)</span><input id="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <label class="check"><input type="checkbox" id="agree">
+          <span>I agree to the <a href="terms.html" target="_blank">Terms and Conditions</a> and <a href="terms.html#privacy" target="_blank">Privacy Policy</a>.</span></label>
+        <button class="btn" id="submit" type="submit">Create my store page</button>
+        <div class="msg" id="msg"></div>
+      </div>
+    </form>
+    <p class="alt">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+
+  <!-- Step 2: done -->
+  <div id="step-done" class="hide">
+    <div class="card" style="text-align:center">
+      <div class="big-ico ok" style="margin:0 auto 12px">&#9993;</div>
+      <h1>Check your email</h1>
+      <p class="lead">We sent a confirmation link to <b id="d-email"></b>.</p>
+      <p style="margin-top:14px">Your store <b id="d-store"></b> is now on a <b>free trial</b>.
+        <b>Confirm your email within <span id="d-days">3</span> days</b> to keep it. After confirming, log in to add your menu and photos.</p>
+      <p class="small" style="margin-top:12px">Can't find it? Check your Spam or Promotions folder.</p>
+      <div style="display:grid;gap:10px;margin-top:16px">
+        <a class="btn" href="login.html">Go to log in</a>
+        <button class="btn ghost" id="resend" type="button">Send the email again</button>
+      </div>
+      <div class="msg" id="msg2"></div>
+    </div>
+  </div>
+</div>
+
+<footer>Kabungto.ph &middot; <span data-town>Dagami</span>, <span data-province>Leyte</span> &middot; Independent community guide &middot; Not affiliated with the Municipal Government</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let TOWN = null, confirmDays = 3;
+
+async function init() {
+  TOWN = await K.town();
+  if (TOWN) {
+    document.querySelectorAll("[data-town]").forEach(e => e.textContent = TOWN.name);
+    document.querySelectorAll("[data-province]").forEach(e => e.textContent = TOWN.province);
+  }
+  const [cats, plans, settings] = await Promise.all([
+    K.get("categories", "select=id,name,sort&is_active=eq.true&order=sort"),
+    K.get("plans", "select=code,max_items,max_gallery&code=eq.trial"),
+    K.get("app_settings", "select=key,value&key=in.(trial_days,confirm_days)")
+  ]);
+  $("category_id").insertAdjacentHTML("beforeend", cats.map(c => `<option value="${c.id}">${K.esc(c.name)}</option>`).join(""));
+  const set = Object.fromEntries(settings.map(s => [s.key, s.value]));
+  if (set.trial_days) $("p-days").textContent = set.trial_days;
+  if (set.confirm_days) confirmDays = set.confirm_days;
+  if (plans[0]) { $("p-items").textContent = plans[0].max_items; $("p-photos").textContent = plans[0].max_gallery; }
+}
+
+function showErr(t, box = "msg") { $(box).className = "msg err"; $(box).textContent = t; }
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("msg").className = "msg";
+  const v = id => $(id).value.trim();
+  for (const [id, label] of [["store_name","store name"],["category_id","category"],["barangay","barangay"],["phone","store phone"],["owner_name","your name"],["email","email"]])
+    if (!v(id)) { $(id).focus(); return showErr(`Please enter your ${label}.`); }
+  if (!/^\S+@\S+\.\S+$/.test(v("email"))) { $("email").focus(); return showErr("Please enter a valid email address."); }
+  if ($("password").value.length < 8) { $("password").focus(); return showErr("Password must be at least 8 characters."); }
+  if (!$("agree").checked) return showErr("Please tick the box to agree to the Terms and Privacy Policy.");
+
+  $("submit").disabled = true; $("submit").textContent = "Creating your page…";
+  try {
+    const { data, error } = await K.sb().auth.signUp({
+      email: v("email"),
+      password: $("password").value,
+      options: {
+        emailRedirectTo: new URL("login.html?confirmed=1", location.href).href,
+        data: {
+          store_name: v("store_name"), category_id: v("category_id"), barangay: v("barangay"),
+          phone: v("phone"), owner_name: v("owner_name"), town: window.KABUNGTO.town,
+          agreed_terms_at: new Date().toISOString()
+        }
+      }
+    });
+    if (error) throw error;
+    // Supabase returns a user with no identities when the email is already registered
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+      throw new Error("already registered");
+    $("d-email").textContent = v("email");
+    $("d-store").textContent = v("store_name");
+    $("d-days").textContent = confirmDays;
+    $("step-form").classList.add("hide");
+    $("step-done").classList.remove("hide");
+    window.scrollTo(0, 0);
+  } catch (err) {
+    showErr(K.friendlyError(err));
+  } finally {
+    $("submit").disabled = false; $("submit").textContent = "Create my store page";
+  }
+});
+
+$("resend").addEventListener("click", async () => {
+  const { error } = await K.sb().auth.resend({ type: "signup", email: $("d-email").textContent,
+    options: { emailRedirectTo: new URL("login.html?confirmed=1", location.href).href } });
+  if (error) return showErr(K.friendlyError(error), "msg2");
+  $("msg2").className = "msg ok"; $("msg2").textContent = "Sent! Please check your inbox again.";
+});
+
+init().catch(err => { console.error(err); showErr("Sorry, the page couldn't load. Please check your internet and try again."); });
+</script>
+</body>
+</html>

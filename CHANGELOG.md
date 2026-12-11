@@ -10,6 +10,15 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.7.0 — 2026-12-11 · Owner sign-up and log in
+- New **`signup.html`**: store owners create an account (email + password) and their store in one form. The store goes live right away on the **Free trial** plan (30 days, up to 7 menu items and 3 gallery photos). A confirmation email is sent.
+- New **`login.html`**: owner log in, resend confirmation email, forgot/reset password. Taken-down accounts see a message instead of the dashboard (a softer one if the email wasn't confirmed in time).
+- New **`terms.html`**: Terms and Conditions and Privacy Policy (Data Privacy Act). Sign-up requires agreeing to them.
+- New `css/account.css` (shared look for the account pages).
+- `js/kabungto.js`: login client and plain-language error messages.
+- Links: "Get your store page" now opens sign-up; footers link to sign-up, owner log in and Terms.
+- Database: Free trial plan with limits, `auto_approve` and `confirm_days` settings, automatic store creation on sign-up, hourly check that takes down stores not confirmed within 3 days, takedown reason fields.
+
 ## v0.6.0 — 2026-12-11 · Stores read from the database
 - Renamed `stores.html` to **`directory.html`** (the list of stores), so it no longer looks like `store.html` (one store's page). All links updated.
 - `directory.html` now loads stores from Supabase: categories, barangays, open/closed from real hours, rich cards for trial/paid pages, simple cards for free listings and expired trials.
