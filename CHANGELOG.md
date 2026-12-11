@@ -1,0 +1,39 @@
+# Kabungto.ph — Changelog
+
+All notable changes to the website. Newest first.
+Version format: **MAJOR.MINOR.PATCH**
+- MINOR goes up for new pages or features (0.6.0 → 0.7.0)
+- PATCH goes up for small fixes (0.6.0 → 0.6.1)
+- MAJOR becomes 1.0.0 at the public launch
+
+The current version is also written in `js/config.js` (`version`).
+
+---
+
+## v0.6.0 — 2026-12-11 · Stores read from the database
+- Renamed `stores.html` to **`directory.html`** (the list of stores), so it no longer looks like `store.html` (one store's page). All links updated.
+- `directory.html` now loads stores from Supabase: categories, barangays, open/closed from real hours, rich cards for trial/paid pages, simple cards for free listings and expired trials.
+- `store.html` now shows one store from its link (`store.html?s=<store-name>`): menu, sold-out items, hours, Call, Messenger, directions. Free listings and expired trials show a short page. Unknown links show "store not found".
+- New `js/config.js` (database address and public key, version) and `js/kabungto.js` (shared helpers).
+- Home page Featured buttons and the dashboard's "View my page" now open a specific store.
+
+## v0.5.1 — 2026-12-10 · Navigation fixes
+- Store page: "← Back to Stores" goes to the store list; home link added to the top bar.
+- Dashboard: logo links back to the Dagami home page.
+- "Get your store page" opens the dashboard (for now).
+
+## v0.5.0 — 2026-12-10 · Owner dashboard sample
+- New `dashboard.html`: Home, Menu (add/edit/sold out), Info (details, color, hours), Photos, Settings. Works on screen only, nothing saved yet.
+
+## v0.4.0 — 2026-12-10 · Stores list
+- New stores list page with search, categories, filters, featured stores, paid cards and free listing cards.
+- Home page links to the stores list.
+
+## v0.3.0 — 2026-12-10 · Store page template
+- New `store.html`: cover, logo, open/closed, Messenger/Call/Directions, menu, menu photos, gallery, about, hours.
+
+## v0.2.0 — 2026-12-10 · Dagami town identity
+- Hero shows "DAGAMI, LEYTE" with a landmark photo placeholder; town pill visible on phones; "Dagami" in section titles; LOGO placeholder. Town name set in one place.
+
+## v0.1.0 — 2026-12-10 · Home page sample
+- First `index.html`: header, hero with search, alert bar, quick cards, emergency hotlines, guides, featured stores, bulletin, explore, footer with disclaimer.
