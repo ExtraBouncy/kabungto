@@ -74,6 +74,8 @@
     if (/Password should be at least/i.test(m)) return "Password must be at least 8 characters.";
     if (/rate limit|too many/i.test(m)) return "Too many tries. Please wait a few minutes and try again.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "No internet connection. Please try again.";
+    if (/Signups not allowed|signups? (are )?disabled/i.test(m)) return "Sign-ups are closed right now. Please try again later.";
+    if (/Token has expired|invalid.*(otp|token)|otp.*(expired|invalid)/i.test(m)) return "That code is wrong or has expired. Check the newest email, or tap \"Send a new code\".";
     return m || "Something went wrong. Please try again.";
   }
 

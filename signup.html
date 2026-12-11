@@ -62,20 +62,21 @@
     <p class="alt">Already have an account? <a href="login.html">Log in</a></p>
   </div>
 
-  <!-- Step 2: done -->
+  <!-- Step 2: enter the code from the email -->
   <div id="step-done" class="hide">
     <div class="card" style="text-align:center">
       <div class="big-ico ok" style="margin:0 auto 12px">&#9993;</div>
-      <h1>Check your email</h1>
-      <p class="lead">We sent a confirmation link to <b id="d-email"></b>.</p>
-      <p style="margin-top:14px">Your store <b id="d-store"></b> is now on a <b>free trial</b>.
-        <b>Confirm your email within <span id="d-days">3</span> days</b> to keep it. After confirming, log in to add your menu and photos.</p>
-      <p class="small" style="margin-top:12px">Can't find it? Check your Spam or Promotions folder.</p>
-      <div style="display:grid;gap:10px;margin-top:16px">
-        <a class="btn" href="login.html">Go to log in</a>
-        <button class="btn ghost" id="resend" type="button">Send the email again</button>
-      </div>
+      <h1>Enter your code</h1>
+      <p class="lead">We emailed a <b>6-digit code</b> to <b id="d-email"></b>.</p>
+      <form id="f-code" novalidate style="margin-top:16px">
+        <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" aria-label="6-digit code">
+        <button class="btn" id="b-code" type="submit" style="margin-top:12px">Confirm</button>
+      </form>
       <div class="msg" id="msg2"></div>
+      <p style="margin-top:16px">Your store <b id="d-store"></b> is already on a <b>free trial</b>.
+        Enter the code within <b><span id="d-days">3</span> days</b> to keep it.</p>
+      <p class="small" style="margin-top:10px">No email? Check your Spam or Promotions folder, or</p>
+      <button class="btn ghost" id="resend" type="button" style="margin-top:8px">Send a new code</button>
     </div>
   </div>
 </div>
@@ -143,6 +144,7 @@ $("form").addEventListener("submit", async e => {
     $("step-form").classList.add("hide");
     $("step-done").classList.remove("hide");
     window.scrollTo(0, 0);
+    $("code").focus();
   } catch (err) {
     showErr(K.friendlyError(err));
   } finally {
@@ -150,11 +152,29 @@ $("form").addEventListener("submit", async e => {
   }
 });
 
+// Confirm the code: logs the owner in and opens their dashboard
+$("code").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+$("f-code").addEventListener("submit", async e => {
+  e.preventDefault();
+  const token = $("code").value.trim();
+  if (token.length < 6) return showErr("Please type the 6-digit code from your email.", "msg2");
+  $("b-code").disabled = true; $("b-code").textContent = "Checking…";
+  try {
+    const { error } = await K.sb().auth.verifyOtp({ email: $("d-email").textContent, token, type: "signup" });
+    if (error) throw error;
+    $("msg2").className = "msg ok"; $("msg2").textContent = "Confirmed! Opening your dashboard…";
+    setTimeout(() => location.href = "dashboard.html", 700);
+  } catch (err) {
+    showErr(K.friendlyError(err), "msg2");
+    $("b-code").disabled = false; $("b-code").textContent = "Confirm";
+  }
+});
+
 $("resend").addEventListener("click", async () => {
   const { error } = await K.sb().auth.resend({ type: "signup", email: $("d-email").textContent,
     options: { emailRedirectTo: new URL("login.html?confirmed=1", location.href).href } });
   if (error) return showErr(K.friendlyError(error), "msg2");
-  $("msg2").className = "msg ok"; $("msg2").textContent = "Sent! Please check your inbox again.";
+  $("msg2").className = "msg ok"; $("msg2").textContent = "New code sent. Please check your email.";
 });
 
 init().catch(err => { console.error(err); showErr("Sorry, the page couldn't load. Please check your internet and try again."); });

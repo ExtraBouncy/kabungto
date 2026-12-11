@@ -10,6 +10,12 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.8.0 — 2026-12-11 · Confirm with a 6-digit code
+- Sign-up no longer needs a confirmation link. After signing up, the page asks for the **6-digit code** sent by email. Entering it confirms the email, logs the owner in and opens the dashboard in one step.
+- Log in: if the email isn't confirmed yet, a new code is sent and a code box appears right there.
+- Plain-language messages for "sign-ups closed" and wrong or expired codes.
+- Supabase "Confirm signup" email template changed to show the code (done in the Supabase dashboard).
+
 ## v0.7.3 — 2026-12-11 · Footer tidy-up
 - Footer on every page (home, Stores, store page, sign-up, log in, Terms) is now centered, with smaller text and the lines closer together.
 

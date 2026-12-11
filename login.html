@@ -36,7 +36,12 @@
       <label class="f">Password<input id="password" type="password" required autocomplete="current-password"></label>
       <button class="btn" id="b-login" type="submit">Log in</button>
       <div class="msg" id="msg"></div>
-      <button class="btn ghost hide" id="b-resend" type="button" style="margin-top:10px">Send the confirmation email again</button>
+      <div id="codebox" class="hide" style="margin-top:14px;text-align:center">
+        <p style="font-size:14.5px">Enter the <b>6-digit code</b> we emailed you.</p>
+        <input class="code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" aria-label="6-digit code" style="margin-top:8px">
+        <button class="btn" id="b-code" type="button" style="margin-top:10px">Confirm and log in</button>
+        <button class="btn ghost" id="b-resend" type="button" style="margin-top:8px">Send a new code</button>
+      </div>
       <p class="alt"><a href="#" id="l-forgot">Forgot password?</a></p>
     </form>
     <p class="alt">No store page yet? <a href="signup.html">Get one free</a></p>
@@ -137,14 +142,20 @@ async function logout() { await sb.auth.signOut(); location.href = "login.html";
 // Log in
 $("f-login").addEventListener("submit", async e => {
   e.preventDefault();
-  $("msg").className = "msg"; $("b-resend").classList.add("hide");
+  $("msg").className = "msg";
   const email = $("email").value.trim(), password = $("password").value;
   if (!email || !password) return msg("msg", "Please enter your email and password.");
   $("b-login").disabled = true; $("b-login").textContent = "Logging in…";
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
-      if (/Email not confirmed/i.test(error.message)) $("b-resend").classList.remove("hide");
+      if (/Email not confirmed/i.test(error.message)) {
+        $("codebox").classList.remove("hide");
+        await sb.auth.resend({ type: "signup", email });
+        msg("msg", "Your email isn't confirmed yet. We just sent you a new 6-digit code.", true);
+        $("code").focus();
+        return;
+      }
       throw error;
     }
     await afterLogin(data.user);
@@ -156,10 +167,21 @@ $("f-login").addEventListener("submit", async e => {
 });
 
 $("b-resend").addEventListener("click", async () => {
-  const { error } = await sb.auth.resend({ type: "signup", email: $("email").value.trim(),
-    options: { emailRedirectTo: new URL("login.html?confirmed=1", location.href).href } });
+  const { error } = await sb.auth.resend({ type: "signup", email: $("email").value.trim() });
   if (error) return msg("msg", K.friendlyError(error));
-  msg("msg", "Confirmation email sent. Please check your inbox and Spam folder.", true);
+  msg("msg", "New code sent. Please check your email (and Spam folder).", true);
+});
+$("code").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+$("b-code").addEventListener("click", async () => {
+  const token = $("code").value.trim();
+  if (token.length < 6) return msg("msg", "Please type the 6-digit code from your email.");
+  $("b-code").disabled = true;
+  try {
+    const { data, error } = await sb.auth.verifyOtp({ email: $("email").value.trim(), token, type: "signup" });
+    if (error) throw error;
+    await afterLogin(data.user);
+  } catch (err) { msg("msg", K.friendlyError(err)); }
+  finally { $("b-code").disabled = false; }
 });
 
 // Forgot password
