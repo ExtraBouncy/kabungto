@@ -15,11 +15,14 @@
   a{color:inherit;text-decoration:none}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
-  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 8px,#e4dece 8px,#e4dece 16px);display:grid;place-items:center;color:#8a8576;font-size:11px;font-weight:600;text-align:center}
+  button:disabled{opacity:.6;cursor:default}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 8px,#e4dece 8px,#e4dece 16px);display:grid;place-items:center;color:#8a8576;font-size:11px;font-weight:600;text-align:center;overflow:hidden}
+  .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .hide{display:none!important}
 
   /* Layout: sidebar on desktop, bottom tabs on phone */
   .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-  aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh}
+  aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
   .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
   .logo{flex:none;width:36px;height:36px;border:2px dashed var(--green);border-radius:9px;background:var(--green-soft);display:grid;place-items:center;font-size:8.5px;font-weight:800;color:var(--green)}
   .brand b{color:var(--green);font-size:17px;display:block;line-height:1.1}
@@ -27,6 +30,8 @@
   .nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--muted);text-align:left}
   .nav button svg{flex:none}
   .nav button.on{background:var(--green-soft);color:var(--green)}
+  .side-foot{margin-top:auto;padding:10px 6px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);word-break:break-all}
+  .side-foot button{margin-top:8px;border:0;background:none;color:var(--red);font-weight:700;padding:0;font-size:13px}
   main{padding:22px 28px 110px;max-width:900px}
   .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   .top h1{font-size:22px;letter-spacing:-.3px}
@@ -34,21 +39,25 @@
   .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--green);color:var(--green);font-weight:700;font-size:13.5px;background:#fff;white-space:nowrap}
 
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
-  .card h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .card h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .muted{color:var(--muted);font-size:13px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
   .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
   .stat b{display:block;font-size:24px;letter-spacing:-.4px}
+  .stat b small{font-size:14px;color:var(--muted);font-weight:600}
   .stat span{font-size:12.5px;color:var(--muted)}
-  .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green);white-space:nowrap}
   .pill.warn{background:#fff4d6;color:#8a6410}
+  .note{border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px;background:#fff4d6;border:1px solid #f0c96a}
+  .note.info{background:var(--green-soft);border-color:#b9d3c1}
+  .note.err{background:#fdecea;border-color:#f1c9c4;color:#8e2a1f}
 
   /* Page preview card */
   .pv{border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .pv .cover{height:90px}
   .pv .row{display:flex;gap:10px;align-items:flex-end;padding:0 12px 12px}
-  .pv .plogo{width:52px;height:52px;border-radius:12px;border:3px solid #fff;margin-top:-26px;position:relative;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .pv .plogo{flex:none;width:52px;height:52px;border-radius:12px;border:3px solid #fff;margin-top:-26px;position:relative;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .pv b{font-size:15px}
   .pv .bar{height:8px;background:var(--theme);}
 
@@ -62,18 +71,20 @@
   .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
   .btn.danger{background:#fff;border:1.5px solid #f1c9c4;color:var(--red)}
   .btn.sm{padding:7px 11px;font-size:12.5px}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
   /* Menu list */
-  .cat{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 6px}
+  .cat{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 4px;display:flex;align-items:center;gap:6px}
   .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-  .item:first-of-type{border-top:0}
+  .cat+.item{border-top:0}
   .thumb{flex:none;width:52px;height:52px;border-radius:10px}
   .item .nm{flex:1;min-width:0}
   .item .nm b{display:block;font-size:14.5px}
   .item .nm span{color:var(--theme);font-weight:800;font-size:13.5px}
+  .item .nm em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item.out .nm b{color:var(--muted);text-decoration:line-through}
   .sw{display:inline-block;position:relative;width:42px;height:24px;flex:none;vertical-align:middle}
-  .sw input{display:none}
+  .sw input{position:absolute;opacity:0;width:0;height:0}
   .sw span{position:absolute;inset:0;border-radius:999px;background:#d6d1c4;transition:.15s}
   .sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
   .sw input:checked+span{background:var(--green)}
@@ -81,26 +92,36 @@
   .avail{font-size:11px;color:var(--muted);text-align:center;width:52px}
   .icon{border:0;background:none;padding:6px;border-radius:8px;color:var(--muted)}
   .icon:hover{background:var(--cream)}
+  .empty{padding:14px 0 4px;color:var(--muted);font-size:13.5px}
+  .limit{font-size:12.5px;color:var(--muted);margin-top:-4px;margin-bottom:6px}
+  .limit b{color:var(--ink)}
+  .groups{display:flex;flex-wrap:wrap;gap:8px}
+  .gchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;background:#fff}
+  .gchip button{border:0;background:none;color:var(--muted);padding:3px 5px;border-radius:6px;font-size:12px}
+  .gchip button:hover{background:var(--cream)}
 
   /* Forms */
   label.f{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
   label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;font-weight:400}
   label.f textarea{min-height:80px;resize:vertical}
   .hint{font-weight:400;color:var(--muted);font-size:12px}
-  .colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;align-items:center}
   .colors button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
   .colors button.on{box-shadow:0 0 0 3px var(--ink)}
+  .colors label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-left:6px}
+  .colors input[type=color]{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
   .hrs{width:100%;border-collapse:collapse;font-size:14px}
   .hrs td{padding:6px 4px;border-top:1px solid var(--line)}
   .hrs tr:first-child td{border-top:0}
-  .hrs input[type=time]{padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+  .hrs input[type=time]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:120px}
   .hrs .closed{color:var(--muted)}
 
   /* Photos */
   .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .photos .img{aspect-ratio:1;border-radius:10px;position:relative}
-  .photos .add{aspect-ratio:1;border-radius:10px;border:2px dashed var(--line);background:#fff;display:grid;place-items:center;color:var(--green);font-weight:700;font-size:13px}
-  .del{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;line-height:24px}
+  .photos .add{aspect-ratio:1;border-radius:10px;border:2px dashed var(--line);background:#fff;display:grid;place-items:center;color:var(--green);font-weight:700;font-size:13px;text-align:center;padding:6px}
+  .photos .add.full{color:var(--muted);font-weight:600;font-size:12px}
+  .del{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:26px}
   .big{display:flex;gap:14px;align-items:center}
   .big .img{border-radius:12px}
 
@@ -113,18 +134,32 @@
   /* Save bar + toast */
   .savebar{position:fixed;left:240px;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:12px;z-index:5}
   .savebar span{color:var(--muted);font-size:13px}
+  .savebar.dirty span{color:#8a6410;font-weight:600}
   .savebar .btn{margin-left:auto}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
+  .toast.err{background:var(--red)}
 
   /* Modal */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:30}
   .modal.show{display:flex}
   .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px;max-height:90vh;overflow:auto}
+  @media (min-width:761px){.modal{align-items:center}.sheet{border-radius:18px}}
   .sheet h3{font-size:18px;margin-bottom:14px}
-  .sheet .photo-up{height:120px;border-radius:12px;margin-bottom:14px}
+  .sheet .photo-up{height:140px;border-radius:12px;margin-bottom:8px;width:100%;border:0;font-size:13px}
+  .sheet .photo-acts{display:flex;gap:8px;margin-bottom:14px}
   .sheet .acts{display:flex;gap:10px;margin-top:6px}
   .sheet .acts .btn{flex:1}
+  .sheet .msg{font-size:13px;color:var(--red);margin:-4px 0 10px;min-height:0}
+
+  /* Full-page screens (loading, no store, taken down) */
+  .gate{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;z-index:50;padding:24px;text-align:center}
+  .gate .box{max-width:420px}
+  .gate h2{font-size:20px;margin:10px 0 8px}
+  .gate p{color:var(--muted);font-size:14.5px}
+  .gate .row-btns{justify-content:center;margin-top:18px}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--green-soft);border-top-color:var(--green);animation:sp 0.8s linear infinite;margin:0 auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
 
   .tab{display:none}
   .tab.on{display:block}
@@ -149,45 +184,48 @@
   }
   .mhead{display:none;align-items:center;gap:10px;margin-bottom:14px}
   .mhead b{color:var(--green)}
-  .sample{background:#fff4d6;border:1px solid #f0c96a;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:14px}
 </style>
 </head>
 <body>
+
+<!-- Loading / message screen -->
+<div class="gate" id="gate"><div class="box" id="gate-box"><div class="spin"></div><p style="margin-top:12px">Loading your store…</p></div></div>
+
 <div class="app">
   <aside>
     <a class="brand" href="index.html"><span class="logo">LOGO</span><div><b>Kabungto.ph</b><small>Store dashboard</small></div></a>
     <div class="nav" id="nav"></div>
+    <div class="side-foot"><span id="side-email"></span><br><button id="side-logout">Log out</button></div>
   </aside>
 
   <main>
     <a class="mhead" href="index.html"><span class="logo">LOGO</span><b>Kabungto.ph</b><span class="muted">&middot; Store dashboard</span></a>
-    <div class="sample">Sample dashboard. Buttons work on screen, but nothing is saved yet.</div>
+    <div id="notes"></div>
 
     <div class="top">
       <div><h1 id="title">Home</h1><div class="sub" id="store-label"></div></div>
-      <a class="live" href="store.html?s=sample-carinderia">View my page &#8599;</a>
+      <a class="live" id="view-page" href="#" target="_blank" rel="noopener">View my page &#8599;</a>
     </div>
 
     <!-- HOME -->
     <section class="tab on" id="t-home">
       <div class="stats">
-        <div class="stat"><b>[0]</b><span>Page views this week</span></div>
-        <div class="stat"><b>[0]</b><span>Messenger taps</span></div>
         <div class="stat"><b id="st-items">0</b><span>Menu items</span></div>
+        <div class="stat"><b id="st-photos">0</b><span>Gallery photos</span></div>
+        <div class="stat"><b id="st-days">–</b><span id="st-days-lbl">Trial days left</span></div>
       </div>
       <div class="grid2">
         <div class="card">
           <h2>My page</h2>
-          <div class="pv"><div class="bar" id="pv-bar"></div><div class="cover img">Cover photo</div>
-            <div class="row"><div class="plogo img">Logo</div><div><b id="pv-name"></b><div class="muted" id="pv-tag"></div></div></div></div>
+          <div class="pv"><div class="bar"></div><div class="cover img" id="pv-cover">Cover photo</div>
+            <div class="row"><div class="plogo img" id="pv-logo">Logo</div><div style="min-width:0"><b id="pv-name"></b><div class="muted" id="pv-tag"></div></div></div></div>
         </div>
         <div class="card">
-          <h2>Plan <span class="pill">Standard</span></h2>
-          <p class="muted">Paid until <b>[date]</b>. Pay via GCash to keep your page online.</p>
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm">Pay with GCash</button><button class="btn ghost sm">See plans</button>
-          </div>
-          <p class="muted" style="margin-top:12px">Need help? Message Kabungto on Messenger.</p>
+          <h2>Plan <span class="pill" id="plan-pill"></span></h2>
+          <p class="muted" id="plan-text"></p>
+          <p class="muted" id="plan-limits" style="margin-top:8px"></p>
+          <p class="muted" style="margin-top:10px">Paid plans and GCash payment are coming soon.</p>
+          <div class="row-btns"><a class="btn sm" id="view-page2" href="#" target="_blank" rel="noopener">View my page</a><button class="btn danger sm" data-logout>Log out</button></div>
         </div>
       </div>
       <div class="card">
@@ -205,8 +243,14 @@
     <section class="tab" id="t-menu">
       <div class="card">
         <h2>Menu / Products <button class="btn sm" id="add-item">&#43; Add item</button></h2>
-        <p class="muted">Tap the switch to mark an item sold out for today.</p>
+        <p class="limit" id="item-limit"></p>
+        <p class="muted">Tap the switch to mark an item sold out. Changes here are saved right away.</p>
         <div id="menu-list"></div>
+      </div>
+      <div class="card">
+        <h2>Menu groups <button class="btn ghost sm" id="add-group">&#43; Add group</button></h2>
+        <p class="muted" style="margin-bottom:10px">Groups show as tabs on your page, e.g. Ulam, Rice &amp; Extras, Drinks.</p>
+        <div class="groups" id="group-list"></div>
       </div>
     </section>
 
@@ -215,15 +259,15 @@
       <div class="card">
         <h2>Store details</h2>
         <div class="grid2">
-          <label class="f">Store name<input id="f-name"></label>
-          <label class="f">Tagline <span class="hint">(short line under your name)</span><input id="f-tag"></label>
-          <label class="f">Category<select id="f-cat"><option>Food &amp; Carinderia</option><option>Sari-sari</option><option>Bakery</option><option>LPG &amp; Water</option><option>Repair &amp; Services</option><option>Others</option></select></label>
-          <label class="f">Barangay<input id="f-brgy"></label>
-          <label class="f">Phone<input id="f-phone" inputmode="tel"></label>
-          <label class="f">Messenger link <span class="hint">(m.me/yourpage)</span><input id="f-msg"></label>
+          <label class="f">Store name<input id="f-name" maxlength="80"></label>
+          <label class="f">Tagline <span class="hint">(short line under your name)</span><input id="f-tag" maxlength="100"></label>
+          <label class="f">Category<select id="f-cat"></select></label>
+          <label class="f">Barangay<input id="f-brgy" maxlength="60"></label>
+          <label class="f">Phone<input id="f-phone" inputmode="tel" maxlength="30"></label>
+          <label class="f">Messenger link <span class="hint">(m.me/yourpage)</span><input id="f-msg" maxlength="200" placeholder="m.me/yourpage"></label>
         </div>
-        <label class="f">Address<input id="f-addr"></label>
-        <label class="f">About us<textarea id="f-about"></textarea></label>
+        <label class="f">Address <span class="hint">(street, landmark)</span><input id="f-addr" maxlength="200"></label>
+        <label class="f">About us<textarea id="f-about" maxlength="1500"></textarea></label>
       </div>
       <div class="card">
         <h2>Page color</h2>
@@ -241,10 +285,15 @@
       <div class="card">
         <h2>Logo &amp; cover</h2>
         <div class="big">
-          <div class="img" style="width:80px;height:80px">Logo</div>
-          <div class="img" style="flex:1;height:80px">Cover photo</div>
+          <div class="img" id="ph-logo" style="width:80px;height:80px;flex:none">Logo</div>
+          <div class="img" id="ph-cover" style="flex:1;height:80px">Cover photo</div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm">Change logo</button><button class="btn ghost sm">Change cover</button></div>
+        <div class="row-btns">
+          <button class="btn ghost sm" data-pick="logo">Change logo</button>
+          <button class="btn ghost sm" data-pick="cover">Change cover</button>
+          <button class="btn danger sm hide" id="rm-logo">Remove logo</button>
+          <button class="btn danger sm hide" id="rm-cover">Remove cover</button>
+        </div>
       </div>
       <div class="card">
         <h2>Gallery <span class="muted" id="g-count"></span></h2>
@@ -255,6 +304,7 @@
         <p class="muted" style="margin-bottom:10px">Snap your printed or written menu. Customers can zoom in.</p>
         <div class="photos" id="boards"></div>
       </div>
+      <p class="muted">Photos are made smaller on your phone before uploading, so they load fast for customers.</p>
     </section>
 
     <!-- SETTINGS -->
@@ -270,148 +320,556 @@
       </div>
       <div class="card">
         <h2>Account</h2>
-        <p class="muted">Logged in as <b>[owner's email or phone]</b></p>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm">Change password</button><button class="btn danger sm">Log out</button></div>
+        <p class="muted">Logged in as <b id="acc-email"></b></p>
+        <label class="f" style="margin-top:12px;max-width:320px">New password <span class="hint">(at least 8 characters)</span><input id="new-pass" type="password" autocomplete="new-password"></label>
+        <div class="row-btns" style="margin-top:0"><button class="btn ghost sm" id="change-pass">Change password</button><button class="btn danger sm" data-logout>Log out</button></div>
       </div>
     </section>
   </main>
 </div>
 
-<div class="savebar" id="savebar"><span id="save-msg">All changes saved</span><button class="btn" id="save">Save changes</button></div>
+<div class="savebar hide" id="savebar"><span id="save-msg">All changes saved</span><button class="btn" id="save">Save changes</button></div>
 <nav class="bnav" id="bnav"></nav>
 <div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" class="hide">
 
+<!-- Item editor -->
 <div class="modal" id="modal"><div class="sheet">
   <h3 id="m-title">Add item</h3>
-  <div class="photo-up img">Tap to add a photo</div>
-  <label class="f">Item name<input id="m-name" placeholder="e.g. Adobo"></label>
+  <button class="photo-up img" id="m-photo">Tap to add a photo</button>
+  <div class="photo-acts"><button class="btn ghost sm" id="m-photo-btn">Choose photo</button><button class="btn danger sm hide" id="m-photo-rm">Remove photo</button></div>
+  <label class="f">Item name<input id="m-name" maxlength="80" placeholder="e.g. Adobo"></label>
   <div class="grid2">
-    <label class="f">Price (&#8369;)<input id="m-price" type="number" inputmode="numeric" placeholder="60"></label>
-    <label class="f">Category<select id="m-cat"></select></label>
+    <label class="f">Price (&#8369;) <span class="hint">(optional)</span><input id="m-price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="60"></label>
+    <label class="f">Group<select id="m-cat"></select></label>
   </div>
+  <label class="f">Short description <span class="hint">(optional)</span><input id="m-desc" maxlength="140" placeholder="e.g. Pork, good for 1"></label>
+  <p class="msg" id="m-msg"></p>
   <div class="acts"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn danger" id="m-del">Delete</button><button class="btn" id="m-save">Save item</button></div>
 </div></div>
 
+<!-- Group editor -->
+<div class="modal" id="gmodal"><div class="sheet">
+  <h3 id="g-title">Add group</h3>
+  <label class="f">Group name<input id="g-name" maxlength="40" placeholder="e.g. Ulam"></label>
+  <p class="msg" id="g-msg"></p>
+  <div class="acts"><button class="btn ghost" id="g-cancel">Cancel</button><button class="btn danger" id="g-del">Delete</button><button class="btn" id="g-save">Save group</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
 <script>
-/* ===== SAMPLE DATA (later this comes from the database) ===== */
-const S = {
-  name:"[Sample Carinderia]", tag:"Lutong bahay, every day", cat:"Food & Carinderia", brgy:"[Barangay]",
-  phone:"09XX-XXX-XXXX", msg:"m.me/[page]", addr:"[Street], [Barangay], Dagami, Leyte",
-  about:"[Short story of the store.]", theme:"#c2571a",
-  hours:{Mon:["06:00","20:00"],Tue:["06:00","20:00"],Wed:["06:00","20:00"],Thu:["06:00","20:00"],Fri:["06:00","20:00"],Sat:["06:00","21:00"],Sun:null},
-  cats:["Ulam","Rice & Extras","Drinks"],
-  menu:[{n:"[Adobo]",p:60,c:"Ulam"},{n:"[Sinigang]",p:70,c:"Ulam"},{n:"[Pinakbet]",p:55,c:"Ulam",out:true},
-        {n:"[Rice]",p:15,c:"Rice & Extras"},{n:"[Egg]",p:20,c:"Rice & Extras"},
-        {n:"[Softdrinks]",p:25,c:"Drinks"},{n:"[Iced tea]",p:20,c:"Drinks"}],
-  gallery:6, boards:2,
-  show:{gallery:true, boards:true, about:true, map:true}
-};
-const COLORS=["#c2571a","#1f5e3b","#2a5bb8","#8e2b6b","#b8891a","#c0392b","#1d2420"];
+/* ===== Store dashboard: the logged-in owner edits their own store ===== */
+const sb = K.sb();
+const BUCKET = KABUNGTO.photoBucket;
+const COLORS = ["#c2571a","#1f5e3b","#2a5bb8","#8e2b6b","#b8891a","#c0392b","#1d2420"];
+const DAY_ORDER = [1,2,3,4,5,6,0];
+const SHOW = [["gallery","Gallery","Your store photos"],["menu_boards","Menu board photos","Photos of your printed menu"],
+              ["about","About us","Your store's story"],["map","Map","Location map under your address"]];
+// Longest side (pixels) for each kind of photo, before compressing
+const MAX_SIDE = { logo: 600, cover: 1600, gallery: 1600, menu_board: 2000, item: 1000 };
 const TABS=[["home","Home","M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
             ["menu","Menu","M4 6h16M4 12h16M4 18h10"],
             ["info","Info","M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"],
             ["photos","Photos","M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
             ["settings","Settings","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2"]];
 
-const $=id=>document.getElementById(id);
-const ico=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-let dirty=false, editing=null;
+const $ = id => document.getElementById(id);
+const esc = K.esc;
+const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800);}
-function markDirty(){dirty=true;$("save-msg").textContent="You have unsaved changes";}
+// Data from the database
+let user, S, plan = {}, cats = [], groups = [], items = [], photos = [], maxKB = 300;
+// Unsaved edits (Info + Settings tabs)
+let D, dirty = false;
+let curTab = "home";
 
-/* Navigation */
-$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
-$("bnav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
-function go(t){
-  document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
-  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  $("title").textContent=TABS.find(x=>x[0]===t)[1]==="Menu"?"Menu / Products":TABS.find(x=>x[0]===t)[1];
-  window.scrollTo(0,0);
+/* ---------- small helpers ---------- */
+let toastTimer;
+function toast(t, err, stay) {
+  const e = $("toast"); e.textContent = t; e.classList.toggle("err", !!err); e.classList.add("show");
+  clearTimeout(toastTimer); if (!stay) toastTimer = setTimeout(() => e.classList.remove("show"), err ? 3500 : 1900);
 }
-document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>go(b.dataset.t));
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{go(b.dataset.go); if(b.dataset.add) openItem(null);});
+function fail(err) { console.error(err); toast(K.friendlyError(err), true); }
+async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
+function gate(html) { $("gate-box").innerHTML = html; $("gate").classList.remove("hide"); }
+function dayDiff(d) { return Math.ceil((new Date(d) - Date.now()) / 86400000); }
+function fmtDate(d) { return new Date(d).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" }); }
+function newSort(list) { return list.reduce((m, x) => Math.max(m, x.sort || 0), 0) + 1; }
+function photosOf(kind) { return photos.filter(p => p.kind === kind).sort((a, b) => a.sort - b.sort); }
+function setImg(el, path, label) { el.innerHTML = path ? `<img src="${K.photoUrl(path)}" alt="">` : label; }
 
-/* Header + preview */
-function head(){
-  $("store-label").textContent=S.name+" · "+S.cat;
-  $("pv-name").textContent=S.name; $("pv-tag").textContent=S.tag;
-  document.documentElement.style.setProperty("--theme",S.theme);
-  $("st-items").textContent=S.menu.length;
+async function logout() {
+  if (dirty && !confirm("You have unsaved changes. Log out anyway?")) return;
+  dirty = false; await sb.auth.signOut(); location.href = "login.html";
+}
+document.querySelectorAll("[data-logout]").forEach(b => b.onclick = logout);
+$("side-logout").onclick = logout;
+
+/* ---------- loading ---------- */
+async function load() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace("login.html"); return; }
+  user = session.user;
+
+  const stores = await q(sb.from("stores_view").select("*").eq("owner_id", user.id).order("created_at").limit(1));
+  S = stores[0];
+  if (!S) {
+    return gate(`<h2>No store on this account</h2><p>This account (${esc(user.email)}) doesn't have a store page yet.</p>
+      <div class="row-btns"><a class="btn" href="signup.html">Get your store page</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+  }
+  if (S.status === "taken_down") {
+    keepScreen = true; await sb.auth.signOut();
+    return gate(`<h2>Your store is offline</h2><p>Your store <b>${esc(S.name)}</b> has been taken down. Please log in again to see why.</p>
+      <div class="row-btns"><a class="btn" href="login.html">Go to log in</a></div>`);
+  }
+  if (S.status === "pending") {
+    return gate(`<h2>Waiting for approval</h2><p>Your store <b>${esc(S.name)}</b> is being reviewed. We'll let you know when it's live.</p>
+      <div class="row-btns"><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+  }
+
+  const [pl, ct, gr, it, ph, hr, st] = await Promise.all([
+    q(sb.from("plans").select("*").eq("code", S.plan_code)),
+    q(sb.from("categories").select("id,name,type_code,sort").eq("is_active", true).order("sort")),
+    q(sb.from("item_groups").select("*").eq("store_id", S.id).order("sort")),
+    q(sb.from("items").select("*").eq("store_id", S.id).order("sort")),
+    q(sb.from("store_photos").select("*").eq("store_id", S.id).order("sort")),
+    q(sb.from("store_hours").select("*").eq("store_id", S.id)),
+    q(sb.from("app_settings").select("value").eq("key", "max_photo_kb"))
+  ]);
+  plan = pl[0] || {}; cats = ct; groups = gr; items = it; photos = ph;
+  if (st[0]) maxKB = Number(st[0].value) || 300;
+  S.hours = hr;
+  resetDraft();
+
+  $("acc-email").textContent = user.email; $("side-email").textContent = user.email;
+  $("view-page").href = $("view-page2").href = `store.html?s=${encodeURIComponent(S.slug)}`;
+  renderAll();
+  $("gate").classList.add("hide");
 }
 
-/* Menu */
-function renderMenu(){
-  $("menu-list").innerHTML=S.cats.map(c=>{
-    const items=S.menu.map((m,i)=>({...m,i})).filter(m=>m.c===c);
-    return `<div class="cat">${c}</div>`+items.map(m=>`
-      <div class="item ${m.out?"out":""}">
-        <div class="thumb img">Photo</div>
-        <div class="nm"><b>${m.n}</b><span>&#8369;${m.p}</span></div>
-        <div><label class="sw"><input type="checkbox" data-i="${m.i}" ${m.out?"":"checked"}><span></span></label><div class="avail">${m.out?"Sold out":"Available"}</div></div>
-        <button class="icon" data-edit="${m.i}" title="Edit">${ico("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")}</button>
-      </div>`).join("");
+// Make an editable copy of the store's details, settings and hours
+function resetDraft() {
+  const h = {};
+  DAY_ORDER.forEach(d => {
+    const r = S.hours.find(x => x.day === d);
+    h[d] = r && !r.is_closed && r.opens ? [r.opens.slice(0,5), (r.closes || "17:00").slice(0,5)] : null;
+  });
+  D = {
+    name: S.name || "", tagline: S.tagline || "", category_id: S.category_id || "", barangay: S.barangay || "",
+    phone: S.phone || "", messenger_url: S.messenger_url || "", address: S.address || "", about: S.about || "",
+    theme_color: S.theme_color || "#c2571a", temp_closed: !!S.temp_closed,
+    show_sections: Object.assign({ gallery: true, menu_boards: true, about: true, map: true }, S.show_sections || {}),
+    hours: h
+  };
+  setDirty(false);
+}
+
+function renderAll() { renderHead(); renderHome(); renderMenu(); renderInfo(); renderPhotos(); renderSettings(); }
+
+/* ---------- navigation ---------- */
+$("nav").innerHTML = TABS.map(t => `<button data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
+$("bnav").innerHTML = TABS.map(t => `<button data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
+function go(t) {
+  curTab = t;
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  document.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  const name = TABS.find(x => x[0] === t)[1];
+  $("title").textContent = name === "Menu" ? "Menu / Products" : name;
+  // The save bar is only for the Info and Settings tabs (menu and photos save right away)
+  $("savebar").classList.toggle("hide", !(t === "info" || t === "settings" || dirty));
+  history.replaceState(null, "", "#" + t);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => go(b.dataset.t));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(b.dataset.go); if (b.dataset.add) openItem(null); });
+
+/* ---------- header, notices, home ---------- */
+function renderHead() {
+  const cat = cats.find(c => c.id === D.category_id);
+  $("store-label").textContent = D.name + (cat ? " · " + cat.name : "");
+  document.documentElement.style.setProperty("--theme", D.theme_color);
+  $("pv-name").textContent = D.name; $("pv-tag").textContent = D.tagline;
+
+  const n = [];
+  if (S.effective_status === "expired")
+    n.push(`<div class="note err"><b>Your page is paused.</b> Your ${esc(plan.name || "plan")} ended${S.trial_ends_at ? " on " + fmtDate(S.status === "active" && S.paid_until ? S.paid_until : S.trial_ends_at) : ""}. Customers now see a simple listing (no menu or photos). Your menu and photos are kept for now.</div>`);
+  else if (S.status === "trial" && S.trial_ends_at && dayDiff(S.trial_ends_at) <= 7)
+    n.push(`<div class="note">Your free trial ends in <b>${Math.max(dayDiff(S.trial_ends_at), 0)} day(s)</b> (${fmtDate(S.trial_ends_at)}).</div>`);
+  if (S.temp_closed) n.push(`<div class="note info">Your page shows <b>"Closed today"</b>. Turn it off in Settings when you open again.</div>`);
+  $("notes").innerHTML = n.join("");
+}
+
+function renderHome() {
+  const g = photosOf("gallery").length;
+  $("st-items").innerHTML = items.length + (plan.max_items != null ? ` <small>/ ${plan.max_items}</small>` : "");
+  $("st-photos").innerHTML = g + (plan.max_gallery != null ? ` <small>/ ${plan.max_gallery}</small>` : "");
+  setImg($("pv-cover"), (photosOf("cover")[0] || {}).path, "Cover photo");
+  setImg($("pv-logo"), (photosOf("logo")[0] || {}).path, "Logo");
+
+  $("plan-pill").textContent = plan.name || S.plan_code;
+  $("plan-pill").className = "pill" + (S.effective_status === "expired" ? " warn" : "");
+  let txt = "", days = "–", lbl = "Days left";
+  if (S.status === "trial" && S.trial_ends_at) {
+    const d = dayDiff(S.trial_ends_at);
+    days = Math.max(d, 0); lbl = "Trial days left";
+    txt = d >= 0 ? `Your free trial ends on <b>${fmtDate(S.trial_ends_at)}</b>.` : `Your free trial ended on <b>${fmtDate(S.trial_ends_at)}</b>.`;
+  } else if (S.status === "active") {
+    if (S.paid_until) { const d = dayDiff(S.paid_until); days = Math.max(d, 0); lbl = "Paid days left";
+      txt = `Paid until <b>${fmtDate(S.paid_until)}</b>.`; }
+    else { days = "✓"; lbl = "Plan active"; txt = "Your plan is active."; }
+  } else if (S.status === "listing") { lbl = "Free listing"; txt = "Your store shows as a free listing."; }
+  $("st-days").textContent = days; $("st-days-lbl").textContent = lbl;
+  $("plan-text").innerHTML = txt;
+  const lim = [];
+  if (plan.max_items != null) lim.push(`${plan.max_items} menu items`);
+  if (plan.max_gallery != null) lim.push(`${plan.max_gallery} gallery photos`);
+  $("plan-limits").textContent = lim.length ? `Your plan allows ${lim.join(" and ")}.` : "";
+}
+
+/* ---------- menu: items and groups (saved right away) ---------- */
+function itemRow(m) {
+  return `<div class="item ${m.is_available ? "" : "out"}">
+    <div class="thumb img">${m.photo_path ? `<img src="${K.photoUrl(m.photo_path)}" alt="">` : "Photo"}</div>
+    <div class="nm"><b>${esc(m.name)}</b>${m.price != null ? `<span>${K.peso(m.price)}</span>` : ""}${m.description ? `<em>${esc(m.description)}</em>` : ""}</div>
+    <div><label class="sw"><input type="checkbox" data-av="${m.id}" ${m.is_available ? "checked" : ""}><span></span></label><div class="avail">${m.is_available ? "Available" : "Sold out"}</div></div>
+    <button class="icon" data-edit="${m.id}" title="Edit">${ico("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")}</button>
+  </div>`;
+}
+function renderMenu() {
+  const lim = plan.max_items;
+  $("item-limit").innerHTML = lim != null ? `<b>${items.length} of ${lim}</b> items used on your ${esc(plan.name || "plan")}.` : `${items.length} items.`;
+  const loose = items.filter(i => !i.group_id || !groups.some(g => g.id === i.group_id));
+  let html = groups.map(g => {
+    const list = items.filter(i => i.group_id === g.id);
+    return `<div class="cat">${esc(g.name)}</div>` + (list.length ? list.map(itemRow).join("") : `<p class="empty">No items in this group yet.</p>`);
   }).join("");
-  $("menu-list").querySelectorAll("input[data-i]").forEach(x=>x.onchange=()=>{S.menu[x.dataset.i].out=!x.checked;renderMenu();markDirty();});
-  $("menu-list").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openItem(+b.dataset.edit));
-  head();
+  if (loose.length) html += (groups.length ? `<div class="cat">Others <span style="text-transform:none;letter-spacing:0;font-weight:600">(no group)</span></div>` : "") + loose.map(itemRow).join("");
+  if (!items.length && !groups.length) html = `<p class="empty">No items yet. Tap <b>+ Add item</b> to add your first one.</p>`;
+  $("menu-list").innerHTML = html;
+  $("menu-list").querySelectorAll("[data-av]").forEach(x => x.onchange = () => setAvailable(x.dataset.av, x.checked, x));
+  $("menu-list").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openItem(b.dataset.edit));
+
+  $("group-list").innerHTML = groups.length
+    ? groups.map(g => `<span class="gchip">${esc(g.name)}<button data-g="${g.id}" title="Rename or delete">Edit</button></span>`).join("")
+    : `<span class="muted">No groups yet. Items without a group are shown together.</span>`;
+  $("group-list").querySelectorAll("[data-g]").forEach(b => b.onclick = () => openGroup(b.dataset.g));
+  renderHome();
 }
-function openItem(i){
-  editing=i; const m=i===null?{n:"",p:"",c:S.cats[0]}:S.menu[i];
-  $("m-title").textContent=i===null?"Add item":"Edit item";
-  $("m-cat").innerHTML=S.cats.map(c=>`<option ${c===m.c?"selected":""}>${c}</option>`).join("");
-  $("m-name").value=m.n; $("m-price").value=m.p;
-  $("m-del").style.display=i===null?"none":"";
+
+async function setAvailable(id, on, el) {
+  const m = items.find(x => x.id === id);
+  try {
+    await q(sb.from("items").update({ is_available: on }).eq("id", id));
+    m.is_available = on; renderMenu(); toast(on ? "Marked available" : "Marked sold out");
+  } catch (e) { el.checked = !on; fail(e); }
+}
+
+// Item editor
+let editing = null, itemPhoto = null; // itemPhoto: {blob, url} new photo, or "remove"
+function openItem(id) {
+  editing = id ? items.find(x => x.id === id) : null;
+  if (!editing && plan.max_items != null && items.length >= plan.max_items) {
+    return toast(`Your plan allows ${plan.max_items} items. Upgrade to add more.`, true);
+  }
+  const m = editing || { name: "", price: null, description: "", group_id: groups[0] ? groups[0].id : null };
+  itemPhoto = null;
+  $("m-title").textContent = editing ? "Edit item" : "Add item";
+  $("m-cat").innerHTML = `<option value="">No group</option>` + groups.map(g => `<option value="${g.id}" ${g.id === m.group_id ? "selected" : ""}>${esc(g.name)}</option>`).join("");
+  $("m-name").value = m.name; $("m-price").value = m.price != null ? Number(m.price) : ""; $("m-desc").value = m.description || "";
+  $("m-del").classList.toggle("hide", !editing);
+  $("m-msg").textContent = "";
+  showItemPhoto(m.photo_path ? K.photoUrl(m.photo_path) : null);
   $("modal").classList.add("show");
+  setTimeout(() => $("m-name").focus(), 50);
 }
-$("add-item").onclick=()=>openItem(null);
-$("m-cancel").onclick=()=>$("modal").classList.remove("show");
-$("m-save").onclick=()=>{
-  const n=$("m-name").value.trim(), p=+$("m-price").value;
-  if(!n||!p){toast("Please enter a name and price");return;}
-  const it={n,p,c:$("m-cat").value};
-  if(editing===null) S.menu.push(it); else Object.assign(S.menu[editing],it);
-  $("modal").classList.remove("show"); renderMenu(); markDirty(); toast(editing===null?"Item added":"Item updated");
+function showItemPhoto(url) {
+  $("m-photo").innerHTML = url ? `<img src="${url}" alt="">` : "Tap to add a photo";
+  $("m-photo-btn").textContent = url ? "Change photo" : "Choose photo";
+  $("m-photo-rm").classList.toggle("hide", !url);
+}
+$("m-photo").onclick = $("m-photo-btn").onclick = () => pickFile(async file => {
+  try {
+    const blob = await shrink(file, MAX_SIDE.item);
+    if (itemPhoto && itemPhoto.url) URL.revokeObjectURL(itemPhoto.url);
+    itemPhoto = { blob, url: URL.createObjectURL(blob) };
+    showItemPhoto(itemPhoto.url);
+  } catch (e) { fail(e); }
+});
+$("m-photo-rm").onclick = () => { itemPhoto = "remove"; showItemPhoto(null); };
+$("add-item").onclick = () => openItem(null);
+$("m-cancel").onclick = () => $("modal").classList.remove("show");
+
+$("m-save").onclick = async () => {
+  const name = $("m-name").value.trim(), priceTxt = $("m-price").value.trim();
+  if (!name) { $("m-msg").textContent = "Please enter the item name."; return; }
+  const price = priceTxt === "" ? null : Number(priceTxt);
+  if (price != null && (isNaN(price) || price < 0)) { $("m-msg").textContent = "Please enter a valid price."; return; }
+  const row = { name, price, description: $("m-desc").value.trim() || null, group_id: $("m-cat").value || null };
+  const btn = $("m-save"); btn.disabled = true; btn.textContent = "Saving…";
+  let uploaded = null;
+  try {
+    if (!editing) {
+      row.store_id = S.id; row.sort = newSort(items);
+      const [created] = await q(sb.from("items").insert(row).select());
+      editing = created; items.push(created);
+    }
+    // Photo: upload the new one, then delete the old file
+    const old = editing.photo_path;
+    if (itemPhoto && itemPhoto !== "remove") {
+      uploaded = await upload(itemPhoto.blob, "item");
+      row.photo_path = uploaded;
+    } else if (itemPhoto === "remove") row.photo_path = null;
+    const [saved] = await q(sb.from("items").update(row).eq("id", editing.id).select());
+    Object.assign(items.find(x => x.id === editing.id), saved);
+    if (old && row.photo_path !== undefined && old !== row.photo_path) await removeFiles([old]);
+    $("modal").classList.remove("show");
+    renderMenu(); toast($("m-title").textContent === "Add item" ? "Item added" : "Item saved");
+  } catch (e) {
+    if (uploaded) await removeFiles([uploaded]);
+    $("m-msg").textContent = K.friendlyError(e);
+  } finally { btn.disabled = false; btn.textContent = "Save item"; }
 };
-$("m-del").onclick=()=>{S.menu.splice(editing,1);$("modal").classList.remove("show");renderMenu();markDirty();toast("Item deleted");};
 
-/* Info */
-const F={name:"f-name",tag:"f-tag",cat:"f-cat",brgy:"f-brgy",phone:"f-phone",msg:"f-msg",addr:"f-addr",about:"f-about"};
-Object.entries(F).forEach(([k,id])=>{$(id).value=S[k];$(id).oninput=()=>{S[k]=$(id).value;head();markDirty();};});
-function renderColors(){
-  $("colors").innerHTML=COLORS.map(c=>`<button style="background:${c}" class="${c===S.theme?"on":""}" data-c="${c}" title="${c}"></button>`).join("");
-  $("colors").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.theme=b.dataset.c;renderColors();head();markDirty();});
+$("m-del").onclick = async () => {
+  if (!editing || !confirm(`Delete "${editing.name}"? This can't be undone.`)) return;
+  try {
+    await q(sb.from("items").delete().eq("id", editing.id));
+    if (editing.photo_path) await removeFiles([editing.photo_path]);
+    items = items.filter(x => x.id !== editing.id);
+    $("modal").classList.remove("show"); renderMenu(); toast("Item deleted");
+  } catch (e) { $("m-msg").textContent = K.friendlyError(e); }
+};
+
+// Group editor
+let editingGroup = null;
+function openGroup(id) {
+  editingGroup = id ? groups.find(g => g.id === id) : null;
+  $("g-title").textContent = editingGroup ? "Edit group" : "Add group";
+  $("g-name").value = editingGroup ? editingGroup.name : "";
+  $("g-del").classList.toggle("hide", !editingGroup);
+  $("g-msg").textContent = "";
+  $("gmodal").classList.add("show");
+  setTimeout(() => $("g-name").focus(), 50);
 }
-function renderHours(){
-  $("hrs").innerHTML=Object.entries(S.hours).map(([d,h])=>`<tr><td><b>${d}</b></td>
-    <td>${h?`<input type="time" value="${h[0]}"> &ndash; <input type="time" value="${h[1]}">`:'<span class="closed">Closed</span>'}</td>
-    <td style="text-align:right"><label class="sw"><input type="checkbox" data-d="${d}" ${h?"checked":""}><span></span></label></td></tr>`).join("");
-  $("hrs").querySelectorAll("input[data-d]").forEach(x=>x.onchange=()=>{S.hours[x.dataset.d]=x.checked?["08:00","17:00"]:null;renderHours();markDirty();});
-  $("hrs").querySelectorAll("input[type=time]").forEach(x=>x.onchange=markDirty);
+$("add-group").onclick = () => openGroup(null);
+$("g-cancel").onclick = () => $("gmodal").classList.remove("show");
+$("g-save").onclick = async () => {
+  const name = $("g-name").value.trim();
+  if (!name) { $("g-msg").textContent = "Please enter a group name."; return; }
+  try {
+    if (editingGroup) {
+      await q(sb.from("item_groups").update({ name }).eq("id", editingGroup.id));
+      editingGroup.name = name;
+    } else {
+      const [g] = await q(sb.from("item_groups").insert({ store_id: S.id, name, sort: newSort(groups) }).select());
+      groups.push(g);
+    }
+    $("gmodal").classList.remove("show"); renderMenu(); toast("Group saved");
+  } catch (e) { $("g-msg").textContent = K.friendlyError(e); }
+};
+$("g-del").onclick = async () => {
+  const n = items.filter(i => i.group_id === editingGroup.id).length;
+  if (!confirm(`Delete the group "${editingGroup.name}"?` + (n ? ` Its ${n} item(s) will stay, under "No group".` : ""))) return;
+  try {
+    await q(sb.from("item_groups").delete().eq("id", editingGroup.id));
+    groups = groups.filter(g => g.id !== editingGroup.id);
+    items.forEach(i => { if (i.group_id === editingGroup.id) i.group_id = null; });
+    $("gmodal").classList.remove("show"); renderMenu(); toast("Group deleted");
+  } catch (e) { $("g-msg").textContent = K.friendlyError(e); }
+};
+
+/* ---------- info: details, color, hours (saved with "Save changes") ---------- */
+const F = { name: "f-name", tagline: "f-tag", category_id: "f-cat", barangay: "f-brgy", phone: "f-phone",
+            messenger_url: "f-msg", address: "f-addr", about: "f-about" };
+function renderInfo() {
+  $("f-cat").innerHTML = (D.category_id ? "" : `<option value="">Choose a category</option>`) +
+    cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  Object.entries(F).forEach(([k, id]) => {
+    $(id).value = D[k];
+    $(id).oninput = $(id).onchange = () => { D[k] = $(id).value; renderHead(); setDirty(true); };
+  });
+  renderColors(); renderHours();
+}
+function renderColors() {
+  const custom = !COLORS.includes(D.theme_color.toLowerCase());
+  $("colors").innerHTML = COLORS.map(c => `<button style="background:${c}" class="${c === D.theme_color.toLowerCase() ? "on" : ""}" data-c="${c}" title="${c}"></button>`).join("") +
+    `<label>Other<input type="color" id="c-custom" value="${D.theme_color}" class="${custom ? "on" : ""}"></label>`;
+  $("colors").querySelectorAll("button").forEach(b => b.onclick = () => { D.theme_color = b.dataset.c; renderColors(); renderHead(); setDirty(true); });
+  $("c-custom").oninput = e => { D.theme_color = e.target.value; renderHead(); setDirty(true); };
+  $("c-custom").onchange = renderColors;
+}
+function renderHours() {
+  $("hrs").innerHTML = DAY_ORDER.map(d => { const h = D.hours[d]; return `<tr><td><b>${K.DAYS[d]}</b></td>
+    <td>${h ? `<input type="time" data-o="${d}" value="${h[0]}"> &ndash; <input type="time" data-c="${d}" value="${h[1]}">` : '<span class="closed">Closed</span>'}</td>
+    <td style="text-align:right"><label class="sw" title="Open this day"><input type="checkbox" data-d="${d}" ${h ? "checked" : ""}><span></span></label></td></tr>`; }).join("");
+  $("hrs").querySelectorAll("input[data-d]").forEach(x => x.onchange = () => { D.hours[x.dataset.d] = x.checked ? ["08:00","17:00"] : null; renderHours(); setDirty(true); });
+  $("hrs").querySelectorAll("input[data-o]").forEach(x => x.onchange = () => { D.hours[x.dataset.o][0] = x.value; setDirty(true); });
+  $("hrs").querySelectorAll("input[data-c]").forEach(x => x.onchange = () => { D.hours[x.dataset.c][1] = x.value; setDirty(true); });
 }
 
-/* Photos */
-function renderPhotos(){
-  const tile=(lbl,k,i)=>`<div class="img">${lbl}<button class="del" data-k="${k}" title="Remove">&times;</button></div>`;
-  $("gallery").innerHTML=Array.from({length:S.gallery},(_,i)=>tile("Photo","gallery",i)).join("")+`<button class="add" data-add="gallery">+ Add photo</button>`;
-  $("boards").innerHTML=Array.from({length:S.boards},(_,i)=>tile("Menu board","boards",i)).join("")+`<button class="add" data-add="boards">+ Add photo</button>`;
-  $("g-count").textContent=S.gallery+" of 12";
-  document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{S[b.dataset.k]--;renderPhotos();markDirty();});
-  document.querySelectorAll("[data-add]").forEach(b=>{ if(b.classList.contains("add")) b.onclick=()=>{S[b.dataset.add]++;renderPhotos();markDirty();toast("Photo added (sample)");};});
+/* ---------- settings ---------- */
+function renderSettings() {
+  $("toggles").innerHTML = SHOW.map(t => `<div class="tg"><div><b>${t[1]}</b><span class="muted">${t[2]}</span></div>
+    <label class="sw"><input type="checkbox" data-s="${t[0]}" ${D.show_sections[t[0]] !== false ? "checked" : ""}><span></span></label></div>`).join("");
+  $("toggles").querySelectorAll("input").forEach(x => x.onchange = () => { D.show_sections[x.dataset.s] = x.checked; setDirty(true); });
+  $("tmp-closed").checked = D.temp_closed;
+  $("tmp-closed").onchange = () => { D.temp_closed = $("tmp-closed").checked; setDirty(true); };
+}
+$("change-pass").onclick = async () => {
+  const p = $("new-pass").value;
+  if (p.length < 8) return toast("Password must be at least 8 characters.", true);
+  try { await q(sb.auth.updateUser({ password: p })); $("new-pass").value = ""; toast("Password changed"); }
+  catch (e) { fail(e); }
+};
+
+/* ---------- save details, settings and hours ---------- */
+function setDirty(on) {
+  dirty = on;
+  $("savebar").classList.toggle("dirty", on);
+  $("save-msg").textContent = on ? "You have unsaved changes" : "All changes saved";
+  $("savebar").classList.toggle("hide", !(curTab === "info" || curTab === "settings" || on));
+}
+function normalizeLink(u) {
+  u = u.trim();
+  if (!u) return null;
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  return u;
+}
+$("save").onclick = async () => {
+  if (!dirty) return toast("Nothing to save");
+  if (!D.name.trim()) { go("info"); $("f-name").focus(); return toast("Please enter your store name.", true); }
+  for (const d of DAY_ORDER) {
+    const h = D.hours[d];
+    if (h && (!h[0] || !h[1] || h[1] <= h[0])) { go("info"); return toast(`${K.DAYS[d]}: closing time must be later than opening time.`, true); }
+  }
+  const cat = cats.find(c => c.id === D.category_id);
+  const upd = {
+    name: D.name.trim(), tagline: D.tagline.trim() || null, category_id: D.category_id || null,
+    barangay: D.barangay.trim() || null, phone: D.phone.trim() || null,
+    messenger_url: normalizeLink(D.messenger_url), address: D.address.trim() || null, about: D.about.trim() || null,
+    theme_color: D.theme_color, temp_closed: D.temp_closed, show_sections: D.show_sections
+  };
+  if (cat) upd.type_code = cat.type_code;
+  const hours = DAY_ORDER.map(d => ({ store_id: S.id, day: d,
+    opens: D.hours[d] ? D.hours[d][0] : null, closes: D.hours[d] ? D.hours[d][1] : null, is_closed: !D.hours[d] }));
+  const btn = $("save"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const [saved] = await q(sb.from("stores").update(upd).eq("id", S.id).select());
+    const hr = await q(sb.from("store_hours").upsert(hours, { onConflict: "store_id,day" }).select());
+    Object.assign(S, saved); S.hours = hr;
+    resetDraft(); renderAll(); toast("Changes saved");
+  } catch (e) { fail(e); }
+  finally { btn.disabled = false; btn.textContent = "Save changes"; }
+};
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- photos (saved right away) ---------- */
+function pickFile(cb) {
+  const f = $("file"); f.value = "";
+  f.onchange = () => { if (f.files[0]) cb(f.files[0]); };
+  f.click();
 }
 
-/* Settings */
-const TG=[["gallery","Gallery","Your store photos"],["boards","Menu board photos","Photos of your printed menu"],["about","About us","Your store's story"],["map","Map","Location map under your address"]];
-$("toggles").innerHTML=TG.map(t=>`<div class="tg"><div><b>${t[1]}</b><span class="muted">${t[2]}</span></div>
-  <label class="sw"><input type="checkbox" data-s="${t[0]}" ${S.show[t[0]]?"checked":""}><span></span></label></div>`).join("");
-$("toggles").querySelectorAll("input").forEach(x=>x.onchange=()=>{S.show[x.dataset.s]=x.checked;markDirty();});
-$("tmp-closed").onchange=markDirty;
+// Make a photo smaller in the browser: JPEG, longest side <= maxSide, about maxKB in size
+async function shrink(file, maxSide) {
+  if (!/^image\//.test(file.type || "image/")) throw new Error("Please choose a photo (JPG or PNG).");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("This photo can't be opened. Please choose a JPG or PNG photo.")); i.src = url; });
+    let scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    let best = null;
+    for (let round = 0; round < 6; round++) {
+      const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      for (const quality of [0.85, 0.75, 0.65, 0.55, 0.45]) {
+        const b = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+        if (!b) continue;
+        best = b;
+        if (b.size <= maxKB * 1024) return b;
+      }
+      scale *= 0.8;
+    }
+    return best;
+  } finally { URL.revokeObjectURL(url); }
+}
 
-/* Save */
-$("save").onclick=()=>{dirty=false;$("save-msg").textContent="All changes saved";toast("Saved (sample only, not stored yet)");};
+// Upload to store-photos/<store id>/<kind>-<time>-<random>.jpg and return the path
+async function upload(blob, kind) {
+  const path = `${S.id}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  await q(sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false }));
+  return path;
+}
+async function removeFiles(paths) {
+  try { await q(sb.storage.from(BUCKET).remove(paths)); } catch (e) { console.warn("Could not delete old photo file", paths, e); }
+}
 
-head(); renderMenu(); renderColors(); renderHours(); renderPhotos();
-const start=(location.hash||"#home").slice(1); go(TABS.some(t=>t[0]===start)?start:"home");
+// Add a photo of a kind; logo and cover replace the old one
+async function addPhoto(kind) {
+  if (kind === "gallery" && plan.max_gallery != null && photosOf("gallery").length >= plan.max_gallery)
+    return toast(`Your plan allows ${plan.max_gallery} gallery photos. Upgrade to add more.`, true);
+  pickFile(async file => {
+    let path = null;
+    try {
+      toast("Uploading photo…", false, true);
+      const blob = await shrink(file, MAX_SIDE[kind]);
+      path = await upload(blob, kind);
+      const [row] = await q(sb.from("store_photos").insert({ store_id: S.id, kind, path, sort: newSort(photosOf(kind)) }).select());
+      const old = (kind === "logo" || kind === "cover") ? photosOf(kind) : [];
+      photos.push(row);
+      for (const o of old) await deletePhotoRow(o);
+      renderPhotos(); renderHome();
+      toast(old.length ? "Photo replaced" : "Photo added");
+    } catch (e) {
+      if (path) await removeFiles([path]);
+      fail(e);
+    }
+  });
+}
+async function deletePhotoRow(p) {
+  await q(sb.from("store_photos").delete().eq("id", p.id));
+  photos = photos.filter(x => x.id !== p.id);
+  await removeFiles([p.path]);
+}
+async function removePhoto(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p || !confirm("Remove this photo from your page?")) return;
+  try { await deletePhotoRow(p); renderPhotos(); renderHome(); toast("Photo removed"); }
+  catch (e) { fail(e); }
+}
+
+function renderPhotos() {
+  const logo = photosOf("logo")[0], cover = photosOf("cover")[0];
+  setImg($("ph-logo"), logo && logo.path, "Logo"); setImg($("ph-cover"), cover && cover.path, "Cover photo");
+  $("rm-logo").classList.toggle("hide", !logo); $("rm-cover").classList.toggle("hide", !cover);
+  $("rm-logo").onclick = () => removePhoto(logo.id); $("rm-cover").onclick = () => removePhoto(cover.id);
+  document.querySelector('[data-pick="logo"]').textContent = logo ? "Change logo" : "Add logo";
+  document.querySelector('[data-pick="cover"]').textContent = cover ? "Change cover" : "Add cover";
+
+  const tile = p => `<div class="img"><img src="${K.photoUrl(p.path)}" alt=""><button class="del" data-del="${p.id}" title="Remove">&times;</button></div>`;
+  const g = photosOf("gallery"), lim = plan.max_gallery, full = lim != null && g.length >= lim;
+  $("gallery").innerHTML = g.map(tile).join("") +
+    (full ? `<div class="add full">Limit reached (${lim}).<br>Upgrade to add more.</div>` : `<button class="add" data-add="gallery">+ Add photo</button>`);
+  $("g-count").textContent = lim != null ? `${g.length} of ${lim}` : `${g.length} photos`;
+  $("boards").innerHTML = photosOf("menu_board").map(tile).join("") + `<button class="add" data-add="menu_board">+ Add photo</button>`;
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => removePhoto(b.dataset.del));
+  document.querySelectorAll("button[data-add]").forEach(b => b.onclick = () => addPhoto(b.dataset.add));
+}
+document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => addPhoto(b.dataset.pick));
+
+/* ---------- start ---------- */
+let keepScreen = false; // true while showing the "taken down" screen
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT" && !keepScreen) location.replace("login.html"); });
+load().then(() => {
+  const start = (location.hash || "#home").slice(1);
+  go(TABS.some(t => t[0] === start) ? start : "home");
+}).catch(err => {
+  console.error(err);
+  gate(`<h2>Sorry, your dashboard couldn't load</h2><p>${esc(K.friendlyError(err))}</p>
+    <div class="row-btns"><button class="btn" onclick="location.reload()">Try again</button><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+});
 </script>
 </body>
 </html>

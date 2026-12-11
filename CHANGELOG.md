@@ -10,6 +10,17 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.9.0 — 2026-12-11 · Real store dashboard
+- **Dashboard connected to the real store.** You must log in to open it (otherwise it goes to the log-in page). It loads the logged-in owner's own store. The "Sample dashboard" note and all placeholders are gone.
+- **Home:** real counts (menu items, gallery photos, trial days left), a preview of your page (cover, logo, name), plan card with the plan name and trial end date, "View my page" (opens `store.html?s=<web name>`) and Log out.
+- **Info:** name, tagline, category, barangay, phone, Messenger link, address, About us, page color (7 colors + "Other") and opening hours. Saved with the "Save changes" button; the page warns before leaving with unsaved changes.
+- **Menu:** add, edit and delete items (name, price, group, short description, photo); sold-out switch; add, rename and delete menu groups. Saved right away. Shows "x of 7 items used" and the plan's limit message from the database.
+- **Photos:** logo, cover, gallery (shows "x of 3" and a "Limit reached" tile on the Free trial) and menu board photos. Photos are resized and compressed on the phone before upload (about 300 KB, from the `max_photo_kb` setting), saved in the `store-photos` folder of the store, and the old file is deleted when a photo is replaced or removed.
+- **Settings:** show/hide Gallery, Menu board photos, About us and Map; "Temporarily closed"; change password; log out.
+- Screens for "no store on this account", "waiting for approval", "store taken down", and a notice when the trial is ending or has ended.
+- **Store page (`store.html`):** photos now stay inside their boxes (a real item photo was covering the item name, and a menu board photo covered the Gallery title). Item descriptions are shown. Tapping a menu board or gallery photo opens it full size to zoom.
+- **Database (migration 10):** owners can now see their own photo files in storage, which Supabase needs to really delete an old file.
+
 ## v0.8.0 — 2026-12-11 · Confirm with a 6-digit code
 - Sign-up no longer needs a confirmation link. After signing up, the page asks for the **6-digit code** sent by email. Entering it confirms the email, logs the owner in and opens the dashboard in one step.
 - Log in: if the email isn't confirmed yet, a new code is sent and a code box appears right there.
