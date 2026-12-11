@@ -27,8 +27,6 @@
   .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap}
   nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500}
   nav a:hover,nav a.on{color:var(--green)}
-  nav a.signup{margin-left:4px;padding:6px 14px;border:1.5px solid var(--green);border-radius:999px;color:var(--green);font-weight:700}
-  nav a.signup:hover{background:var(--green);color:#fff}
   nav a.on{font-weight:700}
   .menu{display:none;flex:none}
 
@@ -38,6 +36,10 @@
   .crumb a{text-decoration:underline}
   .top h1{font-size:30px;letter-spacing:-.4px;margin-top:4px}
   .top p{opacity:.85}
+  .hero-row{display:flex;align-items:center;gap:16px}
+  .hero-row > div{flex:1;min-width:0}
+  .hero-signup{flex:none;background:#fff;color:var(--green);font-weight:700;font-size:15px;padding:11px 20px;border-radius:10px;white-space:nowrap}
+  .hero-signup:hover{background:var(--green-soft)}
   .search{margin-top:16px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 6px 4px 16px}
   .search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;padding:9px 0;color:var(--ink);background:transparent}
 
@@ -103,6 +105,8 @@
     .logo{width:34px;height:34px;font-size:8.5px}
     .town{margin-left:auto;padding:6px 11px;font-size:13px}
     .top{padding:20px 0 22px}.top h1{font-size:24px}
+    .hero-row{flex-direction:column;align-items:flex-start;gap:12px}
+    .hero-signup{padding:9px 14px;font-size:14px}
     .feat{grid-template-columns:1fr}
     .list{grid-template-columns:1fr}
     .count{margin-left:0;width:100%}
@@ -124,7 +128,7 @@
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
     </span>
     <nav>
-      <a href="#">Hotlines</a><a href="#">Permits</a><a href="#">Fares</a><a href="#">Guides</a><a class="on" href="directory.html">Stores</a><a class="signup" href="signup.html">Sign up</a>
+      <a href="#">Hotlines</a><a href="#">Permits</a><a href="#">Fares</a><a href="#">Guides</a><a class="on" href="directory.html">Stores</a>
     </nav>
     <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
   </div>
@@ -132,9 +136,14 @@
 
 <div class="top">
   <div class="wrap">
-    <div class="crumb"><a href="index.html"><span data-town>Dagami</span></a> &rsaquo; Stores</div>
-    <h1>Stores in <span data-town>Dagami</span></h1>
-    <p>Local food, shops and services. Order straight from the store.</p>
+    <div class="hero-row">
+      <div>
+        <div class="crumb"><a href="index.html"><span data-town>Dagami</span></a> &rsaquo; Stores</div>
+        <h1>Stores in <span data-town>Dagami</span></h1>
+        <p>Local food, shops and services. Order straight from the store.</p>
+      </div>
+      <a class="hero-signup" href="signup.html">Sign up your store</a>
+    </div>
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="q" type="search" placeholder="Search stores, food, products&hellip;">

@@ -8,12 +8,27 @@
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
 a{color:var(--green)}
 button,input,select{font:inherit;color:inherit}
-.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.top .in{max-width:1120px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;gap:10px}
-.top a.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo{flex:none;width:36px;height:36px;border:2px dashed var(--green);border-radius:9px;background:var(--green-soft);display:grid;place-items:center;font-size:8.5px;font-weight:800;color:var(--green)}
-.top b{color:var(--green);font-size:18px}
-.top .right{margin-left:auto;font-size:14px;font-weight:600}
+/* Header: same as the home and Stores pages, fixed at the top */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header .bar{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:16px;height:68px}
+header a{text-decoration:none;color:inherit}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{flex:none;width:40px;height:40px;border:2px dashed var(--green);border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--green)}
+.brand b{font-size:20px;color:var(--green);letter-spacing:-.3px;display:block;line-height:1.2}
+.brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
+.town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap}
+header nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500}
+header nav a:hover{color:var(--green)}
+.menu{display:none;flex:none}
+@media (max-width:760px){
+  header .bar{gap:10px;height:62px}
+  header nav{display:none}
+  .menu{display:block;margin-left:4px}
+  .brand small{display:none}
+  .brand b{font-size:17px}
+  .logo{width:34px;height:34px;font-size:8.5px}
+  .town{margin-left:auto;padding:6px 11px;font-size:13px}
+}
 .wrap{max-width:520px;margin:0 auto;padding:26px 18px 60px}
 .wide{max-width:800px}
 h1{font-size:26px;letter-spacing:-.4px;line-height:1.2}

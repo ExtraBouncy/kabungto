@@ -10,6 +10,10 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.7.2 — 2026-12-11 · Header and sign-up button fixes
+- Sign-up, log in and Terms pages now use the same top bar as the home and Stores pages (logo, Dagami pill, menu), fixed at the top.
+- Stores page: "Sign up" moved out of the top menu into the green banner ("Sign up your store"). "Get your store page" at the bottom stays.
+
 ## v0.7.1 — 2026-12-11 · Header fixes
 - Sign-up, log in and Terms pages: the top bar now stays at the top while scrolling.
 - Stores page (`directory.html`): new "Sign up" button in the top menu. "Get your store page" at the bottom stays.
