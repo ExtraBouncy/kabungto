@@ -10,6 +10,12 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.11.0 — 2026-12-11 · Photo viewer on the store page
+- Tapping a **menu photo, gallery photo or menu item photo** now opens a full-screen photo viewer **on the same page**. No new tab on computers, and no download on phones.
+- **Phone:** pinch or double-tap to zoom, drag to move around a zoomed photo, swipe left/right for the next photo, swipe down or tap outside the photo to close. The phone's **Back** button closes the viewer and stays on the store page.
+- **Computer:** click or mouse wheel to zoom, ‹ › buttons or arrow keys for the next photo, Esc or ✕ to close.
+- Shows "2 / 5" when there are several photos; item photos show the item name and price.
+
 ## v0.10.0 — 2026-12-11 · Cover and logo crop, standard sizes
 - **Standard sizes for every store:** cover photo **1500 × 600 (5:2)**, logo **500 × 500 (square)**. Kept in the database (`app_settings`: `cover_width`, `cover_height`, `logo_size`), so the standard can be changed without code.
 - **Crop screen in the dashboard:** after choosing a cover or logo, the owner drags the photo to position it and zooms with the slider (or pinch on a phone, mouse wheel on a computer). Only what is inside the frame is saved, at the standard size.

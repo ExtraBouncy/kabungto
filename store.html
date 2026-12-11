@@ -110,7 +110,28 @@
   /* Photos fill their box without spilling out (box keeps its size) */
   .img{position:relative;overflow:hidden}
   .img > img{position:absolute;inset:0}
-  a.img{cursor:zoom-in}
+  button.img{border:0;padding:0;margin:0;width:100%;font:inherit;color:inherit;cursor:zoom-in;display:grid}
+  button.img:focus-visible{outline:3px solid var(--theme);outline-offset:2px}
+
+  /* Photo viewer: opens on top of the page (no new tab, no download) */
+  .lb{position:fixed;inset:0;z-index:100;background:#0f1110;display:flex;flex-direction:column;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+  .lb[hidden]{display:none}
+  .lb-top{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;font-weight:600;position:relative;z-index:2}
+  .lb-top span{opacity:.85}
+  .lb-btn{border:0;background:rgba(255,255,255,.14);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:44px;cursor:pointer;display:grid;place-items:center}
+  .lb-btn:hover{background:rgba(255,255,255,.24)}
+  .lb-top .lb-btn{margin-left:auto}
+  .lb-stage{position:relative;flex:1;overflow:hidden;cursor:zoom-in}
+  .lb-stage.zoomed{cursor:grab}
+  .lb-stage.drag{cursor:grabbing}
+  .lb-stage img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center center;pointer-events:none;-webkit-user-drag:none;transition:transform .2s ease}
+  .lb-stage.drag img,.lb-stage.pinch img{transition:none}
+  .lb-nav{position:absolute;top:50%;margin-top:-22px;z-index:2}
+  .lb-nav.prev{left:12px}.lb-nav.next{right:12px}
+  .lb-cap{padding:10px 16px 16px;text-align:center;font-size:15px;min-height:20px;position:relative;z-index:2}
+  .lb-cap b{font-weight:700}
+  .lb-hint{font-size:12px;opacity:.6;margin-top:4px}
+  @media (max-width:640px){ .lb-nav{display:none} }
   .logo{overflow:hidden}
   a.map{text-decoration:underline;color:var(--muted)}
   .act.off{opacity:.45;pointer-events:none}
@@ -186,6 +207,7 @@
 /* Store page: shows one store from the database.
    Link format: store.html?s=<store web name>, e.g. store.html?s=sample-carinderia */
 const $ = id => document.getElementById(id);
+var VIEW = {};   // photos for the viewer, by group: gallery, boards, items
 
 async function load() {
   const slug = new URLSearchParams(location.search).get("s");
@@ -276,9 +298,12 @@ async function load() {
     $("menu").innerHTML = `<p class="empty-note">No items yet.</p>`;
   } else {
     $("tabs").innerHTML = `<span class="tab on" data-g="">All</span>` + sections.filter(x => x.name).map(x => `<span class="tab" data-g="${K.esc(x.name)}">${K.esc(x.name)}</span>`).join("");
+    const withPhoto = sections.flatMap(x => x.list).filter(i => i.photo_path);
+    VIEW.items = withPhoto.map(i => ({ src: K.photoUrl(i.photo_path), alt: i.name,
+      cap: `<b>${K.esc(i.name)}</b>${i.price != null ? " &middot; " + K.peso(i.price) : ""}${i.is_available ? "" : " &middot; Sold out"}` }));
     $("menu").innerHTML = sections.map(x => `<div data-sec="${K.esc(x.name)}">${x.name ? `<div class="cat">${K.esc(x.name)}</div>` : ""}<div class="menu">` +
       x.list.map(i => `<div class="item ${i.is_available ? "" : "out"}">
-        <div class="img">${i.photo_path ? `<img src="${K.photoUrl(i.photo_path)}" alt="">` : "Photo"}</div>
+        ${i.photo_path ? `<button class="img" type="button" data-view="items" data-i="${withPhoto.indexOf(i)}" aria-label="View photo of ${K.esc(i.name)}"><img src="${K.photoUrl(i.photo_path)}" alt=""></button>` : `<div class="img">Photo</div>`}
         <div class="b"><b>${K.esc(i.name)}</b>${i.price != null ? `<div class="price">${K.peso(i.price)}</div>` : ""}
         ${i.description ? `<div class="desc">${K.esc(i.description)}</div>` : ""}
         ${i.is_available ? "" : '<span class="sold">Sold out</span>'}</div></div>`).join("") + `</div></div>`).join("");
@@ -293,9 +318,15 @@ async function load() {
   const show = s.show_sections || {};
   const boards = ph("menu_board"), gallery = ph("gallery");
   if (show.menu_boards === false || !boards.length) $("sec-boards").remove();
-  else $("boards").innerHTML = boards.map(p => `<a class="img" href="${K.photoUrl(p.path)}" target="_blank" rel="noopener" title="Tap to zoom"><img src="${K.photoUrl(p.path)}" alt="Menu board"></a>`).join("");
+  else {
+    VIEW.boards = boards.map((p, n) => ({ src: K.photoUrl(p.path), alt: "Menu board", cap: "Menu" + (boards.length > 1 ? ` (${n + 1} of ${boards.length})` : "") }));
+    $("boards").innerHTML = boards.map((p, n) => `<button class="img" type="button" data-view="boards" data-i="${n}" aria-label="View menu photo"><img src="${K.photoUrl(p.path)}" alt="Menu board"></button>`).join("");
+  }
   if (show.gallery === false || !gallery.length) $("sec-gallery").remove();
-  else $("gallery").innerHTML = gallery.map(p => `<a class="img" href="${K.photoUrl(p.path)}" target="_blank" rel="noopener"><img src="${K.photoUrl(p.path)}" alt=""></a>`).join("");
+  else {
+    VIEW.gallery = gallery.map(p => ({ src: K.photoUrl(p.path), alt: s.name, cap: K.esc(s.name) }));
+    $("gallery").innerHTML = gallery.map((p, n) => `<button class="img" type="button" data-view="gallery" data-i="${n}" aria-label="View photo"><img src="${K.photoUrl(p.path)}" alt=""></button>`).join("");
+  }
   if (show.about === false || !s.about) $("sec-about").remove();
   if (show.map === false) $("map").remove();
   done();
@@ -310,6 +341,147 @@ load().catch(err => {
   console.error(err);
   $("loading").classList.add("err");
   $("loading").innerHTML = `Sorry, the store couldn't load. Please check your internet and try again.<br><br><a href="directory.html" style="color:var(--green)">&larr; Back to Stores</a>`;
+});
+</script>
+
+<!-- Photo viewer -->
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span id="lb-count"></span><button class="lb-btn" id="lb-close" aria-label="Close">&times;</button></div>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <button class="lb-btn lb-nav prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
+  <button class="lb-btn lb-nav next" id="lb-next" aria-label="Next photo">&#8250;</button>
+  <div class="lb-cap"><div id="lb-cap"></div><div class="lb-hint" id="lb-hint"></div></div>
+</div>
+<script>
+/* ===== Photo viewer: tap a photo to see it big, zoom and swipe, without leaving the page ===== */
+const LB = { list: [], i: 0, s: 1, x: 0, y: 0, w: 0, h: 0, pts: new Map(), pinch: null, start: null, lastTap: 0, open: false };
+const lbEl = document.getElementById("lb"), lbStage = document.getElementById("lb-stage"), lbImg = document.getElementById("lb-img");
+const lbTouch = matchMedia("(hover: none)").matches;
+
+function openViewer(group, i) {
+  LB.list = VIEW[group] || []; if (!LB.list.length) return;
+  if (!LB.open) { history.pushState({ lb: 1 }, ""); LB.open = true; }
+  lbEl.hidden = false; document.body.style.overflow = "hidden";
+  document.getElementById("lb-hint").textContent = lbTouch ? "Pinch or double-tap to zoom" + (LB.list.length > 1 ? " · swipe for more" : "") : "Click or scroll to zoom";
+  show(i);
+  document.getElementById("lb-close").focus();
+}
+function closeViewer() { if (LB.open) history.back(); }      // the Back button closes it too (see popstate)
+window.addEventListener("popstate", () => {
+  if (!LB.open) return;
+  LB.open = false; lbEl.hidden = true; document.body.style.overflow = ""; lbImg.removeAttribute("src");
+});
+function show(i) {
+  const n = LB.list.length; LB.i = (i + n) % n;
+  const p = LB.list[LB.i];
+  LB.s = 1; LB.x = 0; LB.y = 0; lbImg.style.opacity = 0;
+  lbImg.onload = () => { fit(); lbImg.style.opacity = 1; };
+  lbImg.src = p.src; lbImg.alt = p.alt || "";
+  document.getElementById("lb-cap").innerHTML = p.cap || "";
+  document.getElementById("lb-count").textContent = n > 1 ? `${LB.i + 1} / ${n}` : "";
+  document.getElementById("lb-prev").style.visibility = document.getElementById("lb-next").style.visibility = n > 1 ? "" : "hidden";
+  [1, -1].forEach(d => { const q = LB.list[(LB.i + d + n) % n]; if (q) new Image().src = q.src; }); // load the next ones early
+}
+// Size the photo to fit the screen
+function fit() {
+  if (!lbImg.naturalWidth) return;
+  const r = lbStage.getBoundingClientRect(), k = Math.min(r.width / lbImg.naturalWidth, r.height / lbImg.naturalHeight, 1.5);
+  LB.w = lbImg.naturalWidth * k; LB.h = lbImg.naturalHeight * k;
+  lbImg.style.width = LB.w + "px"; lbImg.style.height = LB.h + "px";
+  lbImg.style.marginLeft = -LB.w / 2 + "px"; lbImg.style.marginTop = -LB.h / 2 + "px";
+  draw();
+}
+function clamp() {
+  const r = lbStage.getBoundingClientRect();
+  const mx = Math.max(0, (LB.w * LB.s - r.width) / 2), my = Math.max(0, (LB.h * LB.s - r.height) / 2);
+  LB.x = Math.min(mx, Math.max(-mx, LB.x)); LB.y = Math.min(my, Math.max(-my, LB.y));
+}
+function draw(dx = 0) {
+  if (LB.s <= 1) { LB.s = 1; LB.x = 0; LB.y = 0; } else clamp();
+  lbImg.style.transform = `translate(${LB.x + dx}px,${LB.y}px) scale(${LB.s})`;
+  lbStage.classList.toggle("zoomed", LB.s > 1);
+}
+// Zoom to scale s, keeping the screen point (cx, cy) in place
+function zoomTo(s, cx, cy) {
+  const r = lbStage.getBoundingClientRect();
+  const px = (cx ?? r.left + r.width / 2) - (r.left + r.width / 2), py = (cy ?? r.top + r.height / 2) - (r.top + r.height / 2);
+  s = Math.min(5, Math.max(1, s));
+  LB.x = px - (px - LB.x) * s / LB.s; LB.y = py - (py - LB.y) * s / LB.s; LB.s = s; draw();
+}
+function onPhoto(cx, cy) {
+  const b = lbImg.getBoundingClientRect();
+  return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom;
+}
+
+lbStage.addEventListener("pointerdown", e => {
+  lbStage.setPointerCapture(e.pointerId);
+  LB.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (LB.pts.size === 1) LB.start = { x: e.clientX, y: e.clientY, t: Date.now(), moved: false };
+  if (LB.pts.size === 2) {
+    const [a, b] = [...LB.pts.values()];
+    LB.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: LB.s }; LB.start = null; lbStage.classList.add("pinch");
+  }
+});
+lbStage.addEventListener("pointermove", e => {
+  const p = LB.pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  LB.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (LB.pts.size === 2 && LB.pinch) {
+    const [a, b] = [...LB.pts.values()];
+    zoomTo(LB.pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / LB.pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    return;
+  }
+  if (!LB.start) return;
+  if (Math.hypot(e.clientX - LB.start.x, e.clientY - LB.start.y) > 8) { LB.start.moved = true; lbStage.classList.add("drag"); }
+  if (!LB.start.moved) return;
+  if (LB.s > 1) { LB.x += dx; LB.y += dy; draw(); }                       // move around a zoomed photo
+  else if (LB.list.length > 1) draw(e.clientX - LB.start.x);               // swipe preview
+});
+function pointerEnd(e) {
+  const st = LB.start;
+  LB.pts.delete(e.pointerId);
+  if (LB.pts.size < 2) { LB.pinch = null; lbStage.classList.remove("pinch"); }
+  if (LB.pts.size) return;
+  lbStage.classList.remove("drag");
+  LB.start = null;
+  if (!st || e.type === "pointercancel") { draw(); return; }
+  const dx = e.clientX - st.x, dy = e.clientY - st.y;
+  if (st.moved) {
+    if (LB.s === 1 && LB.list.length > 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) show(LB.i + (dx < 0 ? 1 : -1));
+    else if (LB.s === 1 && dy > 120 && Math.abs(dy) > Math.abs(dx)) closeViewer();   // swipe down to close
+    else draw();
+    return;
+  }
+  // A tap (no movement)
+  if (e.pointerType === "mouse") {
+    if (LB.s > 1) zoomTo(1); else if (onPhoto(e.clientX, e.clientY)) zoomTo(2.5, e.clientX, e.clientY); else closeViewer();
+    return;
+  }
+  const now = Date.now(), x = e.clientX, y = e.clientY;
+  if (now - LB.lastTap < 300) {                                            // double-tap: zoom in or out
+    LB.lastTap = 0; clearTimeout(LB.tapTimer);
+    if (LB.s > 1) zoomTo(1); else zoomTo(2.5, x, y);
+  } else {
+    LB.lastTap = now;
+    LB.tapTimer = setTimeout(() => { if (LB.s === 1 && !onPhoto(x, y)) closeViewer(); }, 300);  // single tap outside the photo closes
+  }
+}
+lbStage.addEventListener("pointerup", pointerEnd);
+lbStage.addEventListener("pointercancel", pointerEnd);
+lbStage.addEventListener("wheel", e => { e.preventDefault(); zoomTo(LB.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+document.getElementById("lb-close").onclick = closeViewer;
+document.getElementById("lb-prev").onclick = () => show(LB.i - 1);
+document.getElementById("lb-next").onclick = () => show(LB.i + 1);
+document.addEventListener("keydown", e => {
+  if (!LB.open) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight") show(LB.i + 1);
+  else if (e.key === "ArrowLeft") show(LB.i - 1);
+});
+window.addEventListener("resize", () => { if (LB.open) fit(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-view]"); if (!b) return;
+  openViewer(b.dataset.view, Number(b.dataset.i));
 });
 </script>
 </body>
