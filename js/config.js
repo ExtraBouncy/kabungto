@@ -5,7 +5,7 @@
 window.KABUNGTO = {
   url:  "https://wzkfhlblakkxgazratdl.supabase.co",
   key:  "sb_publishable_LV96o-OR-FSSQQwYLMinDA_WMUhc_cn",
-  version: "0.7.0",            // update this and CHANGELOG.md with every change
+  version: "0.7.1",            // update this and CHANGELOG.md with every change
   town: "dagami",              // which town these pages show
   photoBucket: "store-photos"
 };

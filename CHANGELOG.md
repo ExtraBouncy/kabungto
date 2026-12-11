@@ -10,6 +10,10 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.7.1 — 2026-12-11 · Header fixes
+- Sign-up, log in and Terms pages: the top bar now stays at the top while scrolling.
+- Stores page (`directory.html`): new "Sign up" button in the top menu. "Get your store page" at the bottom stays.
+
 ## v0.7.0 — 2026-12-11 · Owner sign-up and log in
 - New **`signup.html`**: store owners create an account (email + password) and their store in one form. The store goes live right away on the **Free trial** plan (30 days, up to 7 menu items and 3 gallery photos). A confirmation email is sent.
 - New **`login.html`**: owner log in, resend confirmation email, forgot/reset password. Taken-down accounts see a message instead of the dashboard (a softer one if the email wasn't confirmed in time).
