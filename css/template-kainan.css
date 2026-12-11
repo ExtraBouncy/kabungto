@@ -36,6 +36,8 @@ body.kn-body{background:#F4EAD5}
 /* Store header (sticky) */
 .kn-head{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--kn-paper) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--kn-line)}
 .kn-head .kn-wrap{display:flex;align-items:center;gap:16px;height:60px}
+.kn-back{flex:none;font-size:12px;font-weight:600;color:var(--kn-muted);padding-right:14px;border-right:1px solid var(--kn-line);white-space:nowrap}
+.kn-back:hover{color:var(--kn-ink)}
 .kn-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .kn-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .kn-brand b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -168,6 +170,8 @@ body.kn-body{background:#F4EAD5}
   .kn-head .kn-wrap{height:56px}
   .kn-brand b{font-size:20px}
   .kn-brand small{display:none}
+  .kn-back{font-size:18px;padding-right:12px;line-height:1}
+  .kn-back span{display:none}
   .kn-hero{grid-template-columns:1fr}
   .kn-hero-txt{padding:34px 18px 30px}
   .kn-hero h1{font-size:clamp(54px,17vw,84px)}

@@ -17,13 +17,11 @@
   .wrap{max-width:880px;margin:0 auto;padding:0 18px}
   .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center}
 
-  /* Thin Kabungto bar */
-  .kbar{background:#fff;border-bottom:1px solid var(--line);font-size:13px}
-  .kbar .wrap{display:flex;align-items:center;gap:10px;height:46px}
-  .kbar b{color:var(--green)}
-  .kbar .home{display:inline-flex;align-items:center;gap:6px;color:var(--green)}
-  .kbar .home span{color:var(--ink)}
-  .kbar .back{margin-left:auto;color:var(--green);font-weight:600}
+  /* Store pages feel like the store's own website: no Kabungto bar, just a small way back */
+  .sback{position:absolute;z-index:5;top:12px;left:max(12px,calc((100vw - 880px)/2 + 12px));display:inline-flex;align-items:center;gap:6px;
+    padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.82);color:var(--ink);font-size:12.5px;font-weight:600;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .sback:hover{background:#fff}
 
   /* 1. Cover */
   /* Same shape on every screen (standard size from the database, 1500 x 600 = 5:2),
@@ -141,10 +139,7 @@
 <body>
 
 <div class="loading" id="loading">Loading store&hellip;</div>
-<div class="kbar"><div class="wrap">
-  <a class="home" href="index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> <b>Kabungto.ph</b> <span>&middot; <span id="k-town"></span></span></a>
-  <a class="back" href="directory.html">&larr; Back to Stores</a>
-</div></div>
+<a class="sback" id="sback" href="directory.html">&larr; Back to Stores</a>
 
 <div class="cover" id="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
 
@@ -213,9 +208,8 @@ async function load() {
   const slug = new URLSearchParams(location.search).get("s");
   const town = await K.town();
   if (!town) throw new Error("Town not found");
-  ["k-town","k-town3"].forEach(i => $(i).textContent = town.name);
+  $("k-town3").textContent = town.name;
   $("k-prov").textContent = town.province;
-  document.querySelector(".back").href = "directory.html";
 
   if (!slug) return notFound("No store was chosen.");
   const rows = await K.get("stores_view", `select=*&town_id=eq.${town.id}&slug=eq.${encodeURIComponent(slug)}`);

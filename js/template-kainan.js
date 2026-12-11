@@ -1,6 +1,7 @@
 /* ===== Kabungto store page template: KAINAN (carinderias, restaurants, bakeries) =====
    store.html loads this file only for stores whose category uses the "kainan" template,
-   then calls KabungtoTemplates.kainan(ctx). Everything shown comes from the owner's dashboard;
+   then calls KabungtoTemplates.kainan(ctx). The page has no Kabungto bar, so it feels like the store's own
+   website; a small "Back to Stores" link sits at the left of the store's header. Everything shown comes from the owner's dashboard;
    any section the owner leaves empty is hidden. Labels are in English for now. */
 (function () {
   const T = window.KabungtoTemplates = window.KabungtoTemplates || {};
@@ -136,6 +137,7 @@
 
     const html = `<div class="kn" id="kn">
   <header class="kn-head"><div class="kn-wrap">
+    <a class="kn-back" href="directory.html" aria-label="Back to Stores">&larr;<span> Back to Stores</span></a>
     <a class="kn-brand" href="#kn-top">${logo ? `<img src="${url(logo)}" alt="">` : ""}<b class="kn-d">${esc(name)}</b>${cat ? `<small class="kn-h">${esc(cat.name)}</small>` : ""}</a>
     <nav class="kn-nav">${nav.map(n => `<a href="${n[0]}">${esc(n[1])}</a>`).join("")}</nav>
     ${tel ? `<a class="kn-pill" href="${tel}">${esc(s.phone)}</a>` : msgUrl ? `<a class="kn-pill" href="${esc(msgUrl)}" target="_blank" rel="noopener">Message us</a>` : ""}
@@ -205,10 +207,10 @@
 
     // Replace the simple page (keep the Kabungto bar, the photo viewer and the scripts)
     document.querySelectorAll("body > *").forEach(el => {
-      if (el.tagName === "SCRIPT" || el.id === "lb" || el.id === "loading" || el.classList.contains("kbar")) return;
+      if (el.tagName === "SCRIPT" || el.id === "lb" || el.id === "loading") return;
       el.remove();
     });
-    document.querySelector(".kbar").insertAdjacentHTML("afterend", html);
+    document.body.insertAdjacentHTML("afterbegin", html);
     document.body.classList.add("kn-body");
     const root = document.getElementById("kn");
     root.style.setProperty("--kn-cover-ratio", ctx.coverRatio || 0.8);

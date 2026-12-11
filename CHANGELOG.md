@@ -10,6 +10,11 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.12.1 — 2026-12-11 · Store pages feel like the store's own website
+- The Kabungto.ph bar is removed from store pages (both the Simple and the Kainan style), so each store page looks like its own website.
+- A small **"← Back to Stores"** link replaces it: on the cover photo (Simple style) and at the left of the store's header (Kainan style; an arrow only on phones). The Kainan store header now sits at the very top.
+- The footer still credits "Page by Kabungto.ph".
+
 ## v0.12.0 — 2026-12-11 · Page templates + "Kainan" style for carinderias
 - **Page templates by category.** Each category picks its store page design in the database (`categories.template`). **Food & Carinderia** and **Bakery** now use the new **Kainan** style; all other categories keep the current page (**Simple**) until their own templates are designed.
 - **Kainan store page** (`js/template-kainan.js`, `css/template-kainan.css`):
