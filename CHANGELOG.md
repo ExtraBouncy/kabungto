@@ -10,6 +10,13 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.10.0 — 2026-12-11 · Cover and logo crop, standard sizes
+- **Standard sizes for every store:** cover photo **1500 × 600 (5:2)**, logo **500 × 500 (square)**. Kept in the database (`app_settings`: `cover_width`, `cover_height`, `logo_size`), so the standard can be changed without code.
+- **Crop screen in the dashboard:** after choosing a cover or logo, the owner drags the photo to position it and zooms with the slider (or pinch on a phone, mouse wheel on a computer). Only what is inside the frame is saved, at the standard size.
+- **"Adjust cover" / "Adjust logo"** buttons re-position the current photo without choosing a new one.
+- **Store page:** the cover now keeps the same 5:2 shape on every screen (it used to stretch across wide computer screens, so the same photo was cut differently on phone and computer). On computers it lines up with the page content (880 px wide).
+- **Database (migration 11):** standard photo size settings added.
+
 ## v0.9.0 — 2026-12-11 · Real store dashboard
 - **Dashboard connected to the real store.** You must log in to open it (otherwise it goes to the log-in page). It loads the logged-in owner's own store. The "Sample dashboard" note and all placeholders are gone.
 - **Home:** real counts (menu items, gallery photos, trial days left), a preview of your page (cover, logo, name), plan card with the plan name and trial end date, "View my page" (opens `store.html?s=<web name>`) and Log out.
