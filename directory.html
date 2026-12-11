@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stores in Dagami | Kabungto.ph</title>
+<style>
+  :root{
+    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
+    --cream:#f7f3ea; --card:#ffffff; --ink:#1d2420; --muted:#5f6b64;
+    --line:#e3ddd0; --amber:#fff4d6; --red:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center}
+
+  /* Header (same as home) */
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;gap:16px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{flex:none;width:40px;height:40px;border:2px dashed var(--green);border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--green)}
+  .brand b{font-size:20px;color:var(--green);letter-spacing:-.3px}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
+  .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap}
+  nav{margin-left:auto;display:flex;gap:22px;font-size:14px;font-weight:500}
+  nav a:hover,nav a.on{color:var(--green)}
+  nav a.on{font-weight:700}
+  .menu{display:none;flex:none}
+
+  /* Title + search */
+  .top{background:var(--green);color:#fff;padding:28px 0 30px}
+  .crumb{font-size:13px;opacity:.8}
+  .crumb a{text-decoration:underline}
+  .top h1{font-size:30px;letter-spacing:-.4px;margin-top:4px}
+  .top p{opacity:.85}
+  .search{margin-top:16px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 6px 4px 16px}
+  .search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;padding:9px 0;color:var(--ink);background:transparent}
+
+  /* Chips + filters */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+  .chip{flex:none;padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}
+  .toggle{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);font-weight:600}
+  .toggle.on{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+  .toggle i{width:14px;height:14px;border-radius:4px;border:2px solid currentColor;display:inline-block}
+  .toggle.on i{background:var(--green)}
+  select{font:inherit;font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  .count{margin-left:auto;color:var(--muted)}
+
+  section{margin-top:22px}
+  h2{font-size:19px;letter-spacing:-.2px;margin-bottom:12px}
+
+  /* Featured */
+  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .fcard > .img{height:130px;position:relative}
+  .badge{position:absolute;top:10px;left:10px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+
+  /* Rich (paid) and simple (free) cards */
+  .list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .card > .img{height:96px}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .who{display:flex;gap:10px;align-items:center}
+  .slogo{flex:none;width:42px;height:42px;border-radius:10px;font-size:9px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.12);margin-top:-30px;position:relative}
+  .who b{font-size:15px;display:block;line-height:1.2}
+  .meta{display:block;font-size:12.5px;color:var(--muted)}
+  .st{font-size:12px;font-weight:700}
+  .st.open{color:#1d6b3a}.st.closed{color:#a3352a}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:6px}
+  .btn{text-align:center;font-size:13px;font-weight:700;border-radius:9px;padding:9px 6px;border:1.5px solid var(--green);color:var(--green);background:#fff}
+  .btn.main{background:var(--green);color:#fff}
+  .card.free{background:#fbf9f4;border-style:dashed}
+  .card.free .body{padding-top:14px}
+  .free-tag{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .card.free .btns{grid-template-columns:1fr}
+  .empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:var(--radius);display:none}
+
+  /* CTA */
+  .cta{margin-top:28px;background:var(--green);color:#fff;border-radius:var(--radius);padding:22px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .cta h3{font-size:20px}
+  .cta p{opacity:.88;font-size:14px}
+  .cta a{margin-left:auto;background:#fff;color:var(--green);font-weight:700;padding:11px 18px;border-radius:10px}
+
+  footer{margin-top:36px;background:#fff;border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--muted)}
+  footer .f{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+  footer b{color:var(--ink)}
+
+  @media (max-width:860px){ .feat,.list{grid-template-columns:1fr 1fr} }
+  @media (max-width:760px){
+    .bar{gap:10px;height:62px}
+    nav{display:none}
+    .menu{display:block;margin-left:4px}
+    .brand small{display:none}
+    .brand b{font-size:17px}
+    .logo{width:34px;height:34px;font-size:8.5px}
+    .town{margin-left:auto;padding:6px 11px;font-size:13px}
+    .top{padding:20px 0 22px}.top h1{font-size:24px}
+    .feat{grid-template-columns:1fr}
+    .list{grid-template-columns:1fr}
+    .count{margin-left:0;width:100%}
+    .cta a{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="logo">LOGO</span>
+      <span><b>Kabungto.ph</b><small>Your town guide &middot; Community hub</small></span>
+    </a>
+    <span class="town">
+      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
+      <span data-town>Dagami</span>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+    </span>
+    <nav>
+      <a href="#">Hotlines</a><a href="#">Permits</a><a href="#">Fares</a><a href="#">Guides</a><a class="on" href="directory.html">Stores</a>
+    </nav>
+    <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </div>
+</header>
+
+<div class="top">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html"><span data-town>Dagami</span></a> &rsaquo; Stores</div>
+    <h1>Stores in <span data-town>Dagami</span></h1>
+    <p>Local food, shops and services. Order straight from the store.</p>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search stores, food, products&hellip;">
+    </label>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="chips" id="cats"></div>
+  <div class="filters">
+    <button class="toggle" id="f-open"><i></i>Open now</button>
+    <button class="toggle" id="f-order"><i></i>Has ordering</button>
+    <select id="f-brgy"><option value="">All barangays</option></select>
+    <span class="count" id="count"></span>
+  </div>
+
+  <section id="sec-feat">
+    <h2>Featured stores</h2>
+    <div class="feat" id="feat"></div>
+  </section>
+
+  <section>
+    <h2>All stores</h2>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty">No stores match. Try another category or clear the search.</div>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Own a store in <span data-town>Dagami</span>?</h3>
+      <p>Get your own store page with your menu, photos and a Messenger order button.</p>
+    </div>
+    <a href="dashboard.html">Get your store page</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap f">
+    <span><b>Kabungto.ph</b> &middot; <span data-town>Dagami</span>, <span data-province>Leyte</span> page &middot; Independent community guide &middot; Not affiliated with the Municipal Government</span>
+    <span>About &middot; Report wrong info &middot; List your business</span>
+  </div>
+</footer>
+
+<script>
+/* ===== TOWN SETTINGS ===== */
+const TOWN = { name: "Dagami", province: "Leyte" };
+
+/* ===== CATEGORIES ===== */
+const CATS = ["All","Food & Carinderia","Sari-sari","Bakery","LPG & Water","Repair & Services","Others"];
+
+/* ===== STORES (sample data) =====
+   plan: "page"  = paid store page (rich card, opens store.html)
+         "free"  = free directory listing (simple card, Call only)
+   featured: true = paid Featured spot at the top                */
+const STORES = [
+  {name:"[Sample Carinderia]", cat:"Food & Carinderia", brgy:"Poblacion 1", plan:"page", featured:true,  open:true,  order:true,  page:"store.html"},
+  {name:"[Sample Bakery]",     cat:"Bakery",            brgy:"Poblacion 2", plan:"page", featured:true,  open:true,  order:true,  page:"store.html"},
+  {name:"[Sample LPG Center]", cat:"LPG & Water",       brgy:"Poblacion 3", plan:"page", featured:true,  open:false, order:true,  page:"store.html"},
+  {name:"[Sample Milk Tea]",   cat:"Food & Carinderia", brgy:"Poblacion 1", plan:"page", featured:false, open:true,  order:true,  page:"store.html"},
+  {name:"[Sample Phone Repair]",cat:"Repair & Services",brgy:"Poblacion 2", plan:"page", featured:false, open:true,  order:false, page:"store.html"},
+  {name:"[Sample Sari-sari]",  cat:"Sari-sari",         brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"},
+  {name:"[Sample Water Refill]",cat:"LPG & Water",      brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"},
+  {name:"[Sample Vulcanizing]",cat:"Repair & Services", brgy:"[Barangay]",  plan:"free", open:false, order:false, phone:"09XX-XXX-XXXX"},
+  {name:"[Sample Eatery]",     cat:"Food & Carinderia", brgy:"[Barangay]",  plan:"free", open:true,  order:false, phone:"09XX-XXX-XXXX"}
+];
+
+/* ===== Render (do not edit below for normal changes) ===== */
+document.querySelectorAll("[data-town]").forEach(e=>e.textContent=TOWN.name);
+document.querySelectorAll("[data-province]").forEach(e=>e.textContent=TOWN.province);
+document.title = "Stores in " + TOWN.name + " | Kabungto.ph";
+
+const st = {cat:"All", q:"", open:false, order:false, brgy:""};
+const $ = id => document.getElementById(id);
+
+$("cats").innerHTML = CATS.map(c=>`<button class="chip ${c==="All"?"on":""}" data-c="${c}">${c}</button>`).join("");
+[...new Set(STORES.map(s=>s.brgy))].sort().forEach(b=>$("f-brgy").insertAdjacentHTML("beforeend",`<option>${b}</option>`));
+
+const status = s => `<span class="st ${s.open?"open":"closed"}">&#9679; ${s.open?"Open now":"Closed now"}</span>`;
+function rich(s, big){
+  return `<a class="${big?"fcard":"card"}" href="${s.page}">
+    <div class="img">${big?'<span class="badge">Featured</span>':""}Store photo</div>
+    <div class="body">
+      <div class="who"><div class="slogo img">Logo</div><div><b>${s.name}</b><span class="meta">${s.cat} &middot; ${s.brgy}</span></div></div>
+      ${status(s)}
+      <div class="btns"><span class="btn">View store</span>${s.order?'<span class="btn main">Order via Messenger</span>':'<span class="btn main">Call</span>'}</div>
+    </div></a>`;
+}
+function simple(s){
+  return `<div class="card free"><div class="body">
+      <span class="free-tag">Listing</span>
+      <div><b>${s.name}</b><span class="meta">${s.cat} &middot; ${s.brgy}</span></div>
+      ${status(s)}
+      <div class="btns"><a class="btn" href="tel:${s.phone.replace(/[^0-9+]/g,"")}">Call ${s.phone}</a></div>
+    </div></div>`;
+}
+function match(s){
+  return (st.cat==="All"||s.cat===st.cat) && (!st.open||s.open) && (!st.order||s.order) &&
+         (!st.brgy||s.brgy===st.brgy) && (!st.q||(s.name+" "+s.cat).toLowerCase().includes(st.q));
+}
+function render(){
+  const shown = STORES.filter(match);
+  const feat = shown.filter(s=>s.plan==="page"&&s.featured);
+  // paid pages first, then free listings
+  const rest = shown.filter(s=>!(s.plan==="page"&&s.featured)).sort((a,b)=>(a.plan==="page"?0:1)-(b.plan==="page"?0:1));
+  $("feat").innerHTML = feat.map(s=>rich(s,true)).join("");
+  $("sec-feat").style.display = feat.length ? "" : "none";
+  $("list").innerHTML = rest.map(s=>s.plan==="page"?rich(s,false):simple(s)).join("");
+  $("empty").style.display = shown.length ? "none" : "block";
+  $("count").textContent = shown.length + " of " + STORES.length + " stores";
+}
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b)return;
+  st.cat=b.dataset.c; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); render();});
+$("q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase(); render();});
+$("f-open").addEventListener("click",e=>{st.open=!st.open; e.currentTarget.classList.toggle("on",st.open); render();});
+$("f-order").addEventListener("click",e=>{st.order=!st.order; e.currentTarget.classList.toggle("on",st.order); render();});
+$("f-brgy").addEventListener("change",e=>{st.brgy=e.target.value; render();});
+render();
+</script>
+</body>
+</html>
