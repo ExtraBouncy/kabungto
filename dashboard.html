@@ -83,6 +83,7 @@
   .item .nm span{color:var(--theme);font-weight:800;font-size:13.5px}
   .item .nm em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item.out .nm b{color:var(--muted);text-decoration:line-through}
+  @media (max-width:760px){ .item.tin{flex-wrap:wrap} .item.tin .seg{order:5;margin-left:56px} }
   .sw{display:inline-block;position:relative;width:42px;height:24px;flex:none;vertical-align:middle}
   .sw input{position:absolute;opacity:0;width:0;height:0}
   .sw span{position:absolute;inset:0;border-radius:999px;background:#d6d1c4;transition:.15s}
@@ -94,6 +95,23 @@
   .icon:hover{background:var(--cream)}
   .empty{padding:14px 0 4px;color:var(--muted);font-size:13.5px}
   .limit{font-size:12.5px;color:var(--muted);margin-top:-4px;margin-bottom:6px}
+  /* Tindahan: quick stock screen */
+  .stools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+  .stools input,.stools select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px}
+  .stools input{flex:1;min-width:160px}
+  .scount{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;margin:6px 0 2px}
+  .scount span{border-radius:999px;padding:3px 9px;font-weight:700}
+  .scount .in{background:#e2f3e8;color:#1d6b3a}.scount .low{background:#fff1d1;color:#8a5a00}.scount .out{background:#eeeae0;color:#5f6b64}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none;background:#fff}
+  .seg button{border:0;background:none;padding:7px 9px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on.in{background:#1d8a4a;color:#fff}.seg button.on.low{background:#f0a92a;color:#3a2600}.seg button.on.out{background:#3a403c;color:#fff}
+  .item .tagn{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+  .item .nm .tagn.new{background:#ffe27a;color:#4a3600}.item .nm .tagn.best{background:#e5eefc;color:#2a5bb8}
+  .item .nm small{color:var(--muted);font-size:12.5px;margin-left:4px}
+  .chks{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 12px}
+  .chks label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+  .chks input{width:18px;height:18px;accent-color:var(--green)}
   .limit b{color:var(--ink)}
   .groups{display:flex;flex-wrap:wrap;gap:8px}
   .gchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;background:#fff}
@@ -284,14 +302,23 @@
     <!-- MENU -->
     <section class="tab" id="t-menu">
       <div class="card">
-        <h2>Menu / Products <button class="btn sm" id="add-item">&#43; Add item</button></h2>
+        <h2><span id="menu-h">Menu / Products</span> <button class="btn sm" id="add-item">&#43; Add item</button></h2>
         <p class="limit" id="item-limit"></p>
-        <p class="muted">Tap the switch to mark an item sold out. Changes here are saved right away.</p>
+        <p class="muted" id="menu-help">Tap the switch to mark an item sold out. Changes here are saved right away.</p>
+        <div class="hide" id="stock-tools">
+          <div class="stools">
+            <input type="search" id="s-q" placeholder="Search your products…" aria-label="Search products">
+            <select id="s-shelf" aria-label="Shelf"></select>
+            <select id="s-state" aria-label="Stock"><option value="">All stock</option><option value="in">Available</option><option value="low">Few left</option><option value="out">Out of stock</option></select>
+            <button class="btn ghost sm" id="s-allin">Mark shown as Available</button>
+          </div>
+          <div class="scount" id="s-count"></div>
+        </div>
         <div id="menu-list"></div>
       </div>
       <div class="card">
-        <h2>Menu groups <button class="btn ghost sm" id="add-group">&#43; Add group</button></h2>
-        <p class="muted" style="margin-bottom:10px">Groups show as tabs on your page, e.g. Ulam, Rice &amp; Extras, Drinks.</p>
+        <h2><span id="groups-h">Menu groups</span> <button class="btn ghost sm" id="add-group">&#43; Add group</button></h2>
+        <p class="muted" style="margin-bottom:10px" id="groups-help">Groups show as tabs on your page, e.g. Ulam, Rice &amp; Extras, Drinks.</p>
         <div class="groups" id="group-list"></div>
       </div>
     </section>
@@ -401,6 +428,14 @@
     <label class="f">Price (&#8369;) <span class="hint">(optional)</span><input id="m-price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="60"></label>
     <label class="f">Group<select id="m-cat"></select></label>
   </div>
+  <div class="hide" id="m-tin">
+    <div class="grid2">
+      <label class="f">Unit <span class="hint">(optional)</span><input id="m-unit" maxlength="40" placeholder="e.g. per pack, per kilo, 155g can" list="m-units"></label>
+      <label class="f">Stock<select id="m-stock"><option value="in">Available</option><option value="low">Few left</option><option value="out">Out of stock</option></select></label>
+    </div>
+    <datalist id="m-units"><option value="per piece"><option value="per pack"><option value="per sachet"><option value="per kilo"><option value="1/4 kilo"><option value="per bottle"><option value="per can"><option value="per bar"><option value="per roll"></datalist>
+    <div class="chks"><label><input type="checkbox" id="m-new">New arrival</label><label><input type="checkbox" id="m-best">Best seller</label></div>
+  </div>
   <label class="f">Short description <span class="hint">(optional)</span><input id="m-desc" maxlength="140" placeholder="e.g. Pork, good for 1"></label>
   <p class="msg" id="m-msg"></p>
   <div class="acts"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn danger" id="m-del">Delete</button><button class="btn" id="m-save">Save item</button></div>
@@ -456,6 +491,14 @@ function curTemplate() {
   const c = cats.find(x => x.id === S.category_id);
   const code = (c && c.template) || "simple";
   return templates.find(t => t.code === code) || { code, name: code === "simple" ? "Simple" : code, description: "" };
+}
+function isTindahan() { return curTemplate().code === "tindahan"; }
+// Item limit: the page style's limit (e.g. 300 for Tindahan) replaces the plan's limit; free listings stay at 0
+function itemLimit() {
+  const lim = plan.max_items;
+  if (lim == null) return null;
+  const t = curTemplate();
+  return lim > 0 && t.item_limit != null ? t.item_limit : lim;
 }
 function applyTemplateSize() {
   const t = curTemplate();
@@ -570,7 +613,7 @@ function go(t) {
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
   document.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   const name = TABS.find(x => x[0] === t)[1];
-  $("title").textContent = name === "Menu" ? "Menu / Products" : name;
+  $("title").textContent = name === "Menu" ? (S && isTindahan() ? "Products" : "Menu / Products") : name;
   // The save bar is only for the Info and Settings tabs (menu and photos save right away)
   $("savebar").classList.toggle("hide", !(t === "info" || t === "settings" || dirty));
   history.replaceState(null, "", "#" + t);
@@ -597,7 +640,8 @@ function renderHead() {
 
 function renderHome() {
   const g = photosOf("gallery").length;
-  $("st-items").innerHTML = items.length + (plan.max_items != null ? ` <small>/ ${plan.max_items}</small>` : "");
+  $("st-items").innerHTML = items.length + (itemLimit() != null ? ` <small>/ ${itemLimit()}</small>` : "");
+  $("st-items").nextElementSibling.textContent = isTindahan() ? "Products" : "Menu items";
   $("st-photos").innerHTML = g + (plan.max_gallery != null ? ` <small>/ ${plan.max_gallery}</small>` : "");
   setImg($("pv-cover"), (photosOf("cover")[0] || {}).path, "Cover photo");
   setImg($("pv-logo"), (photosOf("logo")[0] || {}).path, "Logo");
@@ -617,7 +661,7 @@ function renderHome() {
   $("st-days").textContent = days; $("st-days-lbl").textContent = lbl;
   $("plan-text").innerHTML = txt;
   const lim = [];
-  if (plan.max_items != null) lim.push(`${plan.max_items} menu items`);
+  if (itemLimit() != null) lim.push(`${itemLimit()} ${isTindahan() ? "products" : "menu items"}`);
   if (plan.max_gallery != null) lim.push(`${plan.max_gallery} gallery photos`);
   $("plan-limits").textContent = lim.length ? `Your plan allows ${lim.join(" and ")}.` : "";
   renderStyleAndChecklist();
@@ -628,15 +672,17 @@ function renderStyleAndChecklist() {
   const t = curTemplate();
   $("style-name").textContent = t.name;
   $("style-desc").textContent = t.description || "";
-  $("style-ico").innerHTML = t.code === "kainan" ? "&#127860;" : "&#128196;";
+  $("style-ico").innerHTML = t.code === "kainan" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
+  document.querySelector('.qa [data-go="menu"]:not([data-add])').innerHTML = t.code === "tindahan" ? "<i>&#9745;</i>Stock" : "<i>&#9744;</i>Sold out";
+  document.querySelector('.qa [data-add]').innerHTML = t.code === "tindahan" ? "<i>&#43;</i>Add product" : "<i>&#43;</i>Add item";
   const withPhoto = items.filter(i => i.photo_path).length;
   const openDays = (S.hours || []).filter(h => !h.is_closed && h.opens).length;
   const list = [
     ["Add your logo", photosOf("logo").length > 0, "photos"],
     ["Add a cover photo", photosOf("cover").length > 0, "photos"],
     ["Add your phone or Messenger link", !!(S.phone || S.messenger_url), "info"],
-    ["Add at least 3 menu items", items.length >= 3, "menu"],
-    ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
+    t.code === "tindahan" ? ["Add at least 10 products", items.length >= 10, "menu"] : ["Add at least 3 menu items", items.length >= 3, "menu"],
+    t.code === "tindahan" ? ["Sort products into shelves", groups.length >= 2, "menu"] : ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
     ["Set your opening hours", openDays > 0, "info"],
     ["Write a short About us", !!S.about, "info"]
   ];
@@ -659,8 +705,18 @@ function itemRow(m) {
   </div>`;
 }
 function renderMenu() {
-  const lim = plan.max_items;
-  $("item-limit").innerHTML = lim != null ? `<b>${items.length} of ${lim}</b> items used on your ${esc(plan.name || "plan")}.` : `${items.length} items.`;
+  const lim = itemLimit(), tin = isTindahan();
+  $("item-limit").innerHTML = lim != null ? `<b>${items.length} of ${lim}</b> ${tin ? "products" : "items"} used on your ${esc(plan.name || "plan")}.` : `${items.length} ${tin ? "products" : "items"}.`;
+  $("menu-h").textContent = tin ? "Products & stock" : "Menu / Products";
+  $("add-item").innerHTML = tin ? "&#43; Add product" : "&#43; Add item";
+  $("menu-help").innerHTML = tin ? "Tap <b>Available</b>, <b>Few</b> or <b>Out</b> to update stock. Changes are saved right away." : "Tap the switch to mark an item sold out. Changes here are saved right away.";
+  $("groups-h").textContent = tin ? "Shelves" : "Menu groups";
+  $("add-group").innerHTML = tin ? "&#43; Add shelf" : "&#43; Add group";
+  $("groups-help").innerHTML = tin ? "Shelves show as buttons on your page, e.g. Snacks, Drinks, Rice &amp; cooking, Toiletries." : "Groups show as tabs on your page, e.g. Ulam, Rice &amp; Extras, Drinks.";
+  $("stock-tools").classList.toggle("hide", !tin);
+  document.querySelectorAll('[data-t="menu"]').forEach(b => b.lastChild.textContent = tin ? "Products" : "Menu");
+  if (curTab === "menu") $("title").textContent = tin ? "Products" : "Menu / Products";
+  if (tin) return renderStock();
   const loose = items.filter(i => !i.group_id || !groups.some(g => g.id === i.group_id));
   let html = groups.map(g => {
     const list = items.filter(i => i.group_id === g.id);
@@ -679,6 +735,71 @@ function renderMenu() {
   renderHome();
 }
 
+/* ---------- Tindahan: quick stock screen ---------- */
+const STOCK = { in: "Available", low: "Few", out: "Out" };
+const stockOf = m => m.stock || (m.is_available ? "in" : "out");
+function stockRow(m) {
+  const st = stockOf(m);
+  return `<div class="item tin ${st === "out" ? "out" : ""}">
+    <div class="thumb img">${m.photo_path ? `<img src="${K.photoUrl(m.photo_path)}" alt="">` : "Photo"}</div>
+    <div class="nm"><b>${esc(m.name)}${m.is_new ? '<span class="tagn new">New</span>' : ""}${m.is_best ? '<span class="tagn best">Best</span>' : ""}</b>${m.price != null ? `<span>${K.peso(m.price)}</span>` : ""}${m.unit ? `<small>${esc(m.unit)}</small>` : ""}</div>
+    <div class="seg" role="group" aria-label="Stock">${["in", "low", "out"].map(k => `<button type="button" class="${k} ${st === k ? "on" : ""}" data-stock="${m.id}|${k}">${STOCK[k]}</button>`).join("")}</div>
+    <button class="icon" data-edit="${m.id}" title="Edit">${ico("M4 20h4L19 9l-4-4L4 16zM14 6l4 4")}</button>
+  </div>`;
+}
+function shownItems() {
+  const words = $("s-q").value.toLowerCase().split(/\s+/).filter(Boolean), sh = $("s-shelf").value, st = $("s-state").value;
+  return items.filter(m => words.every(w => (m.name + " " + (m.unit || "")).toLowerCase().includes(w))
+    && (!sh || (sh === "none" ? !m.group_id || !groups.some(g => g.id === m.group_id) : m.group_id === sh))
+    && (!st || stockOf(m) === st));
+}
+function renderStock() {
+  const keep = $("s-shelf").value;
+  $("s-shelf").innerHTML = `<option value="">All shelves</option>` + groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("") + `<option value="none">No shelf</option>`;
+  $("s-shelf").value = [...$("s-shelf").options].some(o => o.value === keep) ? keep : "";
+  const n = k => items.filter(m => stockOf(m) === k).length;
+  $("s-count").innerHTML = `<span class="in">${n("in")} available</span><span class="low">${n("low")} few left</span><span class="out">${n("out")} out of stock</span>`;
+  const list = shownItems(), filtered = list.length !== items.length;
+  let html;
+  if (!items.length) html = `<p class="empty">No products yet. Tap <b>+ Add product</b> to add your first one, or add your shelves first below.</p>`;
+  else if (filtered) html = list.length ? list.map(stockRow).join("") : `<p class="empty">No products match.</p>`;
+  else {
+    const loose = items.filter(i => !i.group_id || !groups.some(g => g.id === i.group_id));
+    html = groups.map(g => { const l = items.filter(i => i.group_id === g.id);
+      return `<div class="cat">${esc(g.name)} <span style="text-transform:none;letter-spacing:0;font-weight:600">(${l.length})</span></div>` + (l.length ? l.map(stockRow).join("") : `<p class="empty">No products on this shelf yet.</p>`); }).join("")
+      + (loose.length ? (groups.length ? `<div class="cat">No shelf</div>` : "") + loose.map(stockRow).join("") : "");
+  }
+  $("menu-list").innerHTML = html;
+  $("menu-list").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openItem(b.dataset.edit));
+  $("s-allin").textContent = filtered ? `Mark ${list.length} shown as Available` : "Mark all as Available";
+  $("group-list").innerHTML = groups.length
+    ? groups.map(g => `<span class="gchip">${esc(g.name)}<button data-g="${g.id}" title="Rename or delete">Edit</button></span>`).join("")
+    : `<span class="muted">No shelves yet. Products without a shelf are shown together.</span>`;
+  $("group-list").querySelectorAll("[data-g]").forEach(b => b.onclick = () => openGroup(b.dataset.g));
+  renderHome();
+}
+$("menu-list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-stock]"); if (!b) return;
+  const [id, st] = b.dataset.stock.split("|"), m = items.find(x => x.id === id);
+  if (!m || stockOf(m) === st) return;
+  const before = { stock: m.stock, is_available: m.is_available };
+  m.stock = st; m.is_available = st !== "out"; renderStock();   // show it at once, save in the background
+  try { await q(sb.from("items").update({ stock: st }).eq("id", id)); toast(`${m.name}: ${st === "in" ? "Available" : st === "low" ? "Few left" : "Out of stock"}`); }
+  catch (x) { Object.assign(m, before); renderStock(); fail(x); }
+});
+let sTimer;
+$("s-q").addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(renderStock, 150); });
+$("s-shelf").onchange = $("s-state").onchange = renderStock;
+$("s-allin").onclick = async () => {
+  const list = shownItems().filter(m => stockOf(m) !== "in");
+  if (!list.length) return toast("Everything shown is already Available");
+  if (!confirm(`Mark ${list.length} product(s) as Available?`)) return;
+  try {
+    await q(sb.from("items").update({ stock: "in" }).in("id", list.map(m => m.id)));
+    list.forEach(m => { m.stock = "in"; m.is_available = true; }); renderStock(); toast(`${list.length} marked Available`);
+  } catch (x) { fail(x); }
+};
+
 async function setAvailable(id, on, el) {
   const m = items.find(x => x.id === id);
   try {
@@ -691,12 +812,17 @@ async function setAvailable(id, on, el) {
 let editing = null, itemPhoto = null; // itemPhoto: {blob, url} new photo, or "remove"
 function openItem(id) {
   editing = id ? items.find(x => x.id === id) : null;
-  if (!editing && plan.max_items != null && items.length >= plan.max_items) {
-    return toast(`Your plan allows ${plan.max_items} items. Upgrade to add more.`, true);
+  if (!editing && itemLimit() != null && items.length >= itemLimit()) {
+    return toast(`Your plan allows ${itemLimit()} items. Upgrade to add more.`, true);
   }
   const m = editing || { name: "", price: null, description: "", group_id: groups[0] ? groups[0].id : null };
   itemPhoto = null;
-  $("m-title").textContent = editing ? "Edit item" : "Add item";
+  const tin = isTindahan();
+  $("m-title").textContent = editing ? (tin ? "Edit product" : "Edit item") : (tin ? "Add product" : "Add item");
+  $("m-tin").classList.toggle("hide", !tin);
+  $("m-name").placeholder = tin ? "e.g. Pancit canton (chilimansi)" : "e.g. Adobo";
+  $("m-unit").value = m.unit || ""; $("m-stock").value = stockOf(m.id ? m : { is_available: true });
+  $("m-new").checked = !!m.is_new; $("m-best").checked = !!m.is_best;
   $("m-cat").innerHTML = `<option value="">No group</option>` + groups.map(g => `<option value="${g.id}" ${g.id === m.group_id ? "selected" : ""}>${esc(g.name)}</option>`).join("");
   $("m-name").value = m.name; $("m-price").value = m.price != null ? Number(m.price) : ""; $("m-desc").value = m.description || "";
   $("m-del").classList.toggle("hide", !editing);
@@ -728,6 +854,7 @@ $("m-save").onclick = async () => {
   const price = priceTxt === "" ? null : Number(priceTxt);
   if (price != null && (isNaN(price) || price < 0)) { $("m-msg").textContent = "Please enter a valid price."; return; }
   const row = { name, price, description: $("m-desc").value.trim() || null, group_id: $("m-cat").value || null };
+  if (isTindahan()) Object.assign(row, { unit: $("m-unit").value.trim() || null, stock: $("m-stock").value, is_new: $("m-new").checked, is_best: $("m-best").checked });
   const btn = $("m-save"); btn.disabled = true; btn.textContent = "Saving…";
   let uploaded = null;
   try {
@@ -746,7 +873,7 @@ $("m-save").onclick = async () => {
     Object.assign(items.find(x => x.id === editing.id), saved);
     if (old && row.photo_path !== undefined && old !== row.photo_path) await removeFiles([old]);
     $("modal").classList.remove("show");
-    renderMenu(); toast($("m-title").textContent === "Add item" ? "Item added" : "Item saved");
+    renderMenu(); toast(/^Add/.test($("m-title").textContent) ? "Added" : "Saved");
   } catch (e) {
     if (uploaded) await removeFiles([uploaded]);
     $("m-msg").textContent = K.friendlyError(e);

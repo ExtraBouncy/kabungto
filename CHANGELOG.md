@@ -10,6 +10,22 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.17.1 — 2026-12-14 · Fix: team invites ("Only admins can do this" / "permission denied")
+- The `team-invite` server function now reads Supabase's **new secret and publishable keys** (with the old keys as a fallback), and checks "is this an admin?" with the admin's own log-in.
+- **Database (migration 18):** the server function's key may now read, add and remove team rows and read stores (nothing else).
+- No website changes besides the version number.
+
+## v0.17.0 — 2026-12-14 · Tindahan page style for sari-sari stores
+- **New store page style "Tindahan"** (`js/template-tindahan.js`, `css/template-tindahan.css`), used by the **Sari-sari** category:
+  - Striped store awning in the store's color, store name, Open now / Closed, products available, Delivery available, Message and Call. On phones the store photo becomes a small square beside the name so the products start right away.
+  - **Search box and shelf buttons** that stay at the top while scrolling; results as you type.
+  - **"Bagong dating / New arrivals"** and **"Best sellers"** strips chosen by the owner.
+  - Product cards with photo (or a colored tile with initials when there is no photo), name, unit, price and a stock badge: **Few left** or **Out of stock** (greyed out, moved to the end of the shelf).
+  - **Order list:** customers tap **+** on products, see the count and total, add their name and Pick-up/Delivery, then **Send on Messenger** (message typed in for them), **Send by text (SMS)** or **Copy order**. The list is kept on the customer's phone.
+- **Store dashboard (sari-sari stores):** the Menu tab becomes **Products & stock**: one-tap **Available / Few / Out** on every product, search, shelf and stock filters, counts, and **"Mark all as Available"**. "Menu groups" are called **Shelves**. The product form adds **Unit**, **Stock**, **New arrival** and **Best seller**. Checklist: "Add at least 10 products" and "Sort products into shelves". Kainan and Simple stores are unchanged.
+- **Item limit per page style:** Tindahan stores can list up to **300 products** on the free trial and the Basic plan (Standard and Featured stay unlimited; free listings stay at 0).
+- **Database (migration 17):** `items` gets `stock` (in / low / out), `unit`, `is_new`, `is_best` (stock and the old "sold out" switch stay in sync automatically); `templates` gets `item_limit` and the new `tindahan` row; category Sari-sari uses `tindahan`; the item limit check uses the page style's limit.
+
 ## v0.16.0 — 2026-12-14 · Posts editor (admin page step 2)
 - **New "Posts" tab in the admin page** (admins and editors), per town: list with Draft / Published / Scheduled, category, date and "Last edited by"; filter by status and category.
 - **Post editor (full screen, like WordPress):** title, text editor with headings, bold/italic/underline, numbered and bullet lists, quotes, links and **photos inside the text** (made smaller automatically, max 1400 px wide); category; cover photo with the crop screen (1200×630, also fits Facebook link previews); short summary; web name (filled in from the title); source name + link; publish date (empty = now, a future date schedules it).
