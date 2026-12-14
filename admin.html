@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin | Kabungto.ph</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
 <style>
   :root{
     --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
@@ -132,6 +133,41 @@
   .logo-pv img{object-fit:contain;background:#fff}
   .big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .big .row-btns{margin-top:0}
+  /* Posts */
+  .pfilter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+  .pfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+  .pfilter button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .pfilter select{margin-left:auto;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:600}
+  .thumb{flex:none;width:84px;aspect-ratio:1200/630;border-radius:8px;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  /* Post editor (full screen) */
+  .pe{position:fixed;inset:0;background:var(--cream);z-index:20;display:none;flex-direction:column}
+  .pe.show{display:flex}
+  .pe-bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+  .pe-bar .back{border:0;background:none;font-weight:700;color:var(--green);font-size:14px;padding:8px 4px;white-space:nowrap}
+  .pe-bar h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pe-bar .sp{margin-left:auto}
+  .pe-main{flex:1;overflow:auto}
+  .pe-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1180px;margin:0 auto;padding:18px}
+  .pe-title{width:100%;border:0;background:transparent;font:inherit;font-size:28px;font-weight:800;letter-spacing:-.4px;padding:4px 2px 10px;outline:0;color:var(--ink)}
+  .pe-title::placeholder{color:#b9b3a4}
+  .pe-ed{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .pe-ed .ql-toolbar.ql-snow{border:0;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2;padding:8px 10px}
+  .pe-ed .ql-container.ql-snow{border:0;font-family:inherit;font-size:16px}
+  .pe-ed .ql-editor{min-height:420px;line-height:1.65;padding:16px 18px}
+  .pe-ed .ql-editor h2{font-size:22px;margin:16px 0 6px}
+  .pe-ed .ql-editor h3{font-size:18px;margin:12px 0 4px}
+  .pe-ed .ql-editor img{max-width:100%;border-radius:10px}
+  .pe-ed .ql-editor blockquote{border-left:4px solid var(--green);background:var(--green-soft);padding:8px 12px;border-radius:0 8px 8px 0}
+  .pe-ed .ql-editor.ql-blank::before{color:#b9b3a4;font-style:normal}
+  .pe-side .card{padding:14px}
+  .pe-side h4{font-size:13px;font-weight:700;margin-bottom:8px}
+  .pe-side label.f{margin-bottom:10px}
+  .pe-side .pcv{aspect-ratio:1200/630;border-radius:10px}
+  .pe-side .row-btns{margin-top:8px}
+  .pe-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+  @media (max-width:900px){ .pe-grid{grid-template-columns:minmax(0,1fr)} .pe-bar{padding:8px 10px;gap:6px} .pe-bar h3,#pe-pill{display:none} .pe-bar .btn.sm{padding:7px 10px} .pe-title{font-size:22px} }
+
   /* Crop screen */
   .crop-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#222;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
   .crop-stage.drag{cursor:grabbing}
@@ -238,6 +274,19 @@
       </div>
     </section>
 
+    <!-- POSTS (editors and admins) -->
+    <section class="tab" id="tab-posts">
+      <div class="card">
+        <h2>Posts <button class="btn sm" id="new-post">+ New post</button></h2>
+        <p class="intro">Guides, permits &amp; requirements, and news for this town. Save a <b>draft</b> while you work; visitors only see <b>published</b> posts.</p>
+        <div class="pfilter" id="pfilter">
+          <button data-pst="" class="on">All</button><button data-pst="draft">Drafts</button><button data-pst="published">Published</button>
+          <select id="pcat" aria-label="Category"></select>
+        </div>
+        <div class="rows" id="list-posts"></div>
+      </div>
+    </section>
+
     <!-- NOTICES -->
     <section class="tab" id="tab-notices">
       <div class="card">
@@ -285,6 +334,52 @@
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
+<!-- Post editor (full screen) -->
+<div class="pe" id="pe">
+  <div class="pe-bar">
+    <button class="back" id="pe-back">&larr; Posts</button>
+    <h3 id="pe-head">New post</h3>
+    <span class="pill grey" id="pe-pill">Draft</span>
+    <span class="sp"></span>
+    <a class="btn ghost sm hide" id="pe-view" target="_blank" rel="noopener">View &#8599;</a>
+    <button class="btn ghost sm" id="pe-draft">Save draft</button>
+    <button class="btn sm" id="pe-pub">Publish</button>
+  </div>
+  <div class="pe-main"><div class="pe-grid">
+    <div>
+      <input class="pe-title" id="pe-title" placeholder="Post title" maxlength="140" aria-label="Title">
+      <div class="pe-ed"><div id="pe-body"></div></div>
+      <p class="muted" style="margin-top:8px">Use the toolbar for headings, lists, links and photos. Photos are made smaller automatically.</p>
+    </div>
+    <div class="pe-side">
+      <div class="card">
+        <h4>Status</h4>
+        <div class="pe-status" id="pe-status"></div>
+        <label class="f" style="margin-top:10px">Publish date <span class="hint">Empty = now. A future date schedules it.</span><input type="datetime-local" id="pe-date"></label>
+      </div>
+      <div class="card">
+        <h4>Category</h4>
+        <select id="pe-cat" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px"></select>
+      </div>
+      <div class="card">
+        <h4>Cover photo</h4>
+        <div class="pcv img" id="pv-pcover">No cover photo</div>
+        <div class="row-btns"><button class="btn sm" id="pick-pcover">Add cover photo</button><button class="btn ghost sm hide" id="adj-pcover">Adjust</button><button class="btn danger sm hide" id="rm-pcover">Remove</button></div>
+      </div>
+      <div class="card">
+        <label class="f">Short summary <span class="hint">Shown in lists and search (1–2 sentences)</span><textarea id="pe-sum" maxlength="240" style="min-height:64px"></textarea></label>
+        <label class="f">Web name <span class="hint">Used in the link. Changing it after publishing breaks shared links.</span><input id="pe-slug" maxlength="80"></label>
+      </div>
+      <div class="card">
+        <h4>Source</h4>
+        <label class="f">Where the info came from <span class="hint">e.g. Dagami LGU Facebook page</span><input id="pe-src" maxlength="120"></label>
+        <label class="f">Link <span class="hint">Optional</span><input id="pe-srcurl" maxlength="300" inputmode="url" placeholder="https://"></label>
+      </div>
+      <p class="edited" id="pe-edited"></p>
+    </div>
+  </div></div>
+</div>
+
 <!-- Crop screen: drag and zoom a photo inside the frame -->
 <div class="modal" id="cmodal"><div class="sheet">
   <h3 id="c-title">Position the photo</h3>
@@ -298,6 +393,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/kabungto.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+<script src="js/posts.js"></script>
 <script>
 /* ===== Kabungto admin: town info (notices, hotlines, fares, trips) =====
    Only accounts in the "admins" table can open this page.
@@ -314,12 +412,13 @@ const I = {
 };
 const TABS = [
   ["town", "Town page", "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6", "Town"],
+  ["posts", "Posts", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
   ["notices", "Notices", "M12 3l9 16H3zM12 10v4M12 17h.01"],
   ["hotlines", "Hotlines", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"],
   ["fares", "Fares & trips", "M3 7h18v9H3zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01M3 11h18", "Fares"]
 ];
 const SITE_TAB = ["site", "Site settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", "Site"];
-const SOON = [["Posts", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"], ["Stores", "M4 9l2-5h12l2 5M4 9h16v11H4z"]];
+const SOON = [["Stores", "M4 9l2-5h12l2 5M4 9h16v11H4z"]];
 const TEAM_TAB = ["team", "Team", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"];
 
 const KIND_NOTICE = [["power","Power"],["water","Water"],["transport","Transport"],["weather","Weather"],["general","General"]];
@@ -403,7 +502,7 @@ const T = {
   }
 };
 
-let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "town", settings = [], maxKB = 300;
+let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "town", settings = [], maxKB = 300, postCats = [], posts = [];
 const DATA = { notices: [], hotlines: [], fares: [], trips: [] };
 
 /* ---------- helpers ---------- */
@@ -452,10 +551,13 @@ async function load() {
   isAdmin = me.role === "admin";
   await loadTeam();
   $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${isAdmin ? "Admin" : "Editor"}<br>${esc(user.email)}`;
-  [towns, settings] = await Promise.all([
+  [towns, settings, postCats] = await Promise.all([
     q(sb.from("towns").select("*").order("sort")),
-    q(sb.from("app_settings").select("key,value"))
+    q(sb.from("app_settings").select("key,value")),
+    q(sb.from("post_categories").select("*").order("sort"))
   ]);
+  $("pcat").innerHTML = `<option value="">All categories</option>` + postCats.filter(c => c.is_active).map(c => `<option value="${c.code}">${esc(c.name)}</option>`).join("");
+  $("pe-cat").innerHTML = postCats.map(c => `<option value="${c.code}" ${c.is_active ? "" : "disabled"}>${esc(c.name)}${c.is_active ? "" : " (soon)"}</option>`).join("");
   maxKB = Number(setting("max_photo_kb")) || 300;
   const saved = (() => { try { return localStorage.getItem("kabungto_admin_town"); } catch (e) { return null; } })();
   townId = (towns.find(t => t.id === saved) || towns.find(t => t.slug === KABUNGTO.town) || towns[0] || {}).id;
@@ -481,6 +583,8 @@ async function loadTown() {
   const res = await Promise.all(Object.keys(T).map(name =>
     q(sb.from(name).select("*").eq("town_id", townId).order(T[name].order[0]).order(T[name].order[1] || "created_at"))));
   Object.keys(T).forEach((name, i) => DATA[name] = res[i]);
+  posts = await q(sb.from("posts").select("id,slug,title,summary,category,cover_path,status,published_at,updated_at,updated_by,created_by,source_name,source_url").eq("town_id", townId).order("updated_at", { ascending: false }));
+  renderPosts();
   $("sub").textContent = subFor(curTab);
   renderTownPage();
   const t = towns.find(x => x.id === townId);
@@ -494,7 +598,7 @@ function buildNav() {
   const tabs = myTabs();
   $("bnav").style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
   $("nav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("")
-    + SOON.filter(s => isAdmin || s[0] === "Posts").map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
+    + SOON.filter(() => isAdmin).map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
   $("bnav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[3] || t[1]}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
   const h = location.hash.slice(1);
@@ -663,7 +767,7 @@ async function save(e) {
 /* ---------- town page (cover, logo, welcome text, details) ---------- */
 const MEDIA = "site-media";
 // width, height, "photo" (JPEG, white background) or "logo" (keeps a clear background)
-const SHAPES = { cover: [1800, 900, "photo"], tlogo: [400, 400, "logo"], slogo: [400, 400, "logo"] };
+const SHAPES = { pcover: [1200, 630, "photo"], cover: [1800, 900, "photo"], tlogo: [400, 400, "logo"], slogo: [400, 400, "logo"] };
 function setting(k) { const r = settings.find(x => x.key === k); return r ? r.value : null; }
 function curTown() { return towns.find(t => t.id === townId) || {}; }
 function subFor(id) { return id === "team" ? "Everyone who can edit Kabungto" : id === "site" ? "For the whole website" : townName(); }
@@ -672,11 +776,11 @@ function townOptions() {
     + (isAdmin ? `<option value="__add">+ Add town…</option>` : "");
   ["town-side", "town-top"].forEach(id => { $(id).innerHTML = opts; $(id).value = townId; });
 }
-function pathOf(kind) { return kind === "cover" ? curTown().cover_path : kind === "tlogo" ? curTown().logo_path : setting("site_logo"); }
+function pathOf(kind) { return kind === "pcover" ? PE.cover : kind === "cover" ? curTown().cover_path : kind === "tlogo" ? curTown().logo_path : setting("site_logo"); }
 function showPhoto(kind, emptyText) {
   const path = pathOf(kind), box = $("pv-" + kind);
   box.innerHTML = path ? `<img src="${K.mediaUrl(path)}" alt="">` : emptyText;
-  $("pick-" + kind).textContent = (path ? "Change " : "Add ") + { cover: "cover photo", tlogo: "town logo", slogo: "site logo" }[kind];
+  $("pick-" + kind).textContent = (path ? "Change " : "Add ") + { cover: "cover photo", pcover: "cover photo", tlogo: "town logo", slogo: "site logo" }[kind];
   $("adj-" + kind).classList.toggle("hide", !path); $("rm-" + kind).classList.toggle("hide", !path);
 }
 function renderTownPage() {
@@ -722,6 +826,178 @@ $("save-sname").onclick = async () => {
   } catch (e) { fail(e); }
 };
 
+/* ---------- posts list ---------- */
+let pStatus = "";
+function postState(p) {
+  if (p.status !== "published") return ["Draft", "grey"];
+  if (new Date(p.published_at) > Date.now()) return ["Scheduled", "blue"];
+  return ["Published", ""];
+}
+function catName(code) { const c = postCats.find(x => x.code === code); return c ? c.name : code; }
+function postUrl(p) { const t = curTown(); return "post.html?p=" + encodeURIComponent(p.slug) + (t.slug && t.slug !== KABUNGTO.town ? "&town=" + encodeURIComponent(t.slug) : ""); }
+function renderPosts() {
+  const c = $("pcat").value;
+  const list = posts.filter(p => (!pStatus || p.status === pStatus) && (!c || p.category === c));
+  $("list-posts").innerHTML = list.length ? list.map(p => {
+    const st = postState(p);
+    return `<div class="r">
+      <div class="thumb img">${p.cover_path ? `<img src="${K.mediaUrl(p.cover_path)}" alt="">` : ""}</div>
+      <div class="main"><b>${esc(p.title || "(no title)")}</b>
+        <div class="l3"><span class="pill ${st[1]}">${st[0]}</span><span class="pill grey">${esc(catName(p.category))}</span>${p.published_at ? `<span class="muted">${fmtDate(p.published_at)}</span>` : ""}</div>
+        ${edited(p)}</div>
+      <div class="acts">
+        ${p.status === "published" ? `<a class="icon" title="View" href="${postUrl(p)}" target="_blank" rel="noopener">${ico("M14 4h6v6M20 4l-9 9M18 14v6H4V6h6")}</a>` : ""}
+        <button class="icon" title="Edit" data-pedit="${p.id}">${ico(I.edit)}</button>
+        ${isAdmin ? `<button class="icon del" title="Delete" data-pdel="${p.id}">${ico(I.del)}</button>` : ""}
+      </div></div>`;
+  }).join("") : `<div class="empty">No posts${pStatus ? " in " + (pStatus === "draft" ? "Drafts" : "Published") : ""} for ${esc(townName())} yet.</div>`;
+}
+$("pfilter").addEventListener("click", e => {
+  const b = e.target.closest("[data-pst]"); if (!b) return;
+  pStatus = b.dataset.pst;
+  document.querySelectorAll("[data-pst]").forEach(x => x.classList.toggle("on", x === b));
+  renderPosts();
+});
+$("pcat").onchange = renderPosts;
+$("new-post").onclick = () => openPost(null);
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-pedit],[data-pdel]"); if (!b) return;
+  try {
+    if (b.dataset.pedit) return await openPost(posts.find(p => p.id === b.dataset.pedit));
+    const p = posts.find(x => x.id === b.dataset.pdel);
+    if (!confirm(`Delete this post?\n\n${p.title}\n\nThis can't be undone. Its photos are deleted too. (To hide it instead, open it and tap "Unpublish".)`)) return;
+    await q(sb.from("posts").delete().eq("id", p.id));
+    const folder = `towns/${townId}/posts/${p.id}`;
+    const files = await sb.storage.from(MEDIA).list(folder, { limit: 1000 });
+    if (files.data && files.data.length) await sb.storage.from(MEDIA).remove(files.data.map(f => `${folder}/${f.name}`));
+    posts = posts.filter(x => x.id !== p.id); renderPosts(); toast("Post deleted");
+  } catch (x) { fail(x); }
+});
+
+/* ---------- post editor ---------- */
+const PE = { id: null, row: null, cover: null, toDelete: [], dirty: false, slugEdited: false };
+let quill = null;
+function postFolder() { return `towns/${townId}/posts/${PE.id}`; }
+function newId() { return crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); }
+function setupQuill() {
+  if (quill) return;
+  quill = new Quill("#pe-body", {
+    theme: "snow", placeholder: "Write the post here…",
+    modules: { toolbar: { container: [[{ header: [2, 3, false] }], ["bold", "italic", "underline"], [{ list: "ordered" }, { list: "bullet" }], ["blockquote", "link", "image"], ["clean"]],
+      handlers: { image: insertPhoto } } }
+  });
+  quill.on("text-change", (d, o, source) => { if (source === "user") PE.dirty = true; });
+}
+function replacePostCover(path) {
+  const old = PE.cover;
+  if (old && old !== (PE.row && PE.row.cover_path)) sb.storage.from(MEDIA).remove([old]).catch(() => {});   // unsaved photo: delete now
+  else if (old) PE.toDelete.push(old);                                                                     // saved photo: delete after saving
+  PE.cover = path; PE.dirty = true; showPhoto("pcover", "No cover photo");
+}
+function peStatus() {
+  const p = PE.row, st = p ? postState(p) : ["New", "grey"];
+  $("pe-pill").className = "pill " + st[1]; $("pe-pill").textContent = st[0];
+  $("pe-head").textContent = p ? "Edit post" : "New post";
+  const pub = p && p.status === "published";
+  $("pe-draft").textContent = pub ? "Unpublish" : "Save draft";
+  $("pe-pub").textContent = pub ? "Update" : "Publish";
+  $("pe-view").classList.toggle("hide", !pub);
+  if (pub) $("pe-view").href = postUrl(p);
+  $("pe-status").innerHTML = !p ? `<span class="muted">Not saved yet.</span>`
+    : pub ? `<span class="pill ${st[1]}">${st[0]}</span><span class="muted">${new Date(p.published_at) > Date.now() ? "Goes live" : "Live since"} ${fmtDT(p.published_at)}</span>`
+    : `<span class="pill grey">Draft</span><span class="muted">Only the team can see it.</span>`;
+  $("pe-edited").innerHTML = p && p.updated_by ? `Last edited by ${esc(who(p.updated_by))} &middot; ${fmtDT(p.updated_at)}` : "";
+}
+async function openPost(row) {
+  setupQuill();
+  let body = "";
+  if (row) { const full = await q(sb.from("posts").select("body").eq("id", row.id)); body = (full[0] || {}).body || ""; }
+  Object.assign(PE, { id: row ? row.id : newId(), row, cover: row ? row.cover_path : null, toDelete: [], slugEdited: !!row });
+  $("pe-title").value = row ? row.title : "";
+  $("pe-sum").value = row ? row.summary || "" : "";
+  $("pe-slug").value = row ? row.slug : "";
+  $("pe-src").value = row ? row.source_name || "" : "";
+  $("pe-srcurl").value = row ? row.source_url || "" : "";
+  $("pe-cat").value = row ? row.category : (postCats.find(c => c.is_active) || {}).code;
+  $("pe-date").value = row && row.published_at ? toLocalInput(row.published_at) : "";
+  quill.setContents([], "silent");
+  if (body) quill.clipboard.dangerouslyPasteHTML(0, KP.clean(body), "silent");
+  quill.history.clear();
+  showPhoto("pcover", "No cover photo"); peStatus();
+  PE.dirty = false;
+  $("pe").classList.add("show"); document.body.style.overflow = "hidden";
+  $("pe").querySelector(".pe-main").scrollTop = 0;
+  if (!row && matchMedia("(min-width:761px)").matches) $("pe-title").focus();
+}
+function closePost(force) {
+  if (!force && PE.dirty && !confirm("You have changes that aren't saved. Leave without saving?")) return;
+  if (!PE.row && PE.cover) sb.storage.from(MEDIA).remove([PE.cover]).catch(() => {});   // never-saved post: clean up its cover
+  $("pe").classList.remove("show"); document.body.style.overflow = ""; PE.dirty = false;
+}
+$("pe-back").onclick = () => closePost(false);
+window.addEventListener("beforeunload", e => { if ($("pe").classList.contains("show") && PE.dirty) { e.preventDefault(); e.returnValue = ""; } });
+["pe-title", "pe-sum", "pe-slug", "pe-src", "pe-srcurl", "pe-date", "pe-cat"].forEach(id => $(id).addEventListener("input", () => PE.dirty = true));
+$("pe-title").addEventListener("input", () => { if (!PE.slugEdited) $("pe-slug").value = slugify($("pe-title").value).slice(0, 80).replace(/-$/, ""); });
+$("pe-slug").addEventListener("input", () => PE.slugEdited = true);
+
+// Photo inside the text: made smaller (max 1400 px wide), uploaded, then placed where the cursor is
+function insertPhoto() {
+  const range = quill.getSelection(true);
+  pickFile(async file => {
+    try {
+      toast("Uploading photo…");
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const scale = Math.min(1, 1400 / img.naturalWidth);
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      const blob = await canvasToFile(c, false);
+      const path = `${postFolder()}/img-${Date.now()}.jpg`;
+      await q(sb.storage.from(MEDIA).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false }));
+      const at = range ? range.index : quill.getLength();
+      quill.insertEmbed(at, "image", K.mediaUrl(path), "user");
+      quill.setSelection(at + 1, 0, "silent");
+      toast("Photo added");
+    } catch (e) { fail(e); }
+  });
+}
+
+async function savePost(publish) {
+  const title = $("pe-title").value.trim(), slug = slugify($("pe-slug").value || title).slice(0, 80).replace(/-$/, "");
+  if (!title) { $("pe-title").focus(); return toast("Please write a title.", true); }
+  if (!slug) return toast("Please fill in the web name.", true);
+  let srcUrl = $("pe-srcurl").value.trim();
+  if (srcUrl && !/^https?:\/\//i.test(srcUrl)) srcUrl = "https://" + srcUrl;
+  const body = KP.clean(quill.getSemanticHTML().replace(/&nbsp;/g, " "));
+  const when = $("pe-date").value ? new Date($("pe-date").value).toISOString() : null;
+  const wasPub = PE.row && PE.row.status === "published";
+  const rec = {
+    title, slug, body, summary: $("pe-sum").value.trim() || null, category: $("pe-cat").value, cover_path: PE.cover,
+    source_name: $("pe-src").value.trim() || null, source_url: srcUrl || null,
+    status: publish ? "published" : "draft",
+    published_at: publish ? (when || (wasPub ? PE.row.published_at : new Date().toISOString())) : when
+  };
+  ["pe-draft", "pe-pub"].forEach(id => $(id).disabled = true);
+  try {
+    let saved;
+    if (PE.row) [saved] = await q(sb.from("posts").update(rec).eq("id", PE.id).select("id,slug,title,summary,category,cover_path,status,published_at,updated_at,updated_by,created_by,source_name,source_url"));
+    else [saved] = await q(sb.from("posts").insert(Object.assign({ id: PE.id, town_id: townId }, rec)).select("id,slug,title,summary,category,cover_path,status,published_at,updated_at,updated_by,created_by,source_name,source_url"));
+    if (PE.toDelete.length) { sb.storage.from(MEDIA).remove(PE.toDelete).catch(() => {}); PE.toDelete = []; }
+    posts = [saved].concat(posts.filter(p => p.id !== saved.id));
+    PE.row = saved; PE.dirty = false; PE.slugEdited = true;
+    $("pe-slug").value = saved.slug; $("pe-date").value = saved.published_at ? toLocalInput(saved.published_at) : "";
+    peStatus(); renderPosts();
+    toast(publish ? (new Date(saved.published_at) > Date.now() ? "Scheduled" : wasPub ? "Updated" : "Published! Visitors can see it now.") : wasPub ? "Unpublished: back to draft" : "Draft saved");
+  } catch (x) {
+    fail(/duplicate|unique/i.test(x.message) ? new Error("That web name is already used by another post in this town. Please change it.") : x);
+  } finally { ["pe-draft", "pe-pub"].forEach(id => $(id).disabled = false); }
+}
+$("pe-draft").onclick = () => {
+  if (PE.row && PE.row.status === "published" && !confirm("Unpublish this post? Visitors won't see it until you publish it again.")) return;
+  savePost(false);
+};
+$("pe-pub").onclick = () => savePost(true);
+
 /* ---------- + Add town (admins only) ---------- */
 function slugify(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function openAddTown() {
@@ -763,7 +1039,7 @@ function pickFile(cb) {
   const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
   i.onchange = () => i.files[0] && cb(i.files[0]); i.click();
 }
-["cover", "tlogo", "slogo"].forEach(kind => {
+["cover", "tlogo", "slogo", "pcover"].forEach(kind => {
   $("pick-" + kind).onclick = () => pickFile(file => {
     if (!/^image\//.test(file.type || "image/")) return toast("Please choose a photo (JPG or PNG).", true);
     const url = URL.createObjectURL(file); openCrop(kind, url, () => URL.revokeObjectURL(url));
@@ -785,9 +1061,14 @@ async function canvasToFile(c, logo) {
 }
 async function saveMedia(kind, blob) {
   const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
-  const name = { cover: "cover", tlogo: "logo", slogo: "logo" }[kind] + "-" + Date.now() + "." + ext;
-  const path = kind === "slogo" ? `site/${name}` : `towns/${townId}/${name}`;
+  const name = { cover: "cover", pcover: "cover", tlogo: "logo", slogo: "logo" }[kind] + "-" + Date.now() + "." + ext;
+  const path = kind === "slogo" ? `site/${name}` : kind === "pcover" ? `${postFolder()}/${name}` : `towns/${townId}/${name}`;
   const old = pathOf(kind);
+  if (kind === "pcover") {   // the post's cover is saved together with the post
+    toast("Uploading photo…");
+    await q(sb.storage.from(MEDIA).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false }));
+    replacePostCover(path); toast("Cover photo ready. Save the post to keep it."); return;
+  }
   toast("Uploading photo…");
   await q(sb.storage.from(MEDIA).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false }));
   try {
@@ -801,6 +1082,7 @@ async function saveMedia(kind, blob) {
 async function removeMedia(kind) {
   const old = pathOf(kind);
   if (!old || !confirm("Remove this photo?")) return;
+  if (kind === "pcover") return replacePostCover(null);
   try {
     if (kind === "cover") await saveTown({ cover_path: null });
     else if (kind === "tlogo") await saveTown({ logo_path: null });
@@ -815,7 +1097,7 @@ const CR = { kind: null, img: null, W: 0, H: 0, base: 1, zoom: 1, x: 0, y: 0, do
 function openCrop(kind, src, done) {
   CR.kind = kind; CR.done = done; CR.pts.clear(); CR.pinch = null;
   const [w, h, style] = SHAPES[kind];
-  $("c-title").textContent = { cover: "Position the cover photo", tlogo: "Position the town logo", slogo: "Position the site logo" }[kind];
+  $("c-title").textContent = { cover: "Position the cover photo", pcover: "Position the post's cover photo", tlogo: "Position the town logo", slogo: "Position the site logo" }[kind];
   $("c-help").textContent = kind === "cover"
     ? "Drag to move, use the slider (or pinch) to zoom. Keep the important part inside the dashed box: it shows on both phones and computers."
     : "Drag to move, use the slider (or pinch) to zoom. Only what is inside the frame is saved.";

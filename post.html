@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post | Kabungto.ph</title>
+<style>
+  :root{
+    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
+    --cream:#f7f3ea; --card:#ffffff; --ink:#1d2420; --muted:#5f6b64;
+    --line:#e3ddd0; --amber:#fff4d6; --red:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center}
+
+  /* Header (same as home) */
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;gap:16px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{flex:none;width:40px;height:40px;border:2px dashed var(--green);border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--green)}
+  .brand b{font-size:20px;color:var(--green);letter-spacing:-.3px}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
+  .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap}
+  nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500}
+  nav a:hover,nav a.on{color:var(--green)}
+  nav a.on{font-weight:700}
+  .menu{display:none;flex:none}
+
+  footer{margin-top:36px;background:#fff;border-top:1px solid var(--line);padding:14px 16px;font-size:11.5px;line-height:1.4;color:var(--muted);text-align:center}
+  footer .f{display:flex;flex-direction:column;align-items:center;gap:2px}
+  footer b{color:var(--ink)}
+  .hide{display:none!important}
+  .tag{flex:none;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-radius:6px;padding:3px 7px}
+  .t-tech{background:#e5eefc;color:#2a5bb8}.t-gov{background:var(--green-soft);color:var(--green)}.t-bills{background:#fdeee0;color:#a35a14}
+  @media (max-width:760px){
+    .bar{gap:10px;height:62px}
+    nav{display:none}
+    .menu{display:block;margin-left:4px}
+    .brand small{display:none}
+    .brand b{font-size:17px}
+    .logo{width:34px;height:34px;font-size:8.5px}
+    .town{margin-left:auto;padding:6px 11px;font-size:13px}
+  }
+
+  .art{max-width:760px;margin:0 auto;padding:22px 20px 0}
+  .crumb{font-size:13px;color:var(--muted)}
+  .crumb a{color:var(--green);font-weight:600}
+  .art h1{font-size:32px;line-height:1.18;letter-spacing:-.5px;margin:10px 0 8px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+  .lead{font-size:17px;color:#3a4540;margin-top:12px}
+  .cover{margin-top:16px;border-radius:var(--radius);overflow:hidden;aspect-ratio:1200/630;background:#eee}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{margin-top:18px;font-size:16.5px;line-height:1.7;overflow-wrap:break-word}
+  .body > *{margin-bottom:14px}
+  .body h2{font-size:22px;line-height:1.3;margin-top:26px;letter-spacing:-.2px}
+  .body h3{font-size:18px;line-height:1.3;margin-top:20px}
+  .body ul,.body ol{padding-left:24px}
+  .body li{margin-bottom:6px}
+  .body a{color:var(--green);text-decoration:underline;font-weight:600}
+  .body blockquote{border-left:4px solid var(--green);background:var(--green-soft);padding:10px 14px;border-radius:0 10px 10px 0}
+  .body img{max-width:100%;height:auto;border-radius:12px;display:block;margin:6px 0}
+  .src{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+  .src a{color:var(--green);font-weight:600;text-decoration:underline;word-break:break-all}
+  .note{margin-top:12px;background:#fff4d6;border:1px solid #f0c96a;border-radius:12px;padding:10px 14px;font-size:13.5px}
+  .more{margin-top:26px}
+  .more h2{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+  .more h2 a{font-size:13px;color:var(--green);font-weight:600}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row b{display:block;font-size:14.5px}
+  .row small{font-size:12px;color:var(--muted)}
+  .row:hover b{color:var(--green)}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+  .missing{text-align:center;padding:60px 20px;color:var(--muted)}
+  .missing h1{color:var(--ink);font-size:24px;margin-bottom:8px}
+  .missing a{color:var(--green);font-weight:700;text-decoration:underline}
+  @media (max-width:760px){ .art h1{font-size:25px} .body{font-size:16px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="logo">LOGO</span>
+      <span><b>Kabungto.ph</b><small>Your town guide &middot; Community hub</small></span>
+    </a>
+    <span class="town">
+      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
+      <span data-town>Dagami</span>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+    </span>
+    <nav>
+      <a href="index.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="index.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
+    </nav>
+    <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </div>
+</header>
+
+<article class="art" id="art">
+  <div class="missing" id="loading">Loading…</div>
+</article>
+
+<footer>
+  <div class="wrap f">
+    <span><b>Kabungto.ph</b> &middot; <span data-town>Dagami</span>, <span data-province>Leyte</span> page &middot; Independent community guide &middot; Not affiliated with the Municipal Government</span>
+    <span>About &middot; Report wrong info &middot; <a href="signup.html">List your business</a> &middot; <a href="login.html">Store owner log in</a> &middot; <a href="terms.html">Terms</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script src="js/posts.js"></script>
+<script>
+  /* ===== One post =====  post.html?p=<web name>&town=<town> */
+  const $ = id => document.getElementById(id);
+  const slug = new URLSearchParams(location.search).get("p") || "";
+
+  function missing(msg) {
+    $("art").innerHTML = `<div class="missing"><h1>Post not found</h1><p>${msg}</p><p style="margin-top:12px"><a href="${KP.listHref("")}">See all guides and news</a></p></div>`;
+  }
+
+  (async () => {
+    try {
+      const [town, cats] = await Promise.all([K.town(KP.townSlug), KP.categories()]);
+      if (!town) return missing("This town isn't on the site yet.");
+      document.querySelectorAll("[data-town]").forEach(el => el.textContent = town.name);
+      document.querySelectorAll("[data-province]").forEach(el => el.textContent = town.province);
+      $("nav-permits").href = KP.listHref("permits"); $("nav-guides").href = KP.listHref("guides");
+      const p = slug && await KP.one(town.id, slug);
+      if (!p) return missing("It may have been moved or taken down.");
+      const c = cats.find(x => x.code === p.category) || { name: "Posts", code: "" };
+      const t = KP.TAG[p.category] || ["Post", "t-gov"];
+      const updated = new Date(p.updated_at) - new Date(p.published_at) > 3600e3;
+      document.title = p.title + " | " + town.name + " | Kabungto.ph";
+      $("art").innerHTML = `
+        <div class="crumb"><a href="index.html${KP.townQ(true)}">${K.esc(town.name)}</a> &rsaquo; <a href="${KP.listHref(c.code)}">${K.esc(c.name)}</a></div>
+        <h1>${K.esc(p.title)}</h1>
+        <div class="meta"><span class="tag ${t[1]}">${t[0]}</span><span>Published ${KP.fmtDate(p.published_at)}</span>${updated ? `<span>&middot; Updated ${KP.fmtDate(p.updated_at)}</span>` : ""}</div>
+        ${p.summary ? `<p class="lead">${K.esc(p.summary)}</p>` : ""}
+        ${p.cover_path ? `<div class="cover"><img src="${K.mediaUrl(p.cover_path)}" alt=""></div>` : ""}
+        <div class="body" id="body"></div>
+        ${p.source_name || p.source_url ? `<div class="src"><b>Source:</b> ${K.esc(p.source_name || "")} ${p.source_url && /^https?:\/\//i.test(p.source_url) ? `&middot; <a href="${K.esc(p.source_url)}" target="_blank" rel="noopener nofollow">${K.esc(p.source_url)}</a>` : ""}</div>` : ""}
+        <div class="note"><b>Unofficial community guide.</b> Requirements and fees can change. Please check with the office before you go.</div>
+        <div class="more hide" id="more"><h2><span>More in ${K.esc(c.name)}</span><a href="${KP.listHref(c.code)}">See all</a></h2><div class="panel" id="more-list"></div></div>`;
+      $("body").innerHTML = KP.clean(p.body);
+      KP.fixLinks($("body"));
+      const more = (await KP.list(town.id, { category: p.category, limit: 4 })).filter(x => x.slug !== p.slug).slice(0, 3);
+      if (more.length) { $("more-list").innerHTML = more.map(KP.row).join(""); $("more").classList.remove("hide"); }
+    } catch (e) { console.error(e); missing("Couldn't load this post. Please try again."); }
+  })();
+</script>
+</body>
+</html>

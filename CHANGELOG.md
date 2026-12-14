@@ -10,6 +10,18 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.16.0 — 2026-12-14 · Posts editor (admin page step 2)
+- **New "Posts" tab in the admin page** (admins and editors), per town: list with Draft / Published / Scheduled, category, date and "Last edited by"; filter by status and category.
+- **Post editor (full screen, like WordPress):** title, text editor with headings, bold/italic/underline, numbered and bullet lists, quotes, links and **photos inside the text** (made smaller automatically, max 1400 px wide); category; cover photo with the crop screen (1200×630, also fits Facebook link previews); short summary; web name (filled in from the title); source name + link; publish date (empty = now, a future date schedules it).
+  - **Save draft** (only the team sees it), **Publish**, **Update**, **Unpublish** (back to draft). Warning before leaving with unsaved changes.
+  - Editors can write, save drafts and publish. Only admins delete (deleting also removes the post's photos).
+- **Categories** live in the database (`post_categories`): Permits & requirements, Guides, News & advisories. **Jobs** and **Events** are placeholders shown as "Soon".
+- **New visitor pages:** `post.html?p=<web name>` (title, category, dates, summary, cover, text, source, "Unofficial community guide" note, "More in this category") and `posts.html?c=<category>` (list with category chips and search).
+- **Town page:** the search box now works (finds guides and news, hotlines and stores as you type); "Permits & Requirements" and "Guides & Tech Help" cards and menu links open the post lists; "Latest guides" shows the newest permits and guides; the bulletin shows the newest news, with Jobs and Events marked "Coming soon".
+- **Safety:** post text is cleaned (DOMPurify) when saved and again when shown, so pasted text can't run code or add harmful links. Links in posts open in a new tab.
+- New shared file `js/posts.js`. Text editor: Quill 2 (free, loaded from jsdelivr).
+- **Database (migration 16):** tables `post_categories` and `posts` (one per town, unique web name per town). Visitors see only published posts whose date has come; team members see drafts.
+
 ## v0.15.0 — 2026-12-14 · Town page look, site name and logo, add towns
 - **New "Town page" tab in the admin page** (admins and editors), for the town picked at the top:
   - **Cover photo:** upload, then drag and zoom to position it (2:1 shape, with a dashed box showing what is visible on both phones and computers). It becomes the photo behind the town name on the town page, with the green tint for readable text.

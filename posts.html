@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guides and news in Dagami | Kabungto.ph</title>
+<style>
+  :root{
+    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
+    --cream:#f7f3ea; --card:#ffffff; --ink:#1d2420; --muted:#5f6b64;
+    --line:#e3ddd0; --amber:#fff4d6; --red:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center}
+
+  /* Header (same as home) */
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;gap:16px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{flex:none;width:40px;height:40px;border:2px dashed var(--green);border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--green)}
+  .brand b{font-size:20px;color:var(--green);letter-spacing:-.3px}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
+  .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap}
+  nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500}
+  nav a:hover,nav a.on{color:var(--green)}
+  nav a.on{font-weight:700}
+  .menu{display:none;flex:none}
+
+  footer{margin-top:36px;background:#fff;border-top:1px solid var(--line);padding:14px 16px;font-size:11.5px;line-height:1.4;color:var(--muted);text-align:center}
+  footer .f{display:flex;flex-direction:column;align-items:center;gap:2px}
+  footer b{color:var(--ink)}
+  .hide{display:none!important}
+  .tag{flex:none;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-radius:6px;padding:3px 7px}
+  .t-tech{background:#e5eefc;color:#2a5bb8}.t-gov{background:var(--green-soft);color:var(--green)}.t-bills{background:#fdeee0;color:#a35a14}
+  @media (max-width:760px){
+    .bar{gap:10px;height:62px}
+    nav{display:none}
+    .menu{display:block;margin-left:4px}
+    .brand small{display:none}
+    .brand b{font-size:17px}
+    .logo{width:34px;height:34px;font-size:8.5px}
+    .town{margin-left:auto;padding:6px 11px;font-size:13px}
+  }
+
+  .top{background:var(--green);color:#fff;padding:26px 0 28px}
+  .crumb{font-size:13px;opacity:.85}
+  .crumb a{text-decoration:underline}
+  .top h1{font-size:30px;letter-spacing:-.4px;margin-top:4px}
+  .top p{opacity:.85}
+  .search{margin-top:16px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 6px 4px 16px}
+  .search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;padding:9px 0;color:var(--ink);background:transparent}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px}
+  .chip{flex:none;padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .chip.soon{opacity:.55;cursor:default}
+  .chip.soon em{font-style:normal;font-size:10.5px;font-weight:700;margin-left:5px;background:var(--cream);border-radius:5px;padding:1px 5px}
+  .plist{display:grid;gap:12px;margin-top:12px}
+  .pcard{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .pcard .img{flex:none;width:200px;aspect-ratio:1200/630}
+  .pcard .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .pcard .b{padding:12px 14px 12px 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .pcard .b.nopic{padding-left:14px}
+  .pcard h3{font-size:16.5px;line-height:1.3}
+  .pcard p{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pcard small{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pcard:hover h3{color:var(--green)}
+  .empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:var(--radius);margin-top:12px}
+  @media (max-width:760px){
+    .top{padding:20px 0 22px}.top h1{font-size:24px}
+    .pcard{flex-direction:column;gap:0}
+    .pcard .img{width:100%}
+    .pcard .b{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="logo">LOGO</span>
+      <span><b>Kabungto.ph</b><small>Your town guide &middot; Community hub</small></span>
+    </a>
+    <span class="town">
+      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
+      <span data-town>Dagami</span>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+    </span>
+    <nav>
+      <a href="index.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="index.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
+    </nav>
+    <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </div>
+</header>
+
+<div class="top">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html" id="home-link"><span data-town>Dagami</span></a> &rsaquo; <span id="crumb">Guides and news</span></div>
+    <h1 id="title">Guides and news</h1>
+    <p id="desc">Permits, how-tos and announcements for <span data-town>Dagami</span>.</p>
+    <form class="search" id="sform" role="search">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search posts…" aria-label="Search posts">
+    </form>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="plist" id="list"></div>
+  <div class="empty hide" id="empty">No posts here yet. Check back soon.</div>
+</div>
+
+<footer>
+  <div class="wrap f">
+    <span><b>Kabungto.ph</b> &middot; <span data-town>Dagami</span>, <span data-province>Leyte</span> page &middot; Independent community guide &middot; Not affiliated with the Municipal Government</span>
+    <span>About &middot; Report wrong info &middot; <a href="signup.html">List your business</a> &middot; <a href="login.html">Store owner log in</a> &middot; <a href="terms.html">Terms</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script src="js/posts.js"></script>
+<script>
+  /* ===== Post list =====  posts.html?c=<category>&town=<town>&q=<search> */
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let cat = params.get("c") || "", town = null, cats = [], timer;
+  $("q").value = params.get("q") || "";
+
+  function chipHref(code) { return KP.listHref(code); }
+  function renderChips() {
+    $("chips").innerHTML = `<a class="chip ${cat ? "" : "on"}" href="${chipHref("")}">All</a>` + cats.map(c => c.is_active
+      ? `<a class="chip ${c.code === cat ? "on" : ""}" href="${chipHref(c.code)}">${K.esc(c.name)}</a>`
+      : `<span class="chip soon">${K.esc(c.name)}<em>Soon</em></span>`).join("");
+  }
+  function card(p) {
+    const t = KP.TAG[p.category] || ["Post", "t-gov"];
+    return `<a class="pcard" href="${KP.postHref(p.slug)}">
+      ${p.cover_path ? `<div class="img"><img src="${K.mediaUrl(p.cover_path)}" alt="" loading="lazy"></div>` : ""}
+      <div class="b ${p.cover_path ? "" : "nopic"}"><small><span class="tag ${t[1]}">${t[0]}</span>${KP.fmtDate(p.published_at)}${p.source_name ? " &middot; " + K.esc(p.source_name) : ""}</small>
+        <h3>${K.esc(p.title)}</h3>${p.summary ? `<p>${K.esc(p.summary)}</p>` : ""}</div></a>`;
+  }
+  async function load() {
+    const s = $("q").value.trim();
+    const rows = await KP.list(town.id, { category: cat || null, search: s, limit: 60 });
+    $("list").innerHTML = rows.map(card).join("");
+    $("empty").textContent = s ? `No posts found for "${s}".` : "No posts here yet. Check back soon.";
+    $("empty").classList.toggle("hide", rows.length > 0);
+  }
+  $("sform").onsubmit = e => { e.preventDefault(); load(); };
+  $("q").oninput = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
+
+  (async () => {
+    try {
+      [town, cats] = await Promise.all([K.town(KP.townSlug), KP.categories()]);
+      if (!town) { $("empty").textContent = "This town isn't on the site yet."; $("empty").classList.remove("hide"); return; }
+      document.querySelectorAll("[data-town]").forEach(el => el.textContent = town.name);
+      document.querySelectorAll("[data-province]").forEach(el => el.textContent = town.province);
+      $("home-link").href = "index.html" + KP.townQ(true);
+      $("nav-permits").href = KP.listHref("permits"); $("nav-guides").href = KP.listHref("guides");
+      const c = cats.find(x => x.code === cat && x.is_active);
+      if (!c) cat = "";
+      $("title").textContent = c ? c.name : "Guides and news";
+      $("crumb").textContent = c ? c.name : "Guides and news";
+      if (c && c.description) $("desc").textContent = c.description;
+      document.title = (c ? c.name : "Guides and news") + " in " + town.name + " | Kabungto.ph";
+      renderChips();
+      await load();
+    } catch (e) { console.error(e); $("empty").textContent = "Couldn't load posts. Please try again."; $("empty").classList.remove("hide"); }
+  })();
+</script>
+</body>
+</html>
