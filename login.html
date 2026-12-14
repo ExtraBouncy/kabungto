@@ -110,7 +110,7 @@ async function afterLogin(user) {
   ]);
   if (error) throw error;
   const store = (stores || [])[0];
-  if (!store && admin && admin.length) { location.href = "dashboard.html"; return; }
+  if (admin && admin.length) { location.href = "admin.html"; return; }   // admins go to the admin page
 
   if (store && store.status === "taken_down") {
     await sb.auth.signOut();

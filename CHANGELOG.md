@@ -10,6 +10,21 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.13.0 — 2026-12-14 · Admin page, step 1: notices, hotlines, fares and trips
+- **New admin page (`admin.html`)**, for admins only (accounts in the `admins` table). Admins who log in now go straight to it.
+  - **Town picker** at the top: everything you add belongs to the chosen town (Dagami for now), so other towns can be added later without new pages.
+  - **Notices:** title, message, type, "Show from" and "Hide after" times. A notice hides by itself after its end time. Status shows Showing now / Scheduled / Ended / Hidden.
+  - **Hotlines:** name, number, type, where it was confirmed, last checked date. A "Check again" reminder after about 4 months.
+  - **Fares & trips:** fares from place to place, and trip schedules with departure times, days and terminal.
+  - Every list: add, edit, delete, show/hide switch, move up/down to set the order. Works on phones (bottom tabs).
+  - Posts and Stores tabs are shown as "Soon" (steps 2 and 3).
+- **Town page (`index.html`)** now reads the database:
+  - Notices bar shows only active notices, with the last update date (hidden when there are none).
+  - Hotlines are tap-to-call buttons, always with **911** first and the line "Unofficial — if a number doesn't work, call 911." plus the oldest "last checked" date.
+  - New **Fares** and **Trip schedules** panels: past trips greyed out, next trip and last trip of the day.
+  - Hotlines / Fares links in the menu and cards jump to those sections. The page also accepts `index.html?town=<town>`.
+- **Database (migration 13):** tables `notices`, `hotlines`, `fares`, `trips`, each linked to a town. Visitors only see published rows (notices only while active); only admins can add, edit or delete.
+
 ## v0.12.1 — 2026-12-11 · Store pages feel like the store's own website
 - The Kabungto.ph bar is removed from store pages (both the Simple and the Kainan style), so each store page looks like its own website.
 - A small **"← Back to Stores"** link replaces it: on the cover photo (Simple style) and at the left of the store's header (Kainan style; an arrow only on phones). The Kainan store header now sits at the very top.
