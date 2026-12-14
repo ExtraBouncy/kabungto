@@ -45,6 +45,22 @@
       <p class="alt"><a href="#" id="l-forgot">Forgot password?</a></p>
     </form>
     <p class="alt">No store page yet? <a href="signup.html">Get one free</a></p>
+    <p class="alt small">Invited to the Kabungto team? <a href="login.html?invite=1" id="l-invite">Enter your invite code</a></p>
+  </div>
+
+  <!-- Team invite: email + 6-digit code from the invite email -->
+  <div id="v-invite" class="hide">
+    <h1>Join the Kabungto team</h1>
+    <p class="lead">Enter your email and the <b>6-digit code</b> from your invite email. Next, you'll set your own password.</p>
+    <form id="f-invite" class="card" novalidate>
+      <label class="f">Email<input id="email3" type="email" required autocomplete="email"></label>
+      <label class="f" style="text-align:center">Invite code
+        <input class="code" id="code3" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" style="margin-top:8px"></label>
+      <button class="btn" id="b-invite" type="submit">Continue</button>
+      <div class="msg" id="msg-i"></div>
+      <p class="alt small">Code expired or not working? Ask the admin to tap <b>Send again</b>, then use the newest email.</p>
+      <p class="alt"><a href="login.html">&larr; Back to log in</a></p>
+    </form>
   </div>
 
   <!-- Forgot password -->
@@ -61,9 +77,11 @@
 
   <!-- New password (from the email link) -->
   <div id="v-newpass" class="hide">
-    <h1>Set a new password</h1>
+    <h1 id="np-title">Set a new password</h1>
+    <p class="lead hide" id="np-lead"></p>
     <form id="f-newpass" class="card" novalidate>
       <label class="f">New password <span class="hint">(at least 8 characters)</span><input id="newpass" type="password" minlength="8" autocomplete="new-password"></label>
+      <label class="f">Type it again<input id="newpass2" type="password" minlength="8" autocomplete="new-password"></label>
       <button class="btn" type="submit">Save new password</button>
       <div class="msg" id="msg-n"></div>
     </form>
@@ -89,7 +107,8 @@
 const $ = id => document.getElementById(id);
 const sb = K.sb();
 const CONTACT = "[Kabungto contact: email or Facebook page]";   // put the real contact here
-const views = ["v-login","v-forgot","v-newpass","v-status"];
+const views = ["v-login","v-forgot","v-newpass","v-status","v-invite"];
+let teamSetup = false;   // true when a new team member is setting their first password
 function show(v) { views.forEach(x => $(x).classList.toggle("hide", x !== v)); window.scrollTo(0,0); }
 function msg(box, text, ok) { $(box).className = "msg " + (ok ? "ok" : "err"); $(box).textContent = text; }
 
@@ -104,13 +123,15 @@ function statusScreen(kind, title, text, actions) {
 
 // After logging in: check the owner's store before opening the dashboard
 async function afterLogin(user) {
-  const [{ data: stores, error }, { data: admin }] = await Promise.all([
+  const [{ data: stores, error }, { data: team }] = await Promise.all([
     sb.from("stores_view").select("id,name,slug,status,effective_status,takedown_kind,takedown_reason").eq("owner_id", user.id),
-    sb.from("admins").select("user_id").eq("user_id", user.id)
+    sb.from("staff").select("role,name,must_set_password").eq("user_id", user.id)
   ]);
   if (error) throw error;
   const store = (stores || [])[0];
-  if (admin && admin.length) { location.href = "admin.html"; return; }   // admins go to the admin page
+  const member = (team || [])[0];
+  if (member && member.must_set_password) return teamPasswordScreen(member);
+  if (member) { location.href = "admin.html"; return; }   // admins and editors go to the admin page
 
   if (store && store.status === "taken_down") {
     await sb.auth.signOut();
@@ -138,6 +159,33 @@ async function afterLogin(user) {
   location.href = "dashboard.html";
 }
 async function logout() { await sb.auth.signOut(); location.href = "login.html"; }
+
+function teamPasswordScreen(member) {
+  teamSetup = true;
+  $("np-title").textContent = "Welcome to the team" + (member.name ? ", " + member.name : "") + "!";
+  $("np-lead").textContent = "Set your own password. You'll use it with your email to log in next time.";
+  $("np-lead").classList.remove("hide");
+  show("v-newpass"); $("newpass").focus();
+}
+
+// Team invite code
+$("l-invite").addEventListener("click", e => { e.preventDefault(); $("email3").value = $("email").value; show("v-invite"); });
+$("code3").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); });
+$("f-invite").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email3").value.trim(), token = $("code3").value.trim();
+  if (!email) return msg("msg-i", "Please enter your email.");
+  if (token.length < 6) return msg("msg-i", "Please type the 6-digit code from your invite email.");
+  $("b-invite").disabled = true;
+  try {
+    // First invite email = "invite" code; a re-sent code for a confirmed email = "email" code
+    let r = await sb.auth.verifyOtp({ email, token, type: "invite" });
+    if (r.error) r = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (r.error) throw r.error;
+    await afterLogin(r.data.user);
+  } catch (err) { msg("msg-i", K.friendlyError(err)); }
+  finally { $("b-invite").disabled = false; }
+});
 
 // Log in
 $("f-login").addEventListener("submit", async e => {
@@ -201,8 +249,15 @@ sb.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") show("v-
 $("f-newpass").addEventListener("submit", async e => {
   e.preventDefault();
   if ($("newpass").value.length < 8) return msg("msg-n", "Password must be at least 8 characters.");
+  if ($("newpass").value !== $("newpass2").value) return msg("msg-n", "The two passwords don't match. Please type them again.");
   const { data, error } = await sb.auth.updateUser({ password: $("newpass").value });
-  if (error) return msg("msg-n", K.friendlyError(error));
+  if (error && !(teamSetup && /should be different/i.test(error.message))) return msg("msg-n", K.friendlyError(error));
+  if (teamSetup) {
+    const r = await sb.rpc("staff_password_set");
+    if (r.error) return msg("msg-n", K.friendlyError(r.error));
+    msg("msg-n", "Password saved. Opening the admin page…", true);
+    return setTimeout(() => location.href = "admin.html", 900);
+  }
   msg("msg-n", "Password saved. Opening your dashboard…", true);
   setTimeout(() => afterLogin(data.user), 900);
 });
@@ -212,8 +267,10 @@ $("f-newpass").addEventListener("submit", async e => {
   const q = new URLSearchParams(location.search);
   if (q.get("confirmed")) msg("msg-top", "Email confirmed! You can now log in.", true);
   if (q.get("reset")) return;   // wait for PASSWORD_RECOVERY
+  if (q.get("invite")) { show("v-invite"); if (q.get("email")) $("email3").value = q.get("email"); }
   const { data } = await sb.auth.getSession();
-  if (data.session && !q.get("confirmed")) {
+  if (data.session && q.get("setpw")) return afterLogin(data.session.user).catch(err => msg("msg-top", K.friendlyError(err)));
+  if (data.session && !q.get("confirmed") && !q.get("invite")) {
     statusScreen("ok", "You're logged in", `Logged in as <b>${K.esc(data.session.user.email)}</b>.`,
       `<button class="btn" id="go">Open my dashboard</button><button class="btn ghost" onclick="logout()">Log out</button>`);
     $("go").onclick = () => afterLogin(data.session.user).catch(err => alert(K.friendlyError(err)));

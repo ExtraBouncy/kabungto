@@ -10,6 +10,18 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.14.0 — 2026-12-14 · Team members: admins and editors
+- **Team tab in the admin page (admins only):** add a team member with name, email and role. They get an **email with a 6-digit invite code**. Shows who is active and whose invite is still waiting, with **Send again**, change role, and **remove** (removing also deletes their log-in, unless they own a store page).
+- **Two roles:**
+  - **Admin:** everything, including the team (and later stores, payments, settings).
+  - **Editor:** add, edit, hide and re-order notices, hotlines, fares and trips. Editors can't delete and don't see the Team tab.
+  - Safety rules in the database: no one can change their own role, and there is always at least one admin.
+- **"Last edited by …"** under every notice, hotline, fare and trip, with the date.
+- **Log-in page:** new "Invited to the Kabungto team? **Enter your invite code**" (also opens with `login.html?invite=1`). After the code, the new member **sets their own password** (typed twice), then the admin page opens. Admins and editors go straight to the admin page after logging in.
+- **Store dashboard:** a team account without a store now sees a **"Go to admin page"** button instead of only "Get your store page".
+- **Database (migration 14):** `staff` table (role, invite status) replaces `admins`; `updated_by` on notices, hotlines, fares and trips; editors can write town info, only admins delete.
+- **New server function `team-invite`** (on Supabase): sends invites, re-sends codes and removes members. It holds the secret key on Supabase's side; the website never sees it.
+
 ## v0.13.0 — 2026-12-14 · Admin page, step 1: notices, hotlines, fares and trips
 - **New admin page (`admin.html`)**, for admins only (accounts in the `admins` table). Admins who log in now go straight to it.
   - **Town picker** at the top: everything you add belongs to the chosen town (Dagami for now), so other towns can be added later without new pages.

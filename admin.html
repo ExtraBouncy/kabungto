@@ -120,6 +120,8 @@
   .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--green-soft);border-top-color:var(--green);animation:sp .8s linear infinite;margin:0 auto}
   @keyframes sp{to{transform:rotate(360deg)}}
 
+  .edited{font-size:11.5px;color:#8a8576;margin-top:3px}
+  .r .rolesel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;font-weight:600}
   .tab{display:none}
   .tab.on{display:block}
   .bnav,.mhead{display:none}
@@ -195,6 +197,14 @@
         <div class="rows" id="list-trips"></div>
       </div>
     </section>
+    <!-- TEAM (admins only) -->
+    <section class="tab" id="tab-team">
+      <div class="card">
+        <h2>Team <button class="btn sm" id="add-member">+ Add user</button></h2>
+        <p class="intro"><b>Editors</b> can add, edit and hide notices, hotlines, fares and trips (and posts, later). They can't delete, and can't see stores, payments, settings or this Team tab. <b>Admins</b> can do everything.</p>
+        <div class="rows" id="list-team"></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -226,6 +236,7 @@ const TABS = [
   ["fares", "Fares & trips", "M3 7h18v9H3zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01M3 11h18"]
 ];
 const SOON = [["Posts", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"], ["Stores", "M4 9l2-5h12l2 5M4 9h16v11H4z"]];
+const TEAM_TAB = ["team", "Team", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"];
 
 const KIND_NOTICE = [["power","Power"],["water","Water"],["transport","Transport"],["weather","Weather"],["general","General"]];
 const KIND_HOT = [["police","Police"],["fire","Fire"],["health","Health / Ambulance"],["disaster","Disaster (MDRRMO)"],["utility","Power / Water"],["other","Other"]];
@@ -308,7 +319,7 @@ const T = {
   }
 };
 
-let user, towns = [], townId = null, curTab = "notices";
+let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "notices";
 const DATA = { notices: [], hotlines: [], fares: [], trips: [] };
 
 /* ---------- helpers ---------- */
@@ -345,12 +356,18 @@ async function load() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace("login.html"); return; }
   user = session.user;
-  const admin = await q(sb.from("admins").select("user_id").eq("user_id", user.id));
-  if (!admin.length) {
-    return gate(`<h2>Admins only</h2><p>This page is for Kabungto admins. The account ${esc(user.email)} is not an admin.</p>
+  me = (await q(sb.from("staff").select("*").eq("user_id", user.id)))[0];
+  if (!me) {
+    return gate(`<h2>Team only</h2><p>This page is for the Kabungto team. The account ${esc(user.email)} is not on the team.</p>
       <div class="row-btns"><a class="btn" href="index.html">Back to Kabungto</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
   }
-  $("side-email").textContent = user.email;
+  if (me.must_set_password) {
+    return gate(`<h2>Set your password first</h2><p>Welcome to the team! Please set your own password before using the admin page.</p>
+      <div class="row-btns"><a class="btn" href="login.html?setpw=1">Set my password</a></div>`);
+  }
+  isAdmin = me.role === "admin";
+  await loadTeam();
+  $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${isAdmin ? "Admin" : "Editor"}<br>${esc(user.email)}`;
   towns = await q(sb.from("towns").select("id,slug,name,province,is_active").order("sort"));
   const saved = (() => { try { return localStorage.getItem("kabungto_admin_town"); } catch (e) { return null; } })();
   townId = (towns.find(t => t.id === saved) || towns.find(t => t.slug === KABUNGTO.town) || towns[0] || {}).id;
@@ -372,42 +389,50 @@ async function loadTown() {
   const res = await Promise.all(Object.keys(T).map(name =>
     q(sb.from(name).select("*").eq("town_id", townId).order(T[name].order[0]).order(T[name].order[1] || "created_at"))));
   Object.keys(T).forEach((name, i) => DATA[name] = res[i]);
-  $("sub").textContent = townName();
+  $("sub").textContent = curTab === "team" ? "Everyone who can edit Kabungto" : townName();
   const t = towns.find(x => x.id === townId);
   $("view-town").href = "index.html" + (t && t.slug !== KABUNGTO.town ? "?town=" + encodeURIComponent(t.slug) : "");
   Object.keys(T).forEach(render);
 }
 
 /* ---------- navigation ---------- */
+function myTabs() { return isAdmin ? TABS.concat([TEAM_TAB]) : TABS; }
 function buildNav() {
-  $("nav").innerHTML = TABS.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("")
-    + SOON.map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
-  $("bnav").innerHTML = TABS.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
+  const tabs = myTabs();
+  $("bnav").style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
+  $("nav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("")
+    + SOON.filter(s => isAdmin || s[0] === "Posts").map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
+  $("bnav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-  showTab(location.hash.slice(1) in { notices: 1, hotlines: 1, fares: 1 } ? location.hash.slice(1) : "notices");
+  const h = location.hash.slice(1);
+  showTab(tabs.some(t => t[0] === h) ? h : "notices");
 }
-window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== curTab) showTab(h); });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (myTabs().some(t => t[0] === h) && h !== curTab) showTab(h); });
 function showTab(id) {
   curTab = id;
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + id));
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
-  $("title").textContent = TABS.find(t => t[0] === id)[1];
+  $("title").textContent = myTabs().find(t => t[0] === id)[1];
+  $("view-town").classList.toggle("hide", id === "team");
+  $("sub").textContent = id === "team" ? "Everyone who can edit Kabungto" : townName();
   history.replaceState(null, "", "#" + id);
   window.scrollTo(0, 0);
 }
 
 /* ---------- lists ---------- */
+function who(id) { const m = team.find(t => t.user_id === id); return m ? (m.user_id === user.id ? "you" : (m.name || m.email)) : "a removed user"; }
+function edited(r) { return r.updated_by ? `<div class="edited">Last edited by ${esc(who(r.updated_by))} &middot; ${fmtDT(r.updated_at)}</div>` : ""; }
 function render(name) {
   const rows = DATA[name], cfg = T[name];
   $("list-" + name).innerHTML = rows.length ? rows.map((r, i) => `
     <div class="r ${r.is_published ? "" : "off"}">
-      <div class="main">${cfg.show(r)}</div>
+      <div class="main">${cfg.show(r)}${edited(r)}</div>
       <div class="acts">
         <label class="sw" title="Show on the town page"><input type="checkbox" ${r.is_published ? "checked" : ""} data-pub="${name}|${r.id}"><span></span></label>
         <button class="icon" title="Move up" ${i ? "" : "disabled"} data-move="${name}|${r.id}|-1">${ico(I.up)}</button>
         <button class="icon" title="Move down" ${i < rows.length - 1 ? "" : "disabled"} data-move="${name}|${r.id}|1">${ico(I.down)}</button>
         <button class="icon" title="Edit" data-edit="${name}|${r.id}">${ico(I.edit)}</button>
-        <button class="icon del" title="Delete" data-del="${name}|${r.id}">${ico(I.del)}</button>
+        ${isAdmin ? `<button class="icon del" title="Delete" data-del="${name}|${r.id}">${ico(I.del)}</button>` : ""}
       </div>
     </div>`).join("") : `<div class="empty">No ${cfg.one}s for ${esc(townName())} yet.</div>`;
 }
@@ -541,6 +566,91 @@ async function save(e) {
     closeForm(); render(name); toast(row ? "Saved" : "Added");
   } catch (x) { $("f-save").disabled = false; err.textContent = K.friendlyError(x); console.error(x); }
 }
+
+/* ---------- team (admins only) ---------- */
+async function loadTeam() {
+  team = await q(sb.from("staff").select("user_id,name,email,role,must_set_password,joined_at,created_at").order("created_at"));
+  if (isAdmin) renderTeam();
+}
+function renderTeam() {
+  $("list-team").innerHTML = team.map(m => {
+    const mine = m.user_id === user.id;
+    const status = mine ? `<span class="pill">You</span>`
+      : m.must_set_password ? `<span class="pill warn">Invite sent &middot; waiting for them to join</span>`
+      : `<span class="pill">Active${m.joined_at ? " since " + fmtDate(m.joined_at) : ""}</span>`;
+    return `<div class="r"><div class="main"><b>${esc(m.name || "(no name)")}</b>
+        <span class="pill ${m.role === "admin" ? "blue" : "grey"}">${m.role === "admin" ? "Admin" : "Editor"}</span>
+        <div class="l2">${esc(m.email)}</div><div class="l3">${status}</div></div>
+      <div class="acts">${mine ? "" : `
+        <select class="rolesel" data-role="${m.user_id}" aria-label="Role"><option value="editor" ${m.role === "editor" ? "selected" : ""}>Editor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option></select>
+        ${m.must_set_password ? `<button class="btn ghost sm" data-resend="${m.user_id}">Send again</button>` : ""}
+        <button class="icon del" title="Remove from team" data-remove="${m.user_id}">${ico(I.del)}</button>`}
+      </div></div>`;
+  }).join("");
+}
+// Calls the "team-invite" server function (it holds the secret key, not this page)
+async function teamCall(body) {
+  const { data, error } = await sb.functions.invoke("team-invite", { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.error || m; } catch (e) {}
+    throw new Error(m);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+$("add-member").onclick = () => {
+  form = { team: true };
+  $("sheet").innerHTML = `<h3>Add a team member</h3>
+    <form id="f" novalidate>
+      <label class="f">Name <span class="hint">e.g. their first name</span><input name="name" required></label>
+      <label class="f">Email<input name="email" type="email" required autocomplete="off"></label>
+      <label class="f">Role<select name="role"><option value="editor">Editor — add, edit and hide town info</option><option value="admin">Admin — everything, including stores and the team</option></select></label>
+      <div class="note info">They'll get an email from Kabungto with a <b>6-digit code</b>. They open the log-in page, tap <b>"Enter your invite code"</b>, then set their own password. The code expires after about 1 hour; you can tap <b>Send again</b>.</div>
+      <div class="err" id="f-err"></div>
+      <div class="sacts"><button type="button" class="btn ghost" id="f-cancel">Cancel</button><button class="btn" id="f-save">Send invite</button></div>
+    </form>`;
+  $("modal").classList.add("show");
+  $("f-cancel").onclick = closeForm;
+  $("f").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, name = f.name.value.trim(), email = f.email.value.trim();
+    if (!name) { $("f-err").textContent = "Please enter their name."; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("f-err").textContent = "Please check the email address."; return; }
+    $("f-save").disabled = true; $("f-save").textContent = "Sending…"; $("f-err").textContent = "";
+    try {
+      const r = await teamCall({ action: "invite", name, email, role: f.role.value });
+      closeForm(); await loadTeam();
+      toast(r.existing ? `${name} already has a Kabungto account, added to the team. They log in with their own password.` : `Invite sent to ${email}`);
+    } catch (x) { $("f-save").disabled = false; $("f-save").textContent = "Send invite"; $("f-err").textContent = K.friendlyError(x); }
+  };
+  if (matchMedia("(min-width:761px)").matches) $("f").name.focus();
+};
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-resend],[data-remove]");
+  if (!b) return;
+  const m = team.find(t => t.user_id === (b.dataset.resend || b.dataset.remove));
+  try {
+    if (b.dataset.resend) {
+      b.disabled = true;
+      await teamCall({ action: "resend", user_id: m.user_id });
+      toast(`New code sent to ${m.email}`);
+    } else {
+      if (!confirm(`Remove ${m.name || m.email} from the team?\n\nThey won't be able to open the admin page anymore. Things they added stay.`)) return;
+      await teamCall({ action: "remove", user_id: m.user_id });
+      await loadTeam(); toast("Removed from the team");
+    }
+  } catch (x) { fail(x); } finally { b.disabled = false; }
+});
+document.addEventListener("change", async e => {
+  const id = e.target.dataset.role;
+  if (!id) return;
+  const m = team.find(t => t.user_id === id);
+  try {
+    await q(sb.from("staff").update({ role: e.target.value }).eq("user_id", id));
+    m.role = e.target.value; renderTeam(); toast(`${m.name || m.email} is now ${m.role === "admin" ? "an admin" : "an editor"}`);
+  } catch (x) { e.target.value = m.role; fail(x); }
+});
 
 /* ---------- log out ---------- */
 async function logout() { await sb.auth.signOut(); location.href = "login.html"; }

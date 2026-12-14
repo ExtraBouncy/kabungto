@@ -68,6 +68,15 @@
     let x;
     if ((x = m.match(/LIMIT_ITEMS:(\d+)/))) return `Your plan allows ${x[1]} items. Upgrade to add more.`;
     if ((x = m.match(/LIMIT_GALLERY:(\d+)/))) return `Your plan allows ${x[1]} gallery photos. Upgrade to add more.`;
+    if (/TEAM_OWN_ROLE/.test(m)) return "You can't change your own role. Ask another admin.";
+    if (/TEAM_LAST_ADMIN/.test(m)) return "There must always be at least one admin.";
+    if (/TEAM_REMOVE_SELF/.test(m)) return "You can't remove yourself.";
+    if (/ALREADY_ON_TEAM/.test(m)) return "This email is already on the team.";
+    if (/ALREADY_JOINED/.test(m)) return "This person already set their password. They can log in now.";
+    if (/BAD_EMAIL/.test(m)) return "Please check the email address.";
+    if (/NO_NAME/.test(m)) return "Please enter their name.";
+    if (/ADMINS_ONLY/.test(m)) return "Only admins can do this.";
+    if (/NOT_LOGGED_IN/.test(m)) return "Please log in again.";
     if (/Invalid login credentials/i.test(m)) return "Wrong email or password.";
     if (/Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox (and Spam folder).";
     if (/already registered|already been registered/i.test(m)) return "This email already has an account. Please log in instead.";

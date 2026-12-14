@@ -497,6 +497,12 @@ async function load() {
   const stores = await q(sb.from("stores_view").select("*").eq("owner_id", user.id).order("created_at").limit(1));
   S = stores[0];
   if (!S) {
+    // Team members (admins and editors) don't need a store: send them to the admin page
+    const team = await q(sb.from("staff").select("role").eq("user_id", user.id));
+    if (team.length) {
+      return gate(`<h2>No store on this account</h2><p>This is a Kabungto team account (${esc(user.email)}). Town info is edited in the admin page.</p>
+        <div class="row-btns"><a class="btn" href="admin.html">Go to admin page</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+    }
     return gate(`<h2>No store on this account</h2><p>This account (${esc(user.email)}) doesn't have a store page yet.</p>
       <div class="row-btns"><a class="btn" href="signup.html">Get your store page</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
   }
