@@ -121,6 +121,28 @@
   @keyframes sp{to{transform:rotate(360deg)}}
 
   .edited{font-size:11.5px;color:#8a8576;margin-top:3px}
+  /* Photos (town cover, town logo, site logo) */
+  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 8px,#e4dece 8px,#e4dece 16px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600;text-align:center;overflow:hidden}
+  .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover-pv{aspect-ratio:2/1;border-radius:12px;max-width:560px;position:relative}
+  .cover-pv .ov{position:absolute;inset:0;background:linear-gradient(rgba(23,74,46,.62),rgba(31,94,59,.78));display:flex;flex-direction:column;justify-content:center;padding:0 22px;color:#fff;text-align:left}
+  .cover-pv .ov b{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;line-height:1.1}
+  .cover-pv .ov span{font-size:12.5px;opacity:.9;margin-top:4px}
+  .logo-pv{width:120px;height:120px;border-radius:16px;flex:none;border:1px solid var(--line)}
+  .logo-pv img{object-fit:contain;background:#fff}
+  .big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .big .row-btns{margin-top:0}
+  /* Crop screen */
+  .crop-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#222;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .crop-stage.drag{cursor:grabbing}
+  .crop-stage.square{max-width:300px;margin:0 auto}
+  .crop-stage.clear{background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px}
+  .crop-stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+  .crop-stage .frame{position:absolute;inset:0;border:2px solid rgba(255,255,255,.9);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .crop-stage .mid{position:absolute;top:20%;bottom:20%;left:25%;right:25%;border:2px dashed rgba(255,255,255,.9);border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+  .zoom{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+  .zoom input{flex:1;accent-color:var(--green)}
+  .crop-help{font-size:12.5px;color:var(--muted);margin-bottom:12px;text-align:center}
   .r .rolesel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;font-weight:600}
   .tab{display:none}
   .tab.on{display:block}
@@ -165,8 +187,59 @@
       <a class="live" id="view-town" href="index.html" target="_blank" rel="noopener">View town page &#8599;</a>
     </div>
 
+    <!-- TOWN PAGE (editors and admins) -->
+    <section class="tab on" id="tab-town">
+      <div class="card">
+        <h2>Cover photo</h2>
+        <p class="intro">The big photo behind the town name on the town page, e.g. the plaza, church or a landmark. Use a <b>landscape</b> photo. Computers show a wide strip and phones show the middle, so when you position it, keep the important part <b>inside the dashed box</b>.</p>
+        <div class="cover-pv img" id="pv-cover"></div>
+        <div class="row-btns"><button class="btn" id="pick-cover">Add cover photo</button><button class="btn ghost hide" id="adj-cover">Adjust</button><button class="btn danger hide" id="rm-cover">Remove</button></div>
+      </div>
+      <div class="card">
+        <h2>Town logo</h2>
+        <p class="intro">Shown beside the town name. Use <b>your own design only</b>, never the official municipal seal or LGU logo (Kabungto is not affiliated with the LGU). Square, PNG with a clear background works best.</p>
+        <div class="big"><div class="logo-pv img" id="pv-tlogo">No logo yet</div>
+          <div class="row-btns"><button class="btn" id="pick-tlogo">Add town logo</button><button class="btn ghost hide" id="adj-tlogo">Adjust</button><button class="btn danger hide" id="rm-tlogo">Remove</button></div></div>
+      </div>
+      <div class="card">
+        <h2>Welcome text</h2>
+        <label class="f">Greeting <span class="hint">Empty = "Maupay nga adlaw, kabungto!"</span><input id="t-greet" maxlength="80"></label>
+        <label class="f">Short line <span class="hint">Empty = "Everything you need in {town}, in one place." &middot; {town} becomes the town name</span><input id="t-intro" maxlength="160"></label>
+        <div class="edited" id="t-edited"></div>
+        <div class="row-btns"><button class="btn" id="save-text">Save text</button></div>
+      </div>
+      <div class="card hide" id="card-details">
+        <h2>Town details <span class="pill blue">Admins only</span></h2>
+        <div class="grid2">
+          <label class="f">Town name<input id="t-name" maxlength="60"></label>
+          <label class="f">Province<input id="t-prov" maxlength="60"></label>
+        </div>
+        <label class="f">Web name <span class="hint">Used in links, e.g. index.html?town=dagami. Small letters, numbers and dashes only.</span><input id="t-slug" maxlength="40"></label>
+        <label class="chk"><input type="checkbox" id="t-active">Show this town on the site</label>
+        <p class="muted" style="margin:-6px 0 10px">While it's off, visitors can't see this town. Fill in its page, hotlines and fares first.</p>
+        <div class="row-btns"><button class="btn" id="save-details">Save details</button></div>
+      </div>
+    </section>
+
+    <!-- SITE SETTINGS (admins only) -->
+    <section class="tab" id="tab-site">
+      <div class="card">
+        <h2>Site name</h2>
+        <p class="intro">Shown in the header, footers, page titles and "Page by …" on store pages. Changing it updates every page at once.</p>
+        <label class="f">Site name<input id="s-name" maxlength="40" placeholder="Kabungto.ph"></label>
+        <div class="note">The <b>emails</b> (sender name "Kabungto.ph" and the email subjects) are set in Supabase, not here. When you rename, ask Claude for the exact steps.</div>
+        <div class="row-btns"><button class="btn" id="save-sname">Save name</button></div>
+      </div>
+      <div class="card">
+        <h2>Site logo</h2>
+        <p class="intro">Replaces the "LOGO" box on every page, including this admin page and store owners' dashboards. Square, PNG with a clear background works best.</p>
+        <div class="big"><div class="logo-pv img" id="pv-slogo">No logo yet</div>
+          <div class="row-btns"><button class="btn" id="pick-slogo">Add site logo</button><button class="btn ghost hide" id="adj-slogo">Adjust</button><button class="btn danger hide" id="rm-slogo">Remove</button></div></div>
+      </div>
+    </section>
+
     <!-- NOTICES -->
-    <section class="tab on" id="tab-notices">
+    <section class="tab" id="tab-notices">
       <div class="card">
         <h2>Notices bar <button class="btn sm" data-add="notices">+ Add notice</button></h2>
         <p class="intro">Short alerts at the top of the town page, like a power interruption or the last van. A notice hides by itself after its end time.</p>
@@ -211,6 +284,15 @@
 <nav class="bnav" id="bnav"></nav>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<!-- Crop screen: drag and zoom a photo inside the frame -->
+<div class="modal" id="cmodal"><div class="sheet">
+  <h3 id="c-title">Position the photo</h3>
+  <div class="crop-stage" id="c-stage"><img id="c-img" alt=""><div class="mid" id="c-mid"></div><div class="frame"></div></div>
+  <div class="zoom"><span>&#8722;</span><input type="range" id="c-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>&#43;</span></div>
+  <p class="crop-help" id="c-help"></p>
+  <div class="sacts"><button class="btn ghost" id="c-cancel">Cancel</button><button class="btn" id="c-save">Use this photo</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -231,10 +313,12 @@ const I = {
   down: "M12 5v14M6 13l6 6 6-6"
 };
 const TABS = [
+  ["town", "Town page", "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6", "Town"],
   ["notices", "Notices", "M12 3l9 16H3zM12 10v4M12 17h.01"],
   ["hotlines", "Hotlines", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"],
-  ["fares", "Fares & trips", "M3 7h18v9H3zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01M3 11h18"]
+  ["fares", "Fares & trips", "M3 7h18v9H3zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01M3 11h18", "Fares"]
 ];
+const SITE_TAB = ["site", "Site settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", "Site"];
 const SOON = [["Posts", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"], ["Stores", "M4 9l2-5h12l2 5M4 9h16v11H4z"]];
 const TEAM_TAB = ["team", "Team", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"];
 
@@ -319,7 +403,7 @@ const T = {
   }
 };
 
-let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "notices";
+let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "town", settings = [], maxKB = 300;
 const DATA = { notices: [], hotlines: [], fares: [], trips: [] };
 
 /* ---------- helpers ---------- */
@@ -368,11 +452,19 @@ async function load() {
   isAdmin = me.role === "admin";
   await loadTeam();
   $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${isAdmin ? "Admin" : "Editor"}<br>${esc(user.email)}`;
-  towns = await q(sb.from("towns").select("id,slug,name,province,is_active").order("sort"));
+  [towns, settings] = await Promise.all([
+    q(sb.from("towns").select("*").order("sort")),
+    q(sb.from("app_settings").select("key,value"))
+  ]);
+  maxKB = Number(setting("max_photo_kb")) || 300;
   const saved = (() => { try { return localStorage.getItem("kabungto_admin_town"); } catch (e) { return null; } })();
   townId = (towns.find(t => t.id === saved) || towns.find(t => t.slug === KABUNGTO.town) || towns[0] || {}).id;
-  const opts = towns.map(t => `<option value="${t.id}">${esc(t.name)}${t.is_active ? "" : " (hidden)"}</option>`).join("");
-  ["town-side", "town-top"].forEach(id => { $(id).innerHTML = opts; $(id).value = townId; $(id).onchange = e => setTown(e.target.value); });
+  townOptions();
+  ["town-side", "town-top"].forEach(id => $(id).onchange = e => {
+    if (e.target.value === "__add") { e.target.value = townId; return openAddTown(); }
+    setTown(e.target.value);
+  });
+  renderSite();
   buildNav();
   await loadTown();
   $("gate").classList.add("hide");
@@ -389,23 +481,24 @@ async function loadTown() {
   const res = await Promise.all(Object.keys(T).map(name =>
     q(sb.from(name).select("*").eq("town_id", townId).order(T[name].order[0]).order(T[name].order[1] || "created_at"))));
   Object.keys(T).forEach((name, i) => DATA[name] = res[i]);
-  $("sub").textContent = curTab === "team" ? "Everyone who can edit Kabungto" : townName();
+  $("sub").textContent = subFor(curTab);
+  renderTownPage();
   const t = towns.find(x => x.id === townId);
   $("view-town").href = "index.html" + (t && t.slug !== KABUNGTO.town ? "?town=" + encodeURIComponent(t.slug) : "");
   Object.keys(T).forEach(render);
 }
 
 /* ---------- navigation ---------- */
-function myTabs() { return isAdmin ? TABS.concat([TEAM_TAB]) : TABS; }
+function myTabs() { return isAdmin ? TABS.concat([TEAM_TAB, SITE_TAB]) : TABS; }
 function buildNav() {
   const tabs = myTabs();
   $("bnav").style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
   $("nav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("")
     + SOON.filter(s => isAdmin || s[0] === "Posts").map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
-  $("bnav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("");
+  $("bnav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[3] || t[1]}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
   const h = location.hash.slice(1);
-  showTab(tabs.some(t => t[0] === h) ? h : "notices");
+  showTab(tabs.some(t => t[0] === h) ? h : "town");
 }
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (myTabs().some(t => t[0] === h) && h !== curTab) showTab(h); });
 function showTab(id) {
@@ -413,8 +506,8 @@ function showTab(id) {
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + id));
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
   $("title").textContent = myTabs().find(t => t[0] === id)[1];
-  $("view-town").classList.toggle("hide", id === "team");
-  $("sub").textContent = id === "team" ? "Everyone who can edit Kabungto" : townName();
+  $("view-town").classList.toggle("hide", id === "team" || id === "site");
+  $("sub").textContent = subFor(id);
   history.replaceState(null, "", "#" + id);
   window.scrollTo(0, 0);
 }
@@ -566,6 +659,238 @@ async function save(e) {
     closeForm(); render(name); toast(row ? "Saved" : "Added");
   } catch (x) { $("f-save").disabled = false; err.textContent = K.friendlyError(x); console.error(x); }
 }
+
+/* ---------- town page (cover, logo, welcome text, details) ---------- */
+const MEDIA = "site-media";
+// width, height, "photo" (JPEG, white background) or "logo" (keeps a clear background)
+const SHAPES = { cover: [1800, 900, "photo"], tlogo: [400, 400, "logo"], slogo: [400, 400, "logo"] };
+function setting(k) { const r = settings.find(x => x.key === k); return r ? r.value : null; }
+function curTown() { return towns.find(t => t.id === townId) || {}; }
+function subFor(id) { return id === "team" ? "Everyone who can edit Kabungto" : id === "site" ? "For the whole website" : townName(); }
+function townOptions() {
+  const opts = towns.map(t => `<option value="${t.id}">${esc(t.name)}${t.is_active ? "" : " (hidden)"}</option>`).join("")
+    + (isAdmin ? `<option value="__add">+ Add town…</option>` : "");
+  ["town-side", "town-top"].forEach(id => { $(id).innerHTML = opts; $(id).value = townId; });
+}
+function pathOf(kind) { return kind === "cover" ? curTown().cover_path : kind === "tlogo" ? curTown().logo_path : setting("site_logo"); }
+function showPhoto(kind, emptyText) {
+  const path = pathOf(kind), box = $("pv-" + kind);
+  box.innerHTML = path ? `<img src="${K.mediaUrl(path)}" alt="">` : emptyText;
+  $("pick-" + kind).textContent = (path ? "Change " : "Add ") + { cover: "cover photo", tlogo: "town logo", slogo: "site logo" }[kind];
+  $("adj-" + kind).classList.toggle("hide", !path); $("rm-" + kind).classList.toggle("hide", !path);
+}
+function renderTownPage() {
+  const t = curTown(); if (!t.id) return;
+  showPhoto("cover", "");
+  $("pv-cover").insertAdjacentHTML("beforeend", `<div class="ov"><b>${esc(t.name)}, ${esc(t.province)}</b><span>${t.cover_path ? "Preview with the green tint" : "No cover photo yet — the town page shows the green pattern"}</span></div>`);
+  showPhoto("tlogo", "No logo yet");
+  $("t-greet").value = t.greeting || ""; $("t-intro").value = t.intro || "";
+  $("t-edited").innerHTML = t.updated_by ? `Last edited by ${esc(who(t.updated_by))} &middot; ${fmtDT(t.updated_at)}` : "";
+  $("card-details").classList.toggle("hide", !isAdmin);
+  $("t-name").value = t.name; $("t-prov").value = t.province; $("t-slug").value = t.slug; $("t-active").checked = t.is_active;
+}
+function renderSite() {
+  if (!isAdmin) return;
+  $("s-name").value = setting("site_name") || "Kabungto.ph";
+  showPhoto("slogo", "No logo yet");
+}
+async function saveTown(fields) {
+  const [row] = await q(sb.from("towns").update(fields).eq("id", townId).select());
+  Object.assign(curTown(), row); renderTownPage();
+}
+async function saveSetting(key, value) {
+  await q(sb.from("app_settings").update({ value }).eq("key", key));
+  const r = settings.find(x => x.key === key); if (r) r.value = value; else settings.push({ key, value });
+}
+$("save-text").onclick = async () => {
+  try { await saveTown({ greeting: $("t-greet").value.trim() || null, intro: $("t-intro").value.trim() || null }); toast("Welcome text saved"); }
+  catch (e) { fail(e); }
+};
+$("save-details").onclick = async () => {
+  const name = $("t-name").value.trim(), province = $("t-prov").value.trim(), slug = $("t-slug").value.trim().toLowerCase();
+  if (!name || !province) return toast("Please fill in the town name and province.", true);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return toast("Web name: small letters, numbers and dashes only (e.g. san-miguel).", true);
+  try { await saveTown({ name, province, slug, is_active: $("t-active").checked }); townOptions(); $("sub").textContent = subFor(curTab); toast("Town details saved"); }
+  catch (e) { fail(/duplicate|unique/i.test(e.message) ? new Error("That web name is already used by another town.") : e); }
+};
+$("save-sname").onclick = async () => {
+  const name = $("s-name").value.trim() || "Kabungto.ph";
+  try {
+    await saveSetting("site_name", name);
+    try { localStorage.removeItem("kabungto_site"); } catch (e) {}
+    toast("Site name saved. Reloading…"); setTimeout(() => location.reload(), 900);
+  } catch (e) { fail(e); }
+};
+
+/* ---------- + Add town (admins only) ---------- */
+function slugify(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function openAddTown() {
+  form = { town: true };
+  $("sheet").innerHTML = `<h3>Add a town</h3>
+    <form id="f" novalidate>
+      <div class="grid2"><label class="f">Town name<input name="name" required placeholder="e.g. Tanauan"></label>
+        <label class="f">Province<input name="province" value="Leyte" required></label></div>
+      <label class="f">Web name <span class="hint">Used in links. Filled in for you.</span><input name="slug" required></label>
+      <div class="note info">The new town starts <b>hidden</b>. Fill in its town page, hotlines and fares, then switch on <b>"Show this town on the site"</b> in Town page → Town details.</div>
+      <div class="err" id="f-err"></div>
+      <div class="sacts"><button type="button" class="btn ghost" id="f-cancel">Cancel</button><button class="btn" id="f-save">Add town</button></div>
+    </form>`;
+  $("modal").classList.add("show");
+  const f = $("f"); let slugEdited = false;
+  f.name.oninput = () => { if (!slugEdited) f.slug.value = slugify(f.name.value); };
+  f.slug.oninput = () => slugEdited = true;
+  $("f-cancel").onclick = closeForm;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const name = f.name.value.trim(), province = f.province.value.trim(), slug = slugify(f.slug.value);
+    if (!name || !province) { $("f-err").textContent = "Please fill in the town name and province."; return; }
+    if (!slug) { $("f-err").textContent = "Please fill in the web name."; return; }
+    $("f-save").disabled = true;
+    try {
+      const [t] = await q(sb.from("towns").insert({ name, province, slug, is_active: false, sort: towns.reduce((m, x) => Math.max(m, x.sort || 0), 0) + 1 }).select());
+      towns.push(t); closeForm(); await setTown(t.id); townOptions(); showTab("town");
+      toast(`${name} added (hidden). Fill in its page, then switch it on.`);
+    } catch (x) {
+      $("f-save").disabled = false;
+      $("f-err").textContent = /duplicate|unique/i.test(x.message) ? "That web name is already used by another town." : K.friendlyError(x);
+    }
+  };
+  if (matchMedia("(min-width:761px)").matches) f.name.focus();
+}
+
+/* ---------- photos: choose, position (crop), compress, upload ---------- */
+function pickFile(cb) {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+  i.onchange = () => i.files[0] && cb(i.files[0]); i.click();
+}
+["cover", "tlogo", "slogo"].forEach(kind => {
+  $("pick-" + kind).onclick = () => pickFile(file => {
+    if (!/^image\//.test(file.type || "image/")) return toast("Please choose a photo (JPG or PNG).", true);
+    const url = URL.createObjectURL(file); openCrop(kind, url, () => URL.revokeObjectURL(url));
+  });
+  $("adj-" + kind).onclick = () => openCrop(kind, K.mediaUrl(pathOf(kind)) + "?t=" + Date.now());
+  $("rm-" + kind).onclick = () => removeMedia(kind);
+});
+// Save the canvas about maxKB in size: JPEG for photos, WebP (keeps a clear background) for logos
+async function canvasToFile(c, logo) {
+  const type = logo ? "image/webp" : "image/jpeg";
+  let best = null;
+  for (const quality of [0.92, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35]) {
+    const b = await new Promise(r => c.toBlob(r, type, quality));
+    if (!b) continue;
+    best = b;
+    if (b.size <= maxKB * 1024) break;
+  }
+  return best;
+}
+async function saveMedia(kind, blob) {
+  const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
+  const name = { cover: "cover", tlogo: "logo", slogo: "logo" }[kind] + "-" + Date.now() + "." + ext;
+  const path = kind === "slogo" ? `site/${name}` : `towns/${townId}/${name}`;
+  const old = pathOf(kind);
+  toast("Uploading photo…");
+  await q(sb.storage.from(MEDIA).upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false }));
+  try {
+    if (kind === "cover") await saveTown({ cover_path: path });
+    else if (kind === "tlogo") await saveTown({ logo_path: path });
+    else { await saveSetting("site_logo", path); renderSite(); await K.refreshSite(); }
+  } catch (e) { await sb.storage.from(MEDIA).remove([path]); throw e; }
+  if (old) sb.storage.from(MEDIA).remove([old]).catch(() => {});
+  toast(old ? "Photo replaced" : "Photo added");
+}
+async function removeMedia(kind) {
+  const old = pathOf(kind);
+  if (!old || !confirm("Remove this photo?")) return;
+  try {
+    if (kind === "cover") await saveTown({ cover_path: null });
+    else if (kind === "tlogo") await saveTown({ logo_path: null });
+    else { await saveSetting("site_logo", null); renderSite(); await K.refreshSite(); }
+    sb.storage.from(MEDIA).remove([old]).catch(() => {});
+    toast("Photo removed");
+  } catch (e) { fail(e); }
+}
+
+/* crop screen: drag + zoom inside a frame of the right shape */
+const CR = { kind: null, img: null, W: 0, H: 0, base: 1, zoom: 1, x: 0, y: 0, done: null, pts: new Map(), pinch: null };
+function openCrop(kind, src, done) {
+  CR.kind = kind; CR.done = done; CR.pts.clear(); CR.pinch = null;
+  const [w, h, style] = SHAPES[kind];
+  $("c-title").textContent = { cover: "Position the cover photo", tlogo: "Position the town logo", slogo: "Position the site logo" }[kind];
+  $("c-help").textContent = kind === "cover"
+    ? "Drag to move, use the slider (or pinch) to zoom. Keep the important part inside the dashed box: it shows on both phones and computers."
+    : "Drag to move, use the slider (or pinch) to zoom. Only what is inside the frame is saved.";
+  $("c-stage").style.aspectRatio = w + " / " + h;
+  $("c-stage").classList.toggle("square", style === "logo");
+  $("c-stage").classList.toggle("clear", style === "logo");
+  $("c-mid").classList.toggle("hide", kind !== "cover");
+  $("c-save").disabled = true;
+  const img = $("c-img");
+  img.removeAttribute("src");
+  img.crossOrigin = "anonymous";
+  img.onload = () => { CR.img = img; $("c-save").disabled = false; requestAnimationFrame(() => { measureCrop(); CR.zoom = 1; $("c-zoom").value = 1; centerCrop(); }); };
+  img.onerror = () => { closeCrop(); toast("This photo can't be opened. Please choose a JPG or PNG photo.", true); };
+  $("cmodal").classList.add("show");
+  img.src = src;
+}
+function measureCrop() {
+  const r = $("c-stage").getBoundingClientRect(); CR.W = r.width; CR.H = r.height;
+  CR.base = Math.max(CR.W / CR.img.naturalWidth, CR.H / CR.img.naturalHeight);
+}
+function cropScale() { return CR.base * CR.zoom; }
+function clampCrop() {
+  const s = cropScale(), w = CR.img.naturalWidth * s, h = CR.img.naturalHeight * s;
+  CR.x = Math.min(0, Math.max(CR.W - w, CR.x)); CR.y = Math.min(0, Math.max(CR.H - h, CR.y));
+}
+function drawCrop() { clampCrop(); $("c-img").style.transform = `translate(${CR.x}px,${CR.y}px) scale(${cropScale()})`; }
+function centerCrop() { const s = cropScale(); CR.x = (CR.W - CR.img.naturalWidth * s) / 2; CR.y = (CR.H - CR.img.naturalHeight * s) / 2; drawCrop(); }
+function zoomCrop(z, px = CR.W / 2, py = CR.H / 2) {
+  z = Math.min(4, Math.max(1, z));
+  const s0 = cropScale(); CR.zoom = z; const s1 = cropScale();
+  CR.x = px - (px - CR.x) * s1 / s0; CR.y = py - (py - CR.y) * s1 / s0;
+  $("c-zoom").value = z; drawCrop();
+}
+function closeCrop() { $("cmodal").classList.remove("show"); CR.img = null; if (CR.done) CR.done(); CR.done = null; }
+const stage = $("c-stage");
+stage.addEventListener("pointerdown", e => {
+  if (!CR.img) return;
+  stage.setPointerCapture(e.pointerId); stage.classList.add("drag");
+  CR.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (CR.pts.size === 2) { const [a, b] = [...CR.pts.values()]; CR.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: CR.zoom }; }
+});
+stage.addEventListener("pointermove", e => {
+  const p = CR.pts.get(e.pointerId); if (!p || !CR.img) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  CR.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (CR.pts.size === 1) { CR.x += dx; CR.y += dy; drawCrop(); }
+  else if (CR.pts.size === 2 && CR.pinch) {
+    const [a, b] = [...CR.pts.values()], r = stage.getBoundingClientRect();
+    zoomCrop(CR.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / CR.pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+  }
+});
+const endPointer = e => { CR.pts.delete(e.pointerId); if (CR.pts.size < 2) CR.pinch = null; if (!CR.pts.size) stage.classList.remove("drag"); };
+stage.addEventListener("pointerup", endPointer); stage.addEventListener("pointercancel", endPointer);
+stage.addEventListener("wheel", e => {
+  if (!CR.img) return; e.preventDefault();
+  const r = stage.getBoundingClientRect(); zoomCrop(CR.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+$("c-zoom").oninput = e => zoomCrop(Number(e.target.value));
+window.addEventListener("resize", () => {
+  if (!CR.img || !$("cmodal").classList.contains("show")) return;
+  const fx = -CR.x / CR.W, fy = -CR.y / CR.H; measureCrop(); CR.x = -fx * CR.W; CR.y = -fy * CR.H; drawCrop();
+});
+$("c-cancel").onclick = closeCrop;
+$("c-save").onclick = async () => {
+  const kind = CR.kind, [w, h, style] = SHAPES[kind], s = cropScale();
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  if (style === "photo") { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); }
+  x.imageSmoothingQuality = "high";
+  x.drawImage(CR.img, -CR.x / s, -CR.y / s, CR.W / s, CR.H / s, 0, 0, w, h);
+  const btn = $("c-save"); btn.disabled = true; btn.textContent = "Saving…";
+  try { const blob = await canvasToFile(c, style === "logo"); closeCrop(); await saveMedia(kind, blob); }
+  catch (e) { fail(e); }
+  finally { btn.disabled = false; btn.textContent = "Use this photo"; }
+};
 
 /* ---------- team (admins only) ---------- */
 async function loadTeam() {

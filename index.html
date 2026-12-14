@@ -39,7 +39,10 @@
   /* To use a real photo later, replace the second background line with: url("images/dagami-hero.jpg") center/cover */
   .photo-tag{position:absolute;right:16px;top:10px;font-size:11px;font-weight:600;opacity:.55;letter-spacing:.3px}
   .youre{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
-  .townname{font-size:46px;font-weight:800;letter-spacing:.5px;line-height:1.05;margin-top:6px;text-transform:uppercase}
+  .hero.has-cover{background-size:cover;background-position:center;padding:64px 0 62px}
+  .tline{display:flex;align-items:center;gap:14px;margin-top:6px}
+  .tlogo{flex:none;width:72px;height:72px;border-radius:16px;background:#fff;object-fit:contain;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .townname{font-size:46px;font-weight:800;letter-spacing:.5px;line-height:1.05;text-transform:uppercase}
   .greet{margin-top:8px;font-size:17px}
   .greet b{font-weight:700}
   .greet span{opacity:.85}
@@ -127,6 +130,8 @@
     .town{margin-left:auto;padding:6px 11px;font-size:13px}
     .hero{padding:26px 0 30px}
     .townname{font-size:34px}
+    .tlogo{width:54px;height:54px;border-radius:12px}
+    .hero.has-cover{padding:40px 0 40px}
     .greet{font-size:15px}
     .cards{grid-template-columns:1fr 1fr;gap:10px}
     .card{flex-direction:column;gap:8px;padding:13px}
@@ -162,14 +167,17 @@
       <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
       You're in
     </div>
-    <h1 class="townname"><span data-town>Dagami</span>, <span data-province>Leyte</span></h1>
-    <p class="greet"><b>Maupay nga adlaw, kabungto!</b> <span>Everything you need in <span data-town>Dagami</span>, in one place.</span></p>
+    <div class="tline">
+      <img class="tlogo hide" id="town-logo" alt="">
+      <h1 class="townname"><span data-town>Dagami</span>, <span data-province>Leyte</span></h1>
+    </div>
+    <p class="greet"><b id="greet">Maupay nga adlaw, kabungto!</b> <span id="intro">Everything you need in <span data-town>Dagami</span>, in one place.</span></p>
     <div class="search">
       <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
       Search fares, permits, stores, hotlines, guides&hellip;
     </div>
   </div>
-  <span class="photo-tag">[<span data-town>Dagami</span> landmark photo]</span>
+  <span class="photo-tag" id="photo-tag">[<span data-town>Dagami</span> landmark photo]</span>
 </div>
 
 <div class="wrap">
@@ -271,6 +279,19 @@
   const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
   const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 
+  // Cover photo, town logo and welcome text (edited in admin.html → Town page)
+  function showTownLook(t) {
+    const hero = document.querySelector(".hero");
+    if (t.cover_path) {
+      hero.style.backgroundImage = `linear-gradient(rgba(23,74,46,.62),rgba(31,94,59,.78)),url("${K.mediaUrl(t.cover_path)}")`;
+      hero.classList.add("has-cover");
+      $("photo-tag").classList.add("hide");
+    }
+    if (t.logo_path) { $("town-logo").src = K.mediaUrl(t.logo_path); $("town-logo").alt = t.name; $("town-logo").classList.remove("hide"); }
+    if (t.greeting) $("greet").textContent = t.greeting;
+    if (t.intro) $("intro").textContent = t.intro.replace(/\{town\}/gi, t.name);
+  }
+
   function showNotices(rows) {
     if (!rows.length) return;
     const upd = rows.reduce((m, r) => r.updated_at > m ? r.updated_at : m, "");
@@ -311,6 +332,7 @@
       if (!town) return showHotlines([]);
       Object.assign(TOWN, { name: town.name, province: town.province });
       setTownText();
+      showTownLook(town);
       const t = "town_id=eq." + town.id;
       const [notices, hotlines, fares, trips] = await Promise.all([
         K.get("notices", "select=label,message,kind,updated_at&" + t + "&order=sort,starts_at"),

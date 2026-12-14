@@ -10,6 +10,21 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.15.0 — 2026-12-14 · Town page look, site name and logo, add towns
+- **New "Town page" tab in the admin page** (admins and editors), for the town picked at the top:
+  - **Cover photo:** upload, then drag and zoom to position it (2:1 shape, with a dashed box showing what is visible on both phones and computers). It becomes the photo behind the town name on the town page, with the green tint for readable text.
+  - **Town logo:** square, keeps a clear background. Shown beside the town name. Reminder on screen: own design only, never the official municipal seal.
+  - **Welcome text:** the greeting and the short line under the town name (`{town}` becomes the town name). Empty = the standard text.
+  - **Town details (admins only):** town name, province, web name, and "Show this town on the site".
+- **"+ Add town…"** at the end of the town picker (admins only): name, province and web name (filled in for you). New towns start hidden until switched on.
+- **New "Site settings" tab (admins only):**
+  - **Site name:** replaces "Kabungto.ph" in every header, footer, page title, Terms and "Page by" on store pages, all at once (for the rename to KabungtoPH later).
+  - **Site logo:** replaces the dashed LOGO box on every page, including dashboards and the admin page.
+- Photos are compressed on the phone before upload (JPEG for covers, WebP for logos) and old files are deleted when replaced.
+- **Town page (`index.html`):** shows the cover photo, town logo and welcome text from the database. The header is a little taller when there is a cover photo.
+- **Terms page** now loads the shared code, so it follows the site name and logo.
+- **Database (migration 15):** `towns` gets cover, logo, greeting, short line and "last edited by"; editors can change only those (not the name, web name or visibility); `app_settings` gets `site_name` and `site_logo`; new public photo folder **`site-media`** (`towns/<town>/…` for the team, `site/…` for admins).
+
 ## v0.14.0 — 2026-12-14 · Team members: admins and editors
 - **Team tab in the admin page (admins only):** add a team member with name, email and role. They get an **email with a 6-digit invite code**. Shows who is active and whose invite is still waiting, with **Send again**, change role, and **remove** (removing also deletes their log-in, unless they own a store page).
 - **Two roles:**

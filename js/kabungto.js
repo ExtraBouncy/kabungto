@@ -12,7 +12,7 @@
   }
 
   async function town(slug) {
-    const rows = await get("towns", `select=id,slug,name,province&slug=eq.${encodeURIComponent(slug || C.town)}`);
+    const rows = await get("towns", `select=id,slug,name,province,cover_path,logo_path,greeting,intro&slug=eq.${encodeURIComponent(slug || C.town)}`);
     return rows[0] || null;
   }
 
@@ -40,6 +40,11 @@
 
   function photoUrl(path) {
     return path ? `${C.url}/storage/v1/object/public/${C.photoBucket}/${path}` : null;
+  }
+
+  // Photos of town pages and the site (site-media folder)
+  function mediaUrl(path) {
+    return path ? `${C.url}/storage/v1/object/public/site-media/${path}` : null;
   }
 
   function telHref(phone) { return "tel:" + String(phone || "").replace(/[^0-9+]/g, ""); }
@@ -88,5 +93,62 @@
     return m || "Something went wrong. Please try again.";
   }
 
-  window.K = { get, town, DAYS, fmtTime, openNow, photoUrl, telHref, mapHref, esc, peso, sb, friendlyError };
+  /* ===== Site name and site logo (changed in admin.html → Site settings) =====
+     Every "Kabungto.ph" on the page becomes the site name, and every LOGO box shows the site logo.
+     The last values are remembered on this phone/computer so pages don't flicker. */
+  const DEFAULT_NAME = "Kabungto.ph", SITE_KEY = "kabungto_site";
+  let site = { name: DEFAULT_NAME, logo: null };
+  try { site = Object.assign(site, JSON.parse(localStorage.getItem(SITE_KEY)) || {}); } catch (e) {}
+  let observer = null;
+
+  function renameIn(root) {
+    if (site.name === DEFAULT_NAME || !root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode && n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    const hits = [];
+    while (w.nextNode()) if (w.currentNode.nodeValue.includes(DEFAULT_NAME)) hits.push(w.currentNode);
+    hits.forEach(n => n.nodeValue = n.nodeValue.split(DEFAULT_NAME).join(site.name));
+  }
+  function applySite() {
+    if (!document.getElementById("k-site-style")) {
+      const st = document.createElement("style"); st.id = "k-site-style";
+      st.textContent = ".logo.has-img{border:0!important;background:none!important;padding:0;overflow:hidden}.logo.has-img img{width:100%;height:100%;object-fit:contain;display:block}";
+      document.head.appendChild(st);
+    }
+    document.querySelectorAll(".logo").forEach(el => {
+      if (site.logo) { el.innerHTML = `<img src="${mediaUrl(site.logo)}" alt="${esc(site.name)}">`; el.classList.add("has-img"); }
+      else if (el.classList.contains("has-img")) { el.textContent = "LOGO"; el.classList.remove("has-img"); }
+    });
+    if (site.name === DEFAULT_NAME && !site.logo) return;
+    renameIn(document.body);
+    if (site.name !== DEFAULT_NAME && document.title.includes(DEFAULT_NAME)) document.title = document.title.split(DEFAULT_NAME).join(site.name);
+    if (!observer) {   // text added later (store pages, messages) is renamed too
+      observer = new MutationObserver(ms => {
+        ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 3 ? renameIn(n.parentNode) : n.nodeType === 1 && renameIn(n)));
+        if (site.name !== DEFAULT_NAME && document.title.includes(DEFAULT_NAME)) document.title = document.title.split(DEFAULT_NAME).join(site.name);
+        if (site.logo) applyLogoOnly();
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  }
+  function applyLogoOnly() {
+    document.querySelectorAll(".logo:not(.has-img)").forEach(el => { el.innerHTML = `<img src="${mediaUrl(site.logo)}" alt="">`; el.classList.add("has-img"); });
+  }
+  async function refreshSite() {
+    try {
+      const rows = await get("app_settings", "select=key,value&key=in.(site_name,site_logo)");
+      const v = k => (rows.find(r => r.key === k) || {}).value;
+      const fresh = { name: (v("site_name") || DEFAULT_NAME).trim() || DEFAULT_NAME, logo: v("site_logo") || null };
+      const changed = fresh.name !== site.name || fresh.logo !== site.logo;
+      try { localStorage.setItem(SITE_KEY, JSON.stringify(fresh)); } catch (e) {}
+      if (changed && site.name !== DEFAULT_NAME && fresh.name !== site.name) { site = fresh; location.reload(); return; }
+      site = fresh; applySite();
+    } catch (e) { console.warn("Site settings not loaded", e); }
+  }
+  function siteName() { return site.name; }
+  applySite();
+  refreshSite();
+
+  window.K = { get, town, DAYS, fmtTime, openNow, photoUrl, mediaUrl, telHref, mapHref, esc, peso, sb, friendlyError, siteName, refreshSite };
 })();
