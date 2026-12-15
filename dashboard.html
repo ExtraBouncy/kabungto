@@ -225,12 +225,45 @@
     .qa{grid-template-columns:repeat(4,1fr);gap:8px}
     .photos{grid-template-columns:repeat(3,1fr)}
     .savebar{left:0;bottom:62px;padding:10px 16px}
-    .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:6;height:62px}
+    .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:6;height:62px}
     .bnav button{border:0;background:none;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
     .bnav button.on{color:var(--green)}
     .mhead{display:flex!important}
   }
   .mhead{display:none;align-items:center;gap:10px;margin-bottom:14px}
+
+  /* Deliveries */
+  .pill.blue{background:#e5eefc;color:#2a5bb8}
+  .pill.red{background:#fbe6e3;color:#8f2a20}
+  .pill.done{background:var(--green);color:#fff}
+  .pill.grey{background:#eeebe3;color:var(--muted)}
+  .nb{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;background:#c0392b;color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;display:inline-grid;place-items:center}
+  .bnav button{position:relative}
+  .bnav .nb{position:absolute;top:6px;left:50%;margin:0 0 0 6px}
+  .dl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .dl-sum div{background:var(--cream);border-radius:10px;padding:10px 12px}
+  .dl-sum b{display:block;font-size:20px;color:var(--green);font-variant-numeric:tabular-nums}
+  .dl-sum span{font-size:12px;color:var(--muted)}
+  .dl-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .dl-chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+  .dl-chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .dl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fff}
+  .dl.ask{border:2px solid #2a5bb8;background:#f6f9ff}
+  .dl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dl-top b{font-variant-numeric:tabular-nums}
+  .dl-top small{margin-left:auto;color:var(--muted);font-size:12px}
+  .dl-who{margin-top:6px;font-size:14px}
+  .dl-who a{color:var(--green);font-weight:600}
+  .dl-addr{font-size:13px;color:var(--muted)}
+  .dl-sumry{font-size:13px;margin-top:4px;white-space:pre-line}
+  .dl-fee{margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--green-soft);font-size:13.5px}
+  .dl-fee .fv{font-size:16px;color:var(--green)}
+  .dl.ask .dl-fee{background:#e5eefc}
+  .dl.ask .dl-fee .fv{color:#2a5bb8}
+  .dl-drv{margin-top:6px;font-size:13px}
+  .dl-why{margin-top:6px;font-size:13px;color:#8f2a20}
+  .dl .row-btns{margin-top:10px}
+  @media (max-width:760px){ .dl-sum{gap:6px} .dl-sum div{padding:8px} .dl-sum b{font-size:17px} .dl-sum span{font-size:11px} }
   .mhead b{color:var(--green)}
 </style>
 </head>
@@ -392,6 +425,24 @@
       <p class="muted">Photos are made smaller on your phone before uploading, so they load fast for customers.</p>
     </section>
 
+    <!-- DELIVERIES -->
+    <section class="tab" id="t-deliveries">
+      <div class="card">
+        <h2>Deliveries <button class="btn sm" id="dl-new">&#43; Request delivery</button></h2>
+        <p class="muted">When a customer's order is ready, send it to dispatch. Dispatch replies with the <b>delivery fee</b>. Tell your customer, then tap <b>Customer agreed</b> and a driver is sent. The driver collects only the delivery fee. Your customer pays you for the order.</p>
+        <div class="dl-sum">
+          <div><b id="dl-m-done">0</b><span>Delivered this month</span></div>
+          <div><b id="dl-m-open">0</b><span>In progress</span></div>
+          <div><b id="dl-m-fee">&#8369;0</b><span>Kabungto fee this month</span></div>
+        </div>
+      </div>
+      <div id="dl-ask"></div>
+      <div class="card">
+        <div class="dl-chips" id="dl-chips"></div>
+        <div id="dl-list"></div>
+      </div>
+    </section>
+
     <!-- SETTINGS -->
     <section class="tab" id="t-settings">
       <div class="card">
@@ -458,9 +509,13 @@
   <div class="acts"><button class="btn ghost" id="g-cancel">Cancel</button><button class="btn danger" id="g-del">Delete</button><button class="btn" id="g-save">Save group</button></div>
 </div></div>
 
+<!-- Delivery request / cancel -->
+<div class="modal" id="dmodal"><div class="sheet" id="dsheet"></div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/kabungto.js"></script>
+<script src="js/deliveries.js"></script>
 <script>
 /* ===== Store dashboard: the logged-in owner edits their own store ===== */
 const sb = K.sb();
@@ -473,6 +528,7 @@ const SHOW = [["gallery","Gallery","Your store photos"],["menu_boards","Menu boa
 const MAX_SIDE = { logo: 600, cover: 1600, gallery: 1600, menu_board: 2000, item: 1000 };
 const TABS=[["home","Home","M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
             ["menu","Menu","M4 6h16M4 12h16M4 18h10"],
+            ["deliveries","Deliveries","M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"],
             ["info","Info","M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"],
             ["photos","Photos","M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
             ["settings","Settings","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2"]];
@@ -542,6 +598,10 @@ async function load() {
   if (!S) {
     // Team members (admins and editors) don't need a store: send them to the admin page
     const team = await q(sb.from("staff").select("role").eq("user_id", user.id));
+    if (team.length && team[0].role === "dispatcher") {
+      return gate(`<h2>No store on this account</h2><p>This is a Kabungto dispatch account (${esc(user.email)}). Deliveries are handled in the dispatch page.</p>
+        <div class="row-btns"><a class="btn" href="dispatch.html">Go to dispatch</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+    }
     if (team.length) {
       return gate(`<h2>No store on this account</h2><p>This is a Kabungto team account (${esc(user.email)}). Town info is edited in the admin page.</p>
         <div class="row-btns"><a class="btn" href="admin.html">Go to admin page</a><button class="btn ghost" onclick="logout()">Log out</button></div>`);
@@ -583,6 +643,7 @@ async function load() {
   $("view-page").href = $("view-page2").href = `store.html?s=${encodeURIComponent(S.slug)}`;
   renderAll();
   $("gate").classList.add("hide");
+  startDeliveries();
 }
 
 // Make an editable copy of the store's details, settings and hours
@@ -1258,6 +1319,190 @@ function renderPhotos() {
   document.querySelectorAll("button[data-add]").forEach(b => b.onclick = () => addPhoto(b.dataset.add));
 }
 document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => addPhoto(b.dataset.pick));
+
+/* ---------- deliveries ---------- */
+// The store sends a delivery request -> dispatch replies with the fee -> the customer agrees -> a driver is sent.
+let dels = [], dlFilter = "active", dlMonth = { done: 0, fee: 0 }, dlTimer = null, dlChan = null;
+const dlById = id => dels.find(d => d.id === id);
+
+async function loadDeliveries(silent) {
+  try {
+    const old = new Map(dels.map(d => [d.id, d.status]));
+    const ms = DL.monthStart().toISOString();
+    const [rows, month] = await Promise.all([
+      q(sb.from("deliveries").select("*").eq("store_id", S.id).order("created_at", { ascending: false }).limit(200)),
+      q(sb.from("deliveries").select("platform_fee").eq("store_id", S.id).eq("status", "delivered").gte("delivered_at", ms))
+    ]);
+    // Tell the owner when dispatch answered
+    if (silent) rows.forEach(d => {
+      const was = old.get(d.id);
+      if (was && was !== d.status && d.status === "quoted") toast(`Dispatch replied: ${DL.no(d.no)} delivery fee is ₱${Number(d.delivery_fee).toLocaleString("en-PH")}`);
+      else if (was && was !== d.status && d.status === "canceled" && d.canceled_by === "dispatch") toast(`${DL.no(d.no)} was canceled by dispatch`, true);
+    });
+    dels = rows;
+    dlMonth = { done: month.length, fee: month.reduce((s, r) => s + Number(r.platform_fee || 0), 0) };
+    renderDeliveries();
+  } catch (e) { if (!silent) fail(e); else console.warn(e); }
+}
+
+function startDeliveries() {
+  loadDeliveries();
+  // Live updates while the page is open, with a slow check as a backup
+  try {
+    dlChan = sb.channel("store-deliveries-" + S.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "deliveries", filter: `store_id=eq.${S.id}` }, () => loadDeliveries(true))
+      .subscribe();
+  } catch (e) { console.warn("Live updates off", e); }
+  dlTimer = setInterval(() => { if (!document.hidden) loadDeliveries(true); }, 30000);
+}
+
+function peso2(n) { return "&#8369;" + Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
+
+function dlCard(d) {
+  const ask = d.status === "quoted";
+  const acts = [];
+  if (ask) acts.push(`<button class="btn sm" data-dl="agree|${d.id}">&#10003; Customer agreed</button>`);
+  if (d.status !== "canceled" && d.status !== "delivered") {
+    acts.push(`<button class="btn ghost sm" data-dl="copy|${d.id}">Copy tracking link</button>`);
+    acts.push(`<a class="btn ghost sm" href="${smsHref(d)}">Text link to customer</a>`);
+  }
+  if (d.status === "requested" || ask) acts.push(`<button class="btn ghost sm" data-dl="edit|${d.id}">Edit</button>`);
+  if (["requested", "quoted", "confirmed", "assigned"].includes(d.status)) acts.push(`<button class="btn danger sm" data-dl="cancel|${d.id}">Cancel</button>`);
+  if (d.status === "delivered" || d.status === "canceled") acts.push(`<button class="btn ghost sm" data-dl="again|${d.id}">Request again</button>`);
+  let fee = "";
+  if (d.delivery_fee != null && d.status !== "canceled")
+    fee = `<div class="dl-fee">Delivery fee: <b class="fv">${peso2(d.delivery_fee)}</b>${ask ? " &mdash; tell your customer, then tap <b>Customer agreed</b>." : " (the customer pays the driver)"}${d.dispatch_note ? `<br><span class="muted">Dispatch: ${esc(d.dispatch_note)}</span>` : ""}</div>`;
+  else if (d.status === "requested") fee = `<div class="dl-fee" style="background:#fff4d6">Waiting for dispatch to reply with the delivery fee&hellip;</div>`;
+  return `<div class="dl ${ask ? "ask" : ""}">
+    <div class="dl-top"><b>${DL.no(d.no)}</b>${DL.pill(d.status)}<small>${DL.ago(d.created_at)}</small></div>
+    <div class="dl-who"><b>${esc(d.customer_name)}</b> &middot; <a href="${K.telHref(d.customer_phone)}">${esc(d.customer_phone)}</a></div>
+    <div class="dl-addr">${esc(d.address)}${d.barangay ? ", " + esc(d.barangay) : ""}</div>
+    ${d.order_summary ? `<div class="dl-sumry">${esc(d.order_summary)}${d.items_total != null ? ` &middot; order ${peso2(d.items_total)}` : ""}</div>` : ""}
+    ${fee}
+    ${d.driver_label && d.status !== "canceled" ? `<div class="dl-drv">Driver: <b>${esc(d.driver_label)}</b></div>` : ""}
+    ${d.status === "canceled" ? `<div class="dl-why">Canceled by ${d.canceled_by === "dispatch" ? "dispatch" : "you"}: ${esc(d.cancel_reason)}</div>` : ""}
+    ${acts.length ? `<div class="row-btns">${acts.join("")}</div>` : ""}
+  </div>`;
+}
+
+function renderDeliveries() {
+  const open = dels.filter(d => DL.OPEN.includes(d.status));
+  const asks = dels.filter(d => d.status === "quoted");
+  $("dl-m-done").textContent = dlMonth.done;
+  $("dl-m-open").textContent = open.length;
+  $("dl-m-fee").innerHTML = peso2(dlMonth.fee);
+  $("dl-ask").innerHTML = asks.length ? `<div class="note" style="background:#e5eefc;border-color:#b6cbf0"><b>${asks.length === 1 ? "1 delivery needs" : asks.length + " deliveries need"} your answer.</b> Dispatch sent the delivery fee. Tell your customer, then tap <b>Customer agreed</b>.</div>` : "";
+  const F = [["active", "In progress", open.length], ["done", "Delivered"], ["canceled", "Canceled"], ["all", "All"]];
+  $("dl-chips").innerHTML = F.map(f => `<button class="${dlFilter === f[0] ? "on" : ""}" data-dlf="${f[0]}">${f[1]}${f[2] != null ? ` (${f[2]})` : ""}</button>`).join("");
+  const list = dels.filter(d => dlFilter === "all" ? true : dlFilter === "active" ? DL.OPEN.includes(d.status) : dlFilter === "done" ? d.status === "delivered" : d.status === "canceled");
+  // Deliveries waiting for the owner's answer first
+  list.sort((a, b) => (b.status === "quoted") - (a.status === "quoted"));
+  $("dl-list").innerHTML = list.length ? list.map(dlCard).join("") :
+    `<div class="empty">${dlFilter === "active" ? "No deliveries in progress. Tap <b>+ Request delivery</b> when an order is ready." : "Nothing here yet."}</div>`;
+  // Badge on the Deliveries tab when dispatch is waiting for the owner
+  document.querySelectorAll('[data-t="deliveries"]').forEach(b => {
+    let e = b.querySelector(".nb");
+    if (asks.length) { if (!e) { e = document.createElement("em"); e.className = "nb"; b.appendChild(e); } e.textContent = asks.length; }
+    else if (e) e.remove();
+  });
+}
+
+function smsHref(d) {
+  const first = String(d.customer_name || "").split(" ")[0];
+  const fee = d.delivery_fee != null ? ` Delivery fee: P${Number(d.delivery_fee).toLocaleString("en-PH")}.` : "";
+  const body = `Hi ${first}! ${D.name} here.${fee} Follow your delivery: ${DL.trackUrl(d.track_code)}`;
+  return "sms:" + String(d.customer_phone || "").replace(/[^0-9+]/g, "") + "?body=" + encodeURIComponent(body);
+}
+
+document.addEventListener("click", async e => {
+  const f = e.target.closest("[data-dlf]");
+  if (f) { dlFilter = f.dataset.dlf; return renderDeliveries(); }
+  const b = e.target.closest("[data-dl]");
+  if (!b) return;
+  const [act, id] = b.dataset.dl.split("|"), d = dlById(id);
+  if (!d) return;
+  try {
+    if (act === "agree") {
+      if (!confirm(`Your customer agreed to the ₱${Number(d.delivery_fee).toLocaleString("en-PH")} delivery fee for ${DL.no(d.no)}? Dispatch will send a driver.`)) return;
+      b.disabled = true;
+      await q(sb.from("deliveries").update({ status: "confirmed" }).eq("id", d.id));
+      toast("Confirmed. Dispatch will send a driver."); loadDeliveries(true);
+    } else if (act === "copy") {
+      const url = DL.trackUrl(d.track_code);
+      try { await navigator.clipboard.writeText(url); toast("Tracking link copied. Paste it in Messenger."); }
+      catch (x) { prompt("Copy this tracking link:", url); }
+    } else if (act === "edit") openDelivery(d);
+    else if (act === "again") openDelivery(Object.assign({}, d, { id: null }));
+    else if (act === "cancel") openCancel(d);
+  } catch (x) { b.disabled = false; fail(x); }
+});
+$("dl-new").onclick = () => openDelivery(null);
+
+function closeD() { $("dmodal").classList.remove("show"); }
+$("dmodal").addEventListener("click", e => { if (e.target.id === "dmodal") closeD(); });
+
+function openDelivery(d) {
+  const edit = d && d.id;
+  const v = k => esc(d ? (d[k] == null ? "" : d[k]) : "");
+  $("dsheet").innerHTML = `
+    <h3>${edit ? "Edit " + DL.no(d.no) : "Request delivery"}</h3>
+    ${edit && d.status === "quoted" ? `<p class="note">Changing the details asks dispatch for a new delivery fee.</p>` : ""}
+    <form id="dform">
+      <div class="grid2">
+        <label class="f">Customer name<input name="customer_name" maxlength="80" required value="${v("customer_name")}" placeholder="e.g. Maria Santos"></label>
+        <label class="f">Customer phone<input name="customer_phone" inputmode="tel" maxlength="30" required value="${v("customer_phone")}" placeholder="0917 123 4567"></label>
+      </div>
+      <label class="f">Delivery address <span class="hint">(street, purok, landmark)</span><input name="address" maxlength="200" required value="${v("address")}" placeholder="e.g. Purok 2, near the chapel, blue gate"></label>
+      <div class="grid2">
+        <label class="f">Barangay<input name="barangay" maxlength="60" value="${v("barangay")}" placeholder="e.g. Poblacion"></label>
+        <label class="f">Order total <span class="hint">(optional, paid to you)</span><input name="items_total" type="number" inputmode="decimal" min="0" step="0.01" value="${v("items_total")}" placeholder="e.g. 250"></label>
+      </div>
+      <label class="f">What will be delivered<textarea name="order_summary" maxlength="600" placeholder="e.g. 2 adobo, 1 rice, 1 Coke 1.5L">${v("order_summary")}</textarea></label>
+      <label class="f">Notes for the driver <span class="hint">(optional)</span><input name="notes" maxlength="200" value="${v("notes")}" placeholder="e.g. Already paid by GCash. Call on arrival."></label>
+      <p class="muted" style="margin:-4px 0 12px">Pick-up is your store: <b>${esc(D.name)}</b>${S.address ? ", " + esc(S.address) : ""}.</p>
+      <p class="msg" id="d-msg"></p>
+      <div class="acts"><button type="button" class="btn ghost" id="d-cancel">Back</button><button class="btn" id="d-save">${edit ? "Save changes" : "Send to dispatch"}</button></div>
+    </form>`;
+  $("dmodal").classList.add("show");
+  $("d-cancel").onclick = closeD;
+  $("dform").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, row = {};
+    ["customer_name", "customer_phone", "address", "barangay", "order_summary", "notes"].forEach(k => row[k] = f[k].value.trim());
+    row.items_total = f.items_total.value === "" ? null : Number(f.items_total.value);
+    if (!row.customer_name || !row.customer_phone || !row.address) { $("d-msg").textContent = "Please fill in the customer's name, phone and address."; return; }
+    $("d-save").disabled = true;
+    try {
+      if (edit) await q(sb.from("deliveries").update(row).eq("id", d.id));
+      else await q(sb.from("deliveries").insert(Object.assign({ store_id: S.id }, row)));
+      closeD(); toast(edit ? "Changes saved" : "Sent to dispatch. You'll see the delivery fee here.");
+      dlFilter = "active"; loadDeliveries(true);
+    } catch (x) { $("d-save").disabled = false; $("d-msg").textContent = K.friendlyError(x); }
+  };
+}
+
+function openCancel(d) {
+  const reasons = ["Customer canceled the order", "Customer can't be reached", "Item is out of stock", "Fee too high for the customer", "Customer will pick up instead"];
+  $("dsheet").innerHTML = `
+    <h3>Cancel ${DL.no(d.no)}?</h3>
+    <p class="muted" style="margin-bottom:12px">${esc(d.customer_name)} &middot; ${esc(d.address)}</p>
+    <label class="f">Reason<select id="c-why">${reasons.map(r => `<option>${r}</option>`).join("")}<option value="">Other&hellip;</option></select></label>
+    <label class="f hide" id="c-other-l">Write the reason<input id="c-other" maxlength="160"></label>
+    <p class="msg" id="cx-msg"></p>
+    <div class="acts"><button class="btn ghost" id="cx-back">Keep it</button><button class="btn danger" id="cx-ok">Cancel delivery</button></div>`;
+  $("dmodal").classList.add("show");
+  $("c-why").onchange = () => $("c-other-l").classList.toggle("hide", $("c-why").value !== "");
+  $("cx-back").onclick = closeD;
+  $("cx-ok").onclick = async () => {
+    const why = $("c-why").value || $("c-other").value.trim();
+    if (!why) { $("cx-msg").textContent = "Please write the reason."; return; }
+    $("cx-ok").disabled = true;
+    try {
+      await q(sb.from("deliveries").update({ status: "canceled", cancel_reason: why }).eq("id", d.id));
+      closeD(); toast("Delivery canceled"); loadDeliveries(true);
+    } catch (x) { $("cx-ok").disabled = false; $("cx-msg").textContent = K.friendlyError(x); }
+  };
+}
 
 /* ---------- start ---------- */
 let keepScreen = false; // true while showing the "taken down" screen

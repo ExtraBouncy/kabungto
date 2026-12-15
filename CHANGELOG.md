@@ -10,6 +10,20 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.18.0 — 2026-12-15 · Dispatch (barebone): deliveries from stores, partner drivers
+- **How a delivery works:** the store sends a delivery request → dispatch replies with the **delivery fee** → the store tells the customer and taps **Customer agreed** → dispatch assigns a **partner driver** → **On the way** → **Delivered**. Either side can cancel with a reason (the store until the driver has picked up). The driver collects only the delivery fee; the customer pays for the order to the store.
+- **Store dashboard → new "Deliveries" tab:** **+ Request delivery** (customer name, phone, address, barangay, what will be delivered, optional order total, notes for the driver; pick-up is the store). Live list with steps, the fee from dispatch (highlighted when the store must answer, with a red badge on the tab), driver, **Copy tracking link**, **Text link to customer** (SMS typed in), edit while waiting for the fee, cancel with a reason, **Request again**. Shows this month's delivered orders and the Kabungto fee (₱10 per delivered order).
+- **New `dispatch.html` (admins and dispatchers):**
+  - **Board:** counts (new requests, assign driver, on the road, waiting for customer, delivered today) and lanes in order of urgency. New requests: type the fee (or tap ₱20–₱80) plus an optional note → **Send fee to store**. Customer agreed: choose a driver (available ones first) → **Assign**. Then **Picked up → On the way** and **Delivered**. Change the fee or the driver, call the store, customer or driver, cancel with a reason. Updates live (sound + message for new requests), with a check every 20 seconds as a backup.
+  - **Orders:** every delivery with filters (open / delivered / canceled), period and search.
+  - **Drivers:** partner drivers with partner number (for the sticker, e.g. DAG-001), vehicle (sikad, tricycle…), body number, TODA, phone, **On duty** switch, Available / On delivery / Off duty, deliveries today and this month, Call.
+  - **Stores:** delivered orders per store this month or last month, fees paid to drivers and the Kabungto fee to bill.
+- **New `track.html?c=<code>`:** the customer's tracking page (no account): steps with times, delivery fee, driver, call or message the store. Updates by itself.
+- **Team:** new role **Dispatcher** (dispatch page only; can't edit town info or posts). Dispatchers who log in are sent to the dispatch page. Admins see a **Dispatch** link in the admin page.
+- New shared file `js/deliveries.js` (steps, labels, delivery error messages).
+- **Database (migration 19):** tables `drivers` and `deliveries` (order number DR-0001, secret tracking code, store, customer, steps with times, fee, driver, cancel reason, Kabungto fee per delivery from the new setting `delivery_platform_fee` = 10). Database rules: stores see and request only their own deliveries and can't set fees or drivers; dispatch can't change customer details; every step must follow the order. `track_delivery(code)` shows one delivery to the customer. Live updates switched on for deliveries. Staff role `dispatcher`.
+- **Server function `team-invite`** can now invite dispatchers (redeployed).
+
 ## v0.17.1 — 2026-12-14 · Fix: team invites ("Only admins can do this" / "permission denied")
 - The `team-invite` server function now reads Supabase's **new secret and publishable keys** (with the old keys as a fallback), and checks "is this an admin?" with the admin's own log-in.
 - **Database (migration 18):** the server function's key may now read, add and remove team rows and read stores (nothing else).

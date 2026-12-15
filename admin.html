@@ -30,7 +30,9 @@
   .townpick{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:0 6px 14px}
   .townpick select{display:block;width:100%;margin-top:5px;padding:9px 10px;border:1.5px solid var(--green);border-radius:10px;background:var(--green-soft);color:var(--green);font-weight:700;font-size:14px;text-transform:none;letter-spacing:0}
   .nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--muted);text-align:left}
-  .nav button svg{flex:none}
+  .nav button svg,.nav a svg{flex:none}
+  .nav a{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--muted)}
+  .nav a:hover{background:var(--cream);color:var(--ink)}
   .nav button.on{background:var(--green-soft);color:var(--green)}
   .nav .soon{opacity:.55;cursor:default}
   .nav .soon em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;background:var(--cream);border-radius:6px;padding:2px 6px}
@@ -216,7 +218,7 @@
   </aside>
 
   <main>
-    <div class="mhead"><span class="logo">LOGO</span><b>Admin</b><select id="town-top" aria-label="Town"></select><button class="icon" id="top-logout" title="Log out" style="color:var(--red);font-weight:700;font-size:12.5px">Log out</button></div>
+    <div class="mhead"><span class="logo">LOGO</span><b>Admin</b><select id="town-top" aria-label="Town"></select><a class="icon hide" id="top-dispatch" href="dispatch.html" title="Dispatch" style="color:var(--green)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/></svg></a><button class="icon" id="top-logout" title="Log out" style="color:var(--red);font-weight:700;font-size:12.5px">Log out</button></div>
 
     <div class="top">
       <div><h1 id="title">Notices</h1><div class="sub" id="sub"></div></div>
@@ -323,7 +325,7 @@
     <section class="tab" id="tab-team">
       <div class="card">
         <h2>Team <button class="btn sm" id="add-member">+ Add user</button></h2>
-        <p class="intro"><b>Editors</b> can add, edit and hide notices, hotlines, fares and trips (and posts, later). They can't delete, and can't see stores, payments, settings or this Team tab. <b>Admins</b> can do everything.</p>
+        <p class="intro"><b>Editors</b> can add, edit and hide notices, hotlines, fares and trips (and posts, later). They can't delete, and can't see stores, payments, settings or this Team tab. <b>Dispatchers</b> only use the dispatch page (delivery fees, drivers, deliveries). <b>Admins</b> can do everything.</p>
         <div class="rows" id="list-team"></div>
       </div>
     </section>
@@ -502,6 +504,7 @@ const T = {
   }
 };
 
+const ROLE_NAME = { admin: "Admin", editor: "Editor", dispatcher: "Dispatcher" };
 let user, me, isAdmin = false, team = [], towns = [], townId = null, curTab = "town", settings = [], maxKB = 300, postCats = [], posts = [];
 const DATA = { notices: [], hotlines: [], fares: [], trips: [] };
 
@@ -548,9 +551,10 @@ async function load() {
     return gate(`<h2>Set your password first</h2><p>Welcome to the team! Please set your own password before using the admin page.</p>
       <div class="row-btns"><a class="btn" href="login.html?setpw=1">Set my password</a></div>`);
   }
+  if (me.role === "dispatcher") { location.replace("dispatch.html"); return; }   // dispatchers use the dispatch page
   isAdmin = me.role === "admin";
   await loadTeam();
-  $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${isAdmin ? "Admin" : "Editor"}<br>${esc(user.email)}`;
+  $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${ROLE_NAME[me.role] || me.role}<br>${esc(user.email)}`;
   [towns, settings, postCats] = await Promise.all([
     q(sb.from("towns").select("*").order("sort")),
     q(sb.from("app_settings").select("key,value")),
@@ -596,8 +600,10 @@ async function loadTown() {
 function myTabs() { return isAdmin ? TABS.concat([TEAM_TAB, SITE_TAB]) : TABS; }
 function buildNav() {
   const tabs = myTabs();
+  $("top-dispatch").classList.toggle("hide", !isAdmin);
   $("bnav").style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
   $("nav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`).join("")
+    + (isAdmin ? `<a href="dispatch.html">${ico("M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01")}Dispatch<em style="margin-left:auto;font-style:normal">&#8599;</em></a>` : "")
     + SOON.filter(() => isAdmin).map(s => `<button class="soon" disabled>${ico(s[1])}${s[0]}<em>Soon</em></button>`).join("");
   $("bnav").innerHTML = tabs.map(t => `<button data-tab="${t[0]}">${ico(t[2])}${t[3] || t[1]}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1186,10 +1192,10 @@ function renderTeam() {
       : m.must_set_password ? `<span class="pill warn">Invite sent &middot; waiting for them to join</span>`
       : `<span class="pill">Active${m.joined_at ? " since " + fmtDate(m.joined_at) : ""}</span>`;
     return `<div class="r"><div class="main"><b>${esc(m.name || "(no name)")}</b>
-        <span class="pill ${m.role === "admin" ? "blue" : "grey"}">${m.role === "admin" ? "Admin" : "Editor"}</span>
+        <span class="pill ${m.role === "admin" ? "blue" : m.role === "dispatcher" ? "warn" : "grey"}">${ROLE_NAME[m.role] || m.role}</span>
         <div class="l2">${esc(m.email)}</div><div class="l3">${status}</div></div>
       <div class="acts">${mine ? "" : `
-        <select class="rolesel" data-role="${m.user_id}" aria-label="Role"><option value="editor" ${m.role === "editor" ? "selected" : ""}>Editor</option><option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option></select>
+        <select class="rolesel" data-role="${m.user_id}" aria-label="Role">${Object.keys(ROLE_NAME).map(r => `<option value="${r}" ${m.role === r ? "selected" : ""}>${ROLE_NAME[r]}</option>`).join("")}</select>
         ${m.must_set_password ? `<button class="btn ghost sm" data-resend="${m.user_id}">Send again</button>` : ""}
         <button class="icon del" title="Remove from team" data-remove="${m.user_id}">${ico(I.del)}</button>`}
       </div></div>`;
@@ -1212,7 +1218,7 @@ $("add-member").onclick = () => {
     <form id="f" novalidate>
       <label class="f">Name <span class="hint">e.g. their first name</span><input name="name" required></label>
       <label class="f">Email<input name="email" type="email" required autocomplete="off"></label>
-      <label class="f">Role<select name="role"><option value="editor">Editor — add, edit and hide town info</option><option value="admin">Admin — everything, including stores and the team</option></select></label>
+      <label class="f">Role<select name="role"><option value="editor">Editor — add, edit and hide town info</option><option value="dispatcher">Dispatcher — delivery fees, drivers and deliveries only</option><option value="admin">Admin — everything, including stores and the team</option></select></label>
       <div class="note info">They'll get an email from Kabungto with a <b>6-digit code</b>. They open the log-in page, tap <b>"Enter your invite code"</b>, then set their own password. The code expires after about 1 hour; you can tap <b>Send again</b>.</div>
       <div class="err" id="f-err"></div>
       <div class="sacts"><button type="button" class="btn ghost" id="f-cancel">Cancel</button><button class="btn" id="f-save">Send invite</button></div>
@@ -1255,7 +1261,7 @@ document.addEventListener("change", async e => {
   const m = team.find(t => t.user_id === id);
   try {
     await q(sb.from("staff").update({ role: e.target.value }).eq("user_id", id));
-    m.role = e.target.value; renderTeam(); toast(`${m.name || m.email} is now ${m.role === "admin" ? "an admin" : "an editor"}`);
+    m.role = e.target.value; renderTeam(); toast(`${m.name || m.email} is now ${m.role === "editor" ? "an editor" : m.role === "admin" ? "an admin" : "a dispatcher"}`);
   } catch (x) { e.target.value = m.role; fail(x); }
 });
 

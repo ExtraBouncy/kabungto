@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Track your delivery | Kabungto.ph</title>
+<style>
+  :root{--green:#1f5e3b;--green-dark:#174a2e;--green-soft:#e6efe8;--cream:#f7f3ea;--ink:#1d2420;--muted:#5f6b64;--line:#e3ddd0;--red:#c0392b;--blue:#2a5bb8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  .hd{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .logo{flex:none;width:34px;height:34px;border:2px dashed var(--green);border-radius:9px;background:var(--green-soft);display:grid;place-items:center;font-size:8px;font-weight:800;color:var(--green)}
+  .hd b{color:var(--green);font-size:16px}
+  .hd span{color:var(--muted);font-size:13px;margin-left:auto}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+  .no{font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+  h1{font-size:24px;letter-spacing:-.3px;margin:2px 0 4px}
+  .from{color:var(--muted);font-size:14px}
+  .from b{color:var(--ink)}
+  .big-fee{margin-top:14px;background:var(--green-soft);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+  .big-fee b{font-size:26px;color:var(--green);font-variant-numeric:tabular-nums}
+  .big-fee span{font-size:13px;color:var(--muted)}
+  .wait{margin-top:14px;background:#fff4d6;border-radius:12px;padding:12px 14px;font-size:14px}
+  .x{margin-top:14px;background:#fbe6e3;color:#8f2a20;border-radius:12px;padding:12px 14px;font-size:14px}
+  .steps{list-style:none;margin-top:4px}
+  .steps li{position:relative;padding:0 0 18px 34px;font-size:14.5px;color:var(--muted)}
+  .steps li::before{content:"";position:absolute;left:7px;top:4px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #cfc8b8}
+  .steps li::after{content:"";position:absolute;left:14px;top:22px;bottom:2px;width:2px;background:#e3ddd0}
+  .steps li:last-child{padding-bottom:0}
+  .steps li:last-child::after{display:none}
+  .steps li.done{color:var(--ink)}
+  .steps li.done::before{background:var(--green);border-color:var(--green)}
+  .steps li.done::after{background:var(--green)}
+  .steps li.now{color:var(--ink);font-weight:700}
+  .steps li.now::before{background:#fff;border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+  .steps small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:11px;background:var(--green);color:#fff;font-weight:700;font-size:14px;border:0}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .kv{font-size:14px;margin-top:6px}
+  .kv b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:14px}
+  .spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--green-soft);border-top-color:var(--green);animation:sp .8s linear infinite;margin:30px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><div class="hd"><a class="logo" href="index.html">LOGO</a><a href="index.html"><b>Kabungto.ph</b></a><span>Delivery tracking</span></div></header>
+<main id="main"><div class="spin"></div></main>
+
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script src="js/deliveries.js"></script>
+<script>
+/* ===== Customer's tracking page: track.html?c=<code> (no account needed) ===== */
+const C = window.KABUNGTO, code = new URLSearchParams(location.search).get("c") || "";
+const esc = K.esc;
+function peso(n) { return "&#8369;" + Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
+const T = d => d ? new Date(d).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+
+async function fetchIt() {
+  const res = await fetch(`${C.url}/rest/v1/rpc/track_delivery`, {
+    method: "POST", headers: { apikey: C.key, "Content-Type": "application/json" }, body: JSON.stringify({ code })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function render(d) {
+  if (!d) {
+    document.getElementById("main").innerHTML = `<div class="card"><h1>Delivery not found</h1><p class="from">Please check the link the store sent you. If it still doesn't work, ask the store for a new link.</p></div>`;
+    return;
+  }
+  const order = ["requested", "quoted", "confirmed", "assigned", "on_the_way", "delivered"];
+  const at = order.indexOf(d.status);
+  const steps = [
+    ["Order sent to dispatch", d.created_at],
+    ["Delivery fee ready", d.quoted_at, d.delivery_fee != null ? "Delivery fee ₱" + Number(d.delivery_fee).toLocaleString("en-PH") : ""],
+    ["You agreed, finding a driver", d.confirmed_at],
+    ["Driver assigned", d.assigned_at, d.driver],
+    ["On the way", d.picked_up_at],
+    ["Delivered", d.delivered_at]
+  ];
+  let msg = "";
+  if (d.status === "canceled") msg = `<div class="x"><b>This delivery was canceled.</b>${d.cancel_reason ? "<br>Reason: " + esc(d.cancel_reason) : ""}<br>Please contact the store if you have questions.</div>`;
+  else if (d.status === "requested") msg = `<div class="wait">The store sent your order for delivery. The <b>delivery fee</b> will appear here shortly.</div>`;
+  else if (d.status === "quoted") msg = `<div class="big-fee"><b>${peso(d.delivery_fee)}</b><span>Delivery fee. Tell <b>${esc(d.store_name)}</b> if you agree, then a driver will be sent.</span></div>`;
+  else if (d.status !== "delivered") msg = `<div class="big-fee"><b>${peso(d.delivery_fee)}</b><span>Pay this delivery fee to the driver when your order arrives.</span></div>`;
+  const s = d.status === "canceled" ? "" : `<div class="card"><ol class="steps">${steps.map((x, i) => `<li class="${i < at || d.status === "delivered" ? "done" : i === at ? "now" : ""}">${x[0]}${(i <= at) && (x[1] || x[2]) ? `<small>${[x[2] ? esc(x[2]) : "", T(x[1])].filter(Boolean).join(" &middot; ")}</small>` : ""}</li>`).join("")}</ol></div>`;
+  const tel = d.store_phone ? `<a class="btn" href="${K.telHref(d.store_phone)}">Call the store</a>` : "";
+  const msn = d.store_messenger ? `<a class="btn ghost" href="${/^https?:/.test(d.store_messenger) ? esc(d.store_messenger) : "https://" + esc(d.store_messenger)}" target="_blank" rel="noopener">Message the store</a>` : "";
+  document.getElementById("main").innerHTML = `
+    <div class="card">
+      <div class="no">${DL.no(d.no)}</div>
+      <h1>${d.status === "canceled" ? "Canceled" : DL.customerLabel(d.status)}</h1>
+      <div class="from">Hi ${esc(d.customer_first)}! Your order from <b>${esc(d.store_name)}</b>${d.barangay ? `, going to ${esc(d.barangay)}` : ""}.</div>
+      ${msg}
+      ${tel || msn ? `<div class="row">${tel}${msn}</div>` : ""}
+    </div>
+    ${s}
+    ${d.order_summary ? `<div class="card"><div class="kv"><b>Your order</b>${esc(d.order_summary).replace(/\n/g, "<br>")}${d.items_total != null ? `<br>Order total ${peso(d.items_total)} (paid to the store)` : ""}</div></div>` : ""}
+    <p class="foot">This page updates by itself.${d.store_slug ? ` <a href="store.html?s=${encodeURIComponent(d.store_slug)}" style="color:var(--green);font-weight:600">Visit the store's page</a>` : ""}</p>`;
+  document.title = `${DL.no(d.no)} · ${d.status === "canceled" ? "Canceled" : DL.customerLabel(d.status)} | ${K.siteName()}`;
+}
+
+async function refresh() {
+  try { const d = await fetchIt(); render(d); if (d && (d.status === "delivered" || d.status === "canceled")) clearInterval(timer); }
+  catch (e) { console.error(e); if (!document.querySelector(".card")) document.getElementById("main").innerHTML = `<div class="card"><h1>Can't load right now</h1><p class="from">Please check your internet and try again.</p><div class="row"><button class="btn" onclick="location.reload()">Try again</button></div></div>`; }
+}
+const timer = setInterval(() => { if (!document.hidden) refresh(); }, 20000);
+if (code.length < 10) render(null); else refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dispatch | Kabungto.ph</title>
+<style>
+  :root{
+    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
+    --cream:#f7f3ea; --ink:#1d2420; --muted:#5f6b64; --line:#e3ddd0;
+    --red:#c0392b; --blue:#2a5bb8; --blue-soft:#e5eefc; --amber:#8a6410; --amber-soft:#fff4d6; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  .hide{display:none!important}
+
+  /* Layout: sidebar on desktop, bottom tabs on phone */
+  .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+  aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
+  .logo{flex:none;width:36px;height:36px;border:2px dashed var(--green);border-radius:9px;background:var(--green-soft);display:grid;place-items:center;font-size:8.5px;font-weight:800;color:var(--green)}
+  .brand b{color:var(--green);font-size:17px;display:block;line-height:1.1}
+  .brand small{color:var(--muted);font-size:11.5px}
+  .nav button,.nav a{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--muted);text-align:left}
+  .nav button.on{background:var(--green-soft);color:var(--green)}
+  .nav .sep{border-top:1px solid var(--line);margin:10px 6px}
+  .nb{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;background:var(--red);color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;display:inline-grid;place-items:center}
+  .side-foot{margin-top:auto;padding:10px 6px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);word-break:break-all}
+  .side-foot button{margin-top:8px;border:0;background:none;color:var(--red);font-weight:700;padding:0;font-size:13px}
+  main{padding:22px 26px 110px;max-width:1180px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .top h1{font-size:22px;letter-spacing:-.3px}
+  .top .sub{color:var(--muted);font-size:13.5px}
+  .live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
+  .live i{width:8px;height:8px;border-radius:50%;background:#b9b3a4}
+  .live.on{color:var(--green)}
+  .live.on i{background:#2fa463;box-shadow:0 0 0 3px #d6eedf}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card h2{font-size:16px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .muted{color:var(--muted);font-size:13px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:10px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.danger{background:#fff;border:1.5px solid #f1c9c4;color:var(--red)}
+  .btn.blue{background:var(--blue)}
+  .btn.sm{padding:7px 11px;font-size:12.5px}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);white-space:nowrap}
+  .pill.grey{background:#eeebe3;color:var(--muted)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+  .pill.red{background:#fbe6e3;color:#8f2a20}
+  .pill.blue{background:var(--blue-soft);color:var(--blue)}
+  .pill.done{background:var(--green);color:#fff}
+  .empty{padding:14px 0 4px;color:var(--muted);font-size:13.5px}
+
+  /* Board */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .stat.hot{border-color:#f0c96a;background:var(--amber-soft)} .stat.hot b{color:var(--amber)}
+  .stat.go b{color:var(--green)} .stat.road b{color:var(--blue)}
+  .lane{margin-bottom:18px}
+  .lane h3{font-size:14px;display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+  .lane h3 .c{font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+  .lane h3 small{font-weight:500;color:var(--muted);font-size:12.5px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+  .job{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+  .job.new{border:2px solid #e2b13c}
+  .job.go{border:2px solid var(--green)}
+  .job .t{display:flex;align-items:center;gap:8px}
+  .job .t b{font-variant-numeric:tabular-nums}
+  .job .t small{margin-left:auto;color:var(--muted);font-size:12px}
+  .job .store{font-size:13px;color:var(--muted);margin-top:4px}
+  .job .store b{color:var(--ink)}
+  .leg{margin-top:8px;padding-left:16px;position:relative;font-size:13.5px}
+  .leg::before{content:"";position:absolute;left:4px;top:6px;width:8px;height:8px;border-radius:50%;background:#e2b13c}
+  .leg.drop::before{background:var(--green)}
+  .leg span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  .leg a{color:var(--green);font-weight:600}
+  .what{margin-top:8px;font-size:13px;background:var(--cream);border-radius:8px;padding:7px 9px;white-space:pre-line}
+  .what em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:3px}
+  .feebox{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .feebox .peso{display:flex;align-items:center;border:1.5px solid var(--green);border-radius:10px;background:#fff;padding-left:10px;font-weight:700;color:var(--green)}
+  .feebox .peso input{border:0;width:78px;padding:8px 8px 8px 4px;font-size:15px;font-weight:700;outline:0;background:none}
+  .feebox .note{flex:1;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .quick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .quick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .quick button:hover{border-color:var(--green);color:var(--green)}
+  .fee{margin-top:8px;font-size:13.5px}
+  .fee b{font-size:16px;color:var(--green)}
+  .drv{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pick{display:flex;gap:6px;margin-top:10px}
+  .pick select{flex:1;min-width:0;padding:8px 10px;border:1.5px solid var(--green);border-radius:10px;background:#fff;font-size:13.5px;font-weight:600}
+  .job .row-btns{margin-top:auto;padding-top:10px}
+  .job .why{margin-top:6px;color:#8f2a20;font-size:13px}
+
+  /* Orders */
+  .fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+  .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .fbar input,.fbar select{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px}
+  .fbar input{flex:1;min-width:180px}
+  table.list{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.list th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.list td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.list td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+  table.list td small{display:block;color:var(--muted);font-size:12px}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .total td{font-weight:800;border-bottom:0}
+
+  /* Drivers */
+  .drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .dcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .dcard.off{opacity:.65}
+  .dcard .h{display:flex;align-items:center;gap:10px}
+  .av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .dcard .h b{display:block;font-size:14.5px}
+  .dcard .h small{color:var(--muted);font-size:12px}
+  .dcard .h .pill{margin-left:auto}
+  .dnums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px;text-align:center}
+  .dnums b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+  .dnums span{font-size:11px;color:var(--muted)}
+  .dfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:9px;font-size:12.5px;color:var(--muted)}
+  .dfoot .sp{margin-left:auto}
+  .sw{display:inline-block;position:relative;width:40px;height:23px;flex:none;vertical-align:middle}
+  .sw input{position:absolute;opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;border-radius:999px;background:#d6d1c4;transition:.15s;cursor:pointer}
+  .sw span::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.15s}
+  .sw input:checked+span{background:var(--green)}
+  .sw input:checked+span::after{left:20px}
+
+  /* Forms + modal */
+  label.f{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
+  label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;font-weight:400}
+  .hint{font-weight:400;color:var(--muted);font-size:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;margin:4px 0 14px}
+  .chk input{width:20px;height:20px;accent-color:var(--green)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:30}
+  .modal.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px;max-height:92vh;overflow:auto}
+  @media (min-width:761px){.modal{align-items:center}.sheet{border-radius:18px}}
+  .sheet h3{font-size:18px;margin-bottom:14px}
+  .sheet .sacts{display:flex;gap:10px;margin-top:6px}
+  .sheet .sacts .btn{flex:1}
+  .sheet .err{font-size:13px;color:var(--red);margin:-2px 0 10px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  .toast.err{background:var(--red)}
+  .gate{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;z-index:50;padding:24px;text-align:center}
+  .gate .box{max-width:420px}
+  .gate h2{font-size:20px;margin:10px 0 8px}
+  .gate p{color:var(--muted);font-size:14.5px}
+  .gate .row-btns{justify-content:center;margin-top:18px}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--green-soft);border-top-color:var(--green);animation:sp .8s linear infinite;margin:0 auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .tab{display:none}
+  .tab.on{display:block}
+  .bnav,.mhead{display:none}
+
+  @media (max-width:760px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    aside{display:none}
+    main{padding:12px 12px 86px}
+    .top{margin-bottom:12px}
+    .top h1{font-size:19px}
+    .stats{grid-template-columns:repeat(3,1fr);gap:6px}
+    .stat{padding:9px 10px}.stat b{font-size:21px}.stat span{font-size:10px}
+    .stat.x{display:none}
+    .cards{grid-template-columns:minmax(0,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .mhead b{color:var(--green)}
+    .mhead .live{padding:6px 10px}
+    .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:6;height:62px}
+    .bnav button{border:0;background:none;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+    .bnav button.on{color:var(--green)}
+    .bnav .nb{position:absolute;top:6px;left:50%;margin-left:6px}
+    .top .live{display:none}
+    table.list .hm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate"><div class="box" id="gate-box"><div class="spin"></div><p style="margin-top:12px">Loading dispatch…</p></div></div>
+
+<div class="app">
+  <aside>
+    <a class="brand" href="index.html"><span class="logo">LOGO</span><div><b>Kabungto.ph</b><small>Dispatch</small></div></a>
+    <div class="nav" id="nav"></div>
+    <div class="side-foot"><span id="side-email"></span><br><button id="side-logout">Log out</button></div>
+  </aside>
+
+  <main>
+    <div class="mhead"><span class="logo">LOGO</span><b>Dispatch</b><span class="live" id="live-m" style="margin-left:auto"><i></i><span>Live</span></span><button class="btn ghost sm" id="top-logout">Log out</button></div>
+    <div class="top">
+      <div><h1 id="title">Dispatch board</h1><div class="sub" id="sub"></div></div>
+      <span class="live" id="live"><i></i><span>Connecting…</span></span>
+    </div>
+
+    <!-- BOARD -->
+    <section class="tab on" id="tab-board">
+      <div class="stats" id="stats"></div>
+      <div id="lanes"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="tab" id="tab-orders">
+      <div class="card">
+        <div class="fbar">
+          <div class="chips" id="o-chips"></div>
+          <input type="search" id="o-q" placeholder="Search number, store, customer, phone, barangay…" aria-label="Search orders">
+          <select id="o-when" aria-label="Period"><option value="30">Last 30 days</option><option value="today">Today</option><option value="month">This month</option><option value="last">Last month</option><option value="all">Everything loaded</option></select>
+        </div>
+        <div style="overflow-x:auto"><table class="list" id="o-table"></table></div>
+      </div>
+    </section>
+
+    <!-- DRIVERS -->
+    <section class="tab" id="tab-drivers">
+      <div class="card">
+        <h2><span>Partner drivers</span> <button class="btn sm" id="add-driver">&#43; Add driver</button></h2>
+        <p class="muted">Drivers who already carry passengers (sikad, tricycle) and do deliveries for extra income. Turn <b>On duty</b> off when a driver isn't taking jobs today. The partner number is the one on their sticker.</p>
+      </div>
+      <div class="drivers" id="drivers"></div>
+    </section>
+
+    <!-- STORES / BILLING -->
+    <section class="tab" id="tab-stores">
+      <div class="card">
+        <h2><span>Deliveries per store</span>
+          <select id="b-month" style="padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600"><option value="0">This month</option><option value="1">Last month</option></select></h2>
+        <p class="muted" style="margin-bottom:8px">Delivered orders per store and the Kabungto fee to bill with their monthly plan. Canceled deliveries are not billed.</p>
+        <div style="overflow-x:auto"><table class="list" id="b-table"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bnav" id="bnav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/kabungto.js"></script>
+<script src="js/deliveries.js"></script>
+<script>
+/* ===== Dispatch: admins and dispatchers reply with fees, assign partner drivers and follow every delivery ===== */
+const sb = K.sb();
+const $ = id => document.getElementById(id);
+const esc = K.esc;
+const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const TABS = [
+  ["board", "Board", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+  ["orders", "Orders", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
+  ["drivers", "Drivers", "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"],
+  ["stores", "Stores", "M4 9l2-5h12l2 5M4 9h16v11H4zM9 20v-6h6v6"]
+];
+const QUICK_FEES = [20, 30, 40, 50, 60, 80];
+const OPEN = DL.OPEN;
+
+let user, me, towns = [], dels = [], drivers = [], stores = {}, curTab = "board", oFilter = "all", liveOn = false, firstLoad = true;
+
+/* ---------- helpers ---------- */
+let toastTimer;
+function toast(t, err) {
+  const e = $("toast"); e.textContent = t; e.classList.toggle("err", !!err); e.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove("show"), err ? 3800 : 2200);
+}
+function fail(err) { console.error(err); toast(K.friendlyError(err), true); }
+async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
+function gate(html) { $("gate-box").innerHTML = html; $("gate").classList.remove("hide"); }
+function peso(n) { return n == null ? "–" : "&#8369;" + Number(n).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
+function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join(""); }
+function isToday(d) { if (!d) return false; const x = new Date(d), n = new Date(); return x.toDateString() === n.toDateString(); }
+function vehicleName(v) { return (DL.VEHICLES.find(x => x[0] === v) || [v, v])[1]; }
+async function logout() { await sb.auth.signOut(); location.href = "login.html"; }
+$("side-logout").onclick = logout; $("top-logout").onclick = logout;
+
+/* ---------- loading ---------- */
+async function load() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace("login.html"); return; }
+  user = session.user;
+  me = (await q(sb.from("staff").select("*").eq("user_id", user.id)))[0];
+  if (!me || !["admin", "dispatcher"].includes(me.role)) {
+    return gate(`<h2>Dispatch team only</h2><p>This page is for Kabungto dispatchers. The account ${esc(user.email)} doesn't have dispatch access.</p>
+      <div class="row-btns">${me ? `<a class="btn" href="admin.html">Go to admin page</a>` : `<a class="btn" href="index.html">Back to Kabungto</a>`}<button class="btn ghost" onclick="logout()">Log out</button></div>`);
+  }
+  if (me.must_set_password) {
+    return gate(`<h2>Set your password first</h2><p>Welcome to the team! Please set your own password before using the dispatch page.</p>
+      <div class="row-btns"><a class="btn" href="login.html?setpw=1">Set my password</a></div>`);
+  }
+  $("side-email").innerHTML = `<b style="color:var(--ink)">${esc(me.name || user.email)}</b> &middot; ${me.role === "admin" ? "Admin" : "Dispatcher"}<br>${esc(user.email)}`;
+  towns = await q(sb.from("towns").select("id,slug,name,province").order("sort"));
+  buildNav();
+  await Promise.all([loadDrivers(), loadDeliveries()]);
+  startLive();
+  $("gate").classList.add("hide");
+}
+
+async function loadDeliveries(fromLive) {
+  // Everything still open, plus the last 70 days (enough for this month and last month)
+  const since = new Date(Date.now() - 70 * 86400000).toISOString();
+  const rows = await q(sb.from("deliveries").select("*")
+    .or(`created_at.gte.${since},status.in.(${OPEN.join(",")})`)
+    .order("created_at", { ascending: false }).limit(1500));
+  if (fromLive && !firstLoad) {
+    const known = new Set(dels.map(d => d.id)), prev = new Map(dels.map(d => [d.id, d.status]));
+    const fresh = rows.filter(d => !known.has(d.id) && d.status === "requested");
+    const agreed = rows.filter(d => prev.get(d.id) === "quoted" && d.status === "confirmed");
+    const storeCanceled = rows.filter(d => prev.has(d.id) && prev.get(d.id) !== "canceled" && d.status === "canceled" && d.canceled_by === "store");
+    if (fresh.length) { toast(`New request from ${fresh[0].store_name}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ""}`); beep(); }
+    else if (agreed.length) { toast(`${DL.no(agreed[0].no)}: customer agreed. Assign a driver.`); beep(); }
+    else if (storeCanceled.length) toast(`${DL.no(storeCanceled[0].no)} was canceled by the store`, true);
+  }
+  firstLoad = false;
+  dels = rows;
+  const ids = [...new Set(rows.map(d => d.store_id).filter(Boolean))].filter(id => !stores[id]);
+  if (ids.length) {
+    const st = await q(sb.from("stores").select("id,name,phone,address,barangay,slug").in("id", ids));
+    st.forEach(s => stores[s.id] = s);
+  }
+  renderAll();
+}
+async function loadDrivers() {
+  drivers = await q(sb.from("drivers").select("*").order("partner_no"));
+}
+function renderAll() { renderBoard(); renderOrders(); renderDrivers(); renderBilling(); renderBadges(); }
+
+/* ---------- live updates ---------- */
+let reloadTimer = null;
+function softReload() { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => loadDeliveries(true).catch(e => console.warn(e)), 400); }
+function setLive(on) {
+  liveOn = on;
+  ["live", "live-m"].forEach(id => { $(id).classList.toggle("on", on); $(id).querySelector("span").textContent = on ? "Live" : "Reconnecting…"; });
+}
+function startLive() {
+  try {
+    sb.channel("dispatch-board")
+      .on("postgres_changes", { event: "*", schema: "public", table: "deliveries" }, softReload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "drivers" }, () => loadDrivers().then(renderAll))
+      .subscribe(s => setLive(s === "SUBSCRIBED"));
+  } catch (e) { console.warn(e); setLive(false); }
+  // Backup check every 20 seconds (and right away when coming back to the tab)
+  setInterval(() => { if (!document.hidden) softReload(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) softReload(); });
+}
+function beep() {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .08;
+    o.start(); o.frequency.setValueAtTime(1175, a.currentTime + .12); o.stop(a.currentTime + .25);
+  } catch (e) {}
+}
+
+/* ---------- navigation ---------- */
+function buildNav() {
+  const btn = t => `<button data-tab="${t[0]}">${ico(t[2])}${t[1]}</button>`;
+  $("nav").innerHTML = TABS.map(btn).join("") + (me.role === "admin" ? `<div class="sep"></div><a href="admin.html">${ico("M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6")}Admin page</a>` : "");
+  $("bnav").innerHTML = TABS.map(btn).join("");
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  const h = location.hash.slice(1);
+  showTab(TABS.some(t => t[0] === h) ? h : "board");
+}
+function showTab(id) {
+  curTab = id;
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + id));
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  $("title").textContent = { board: "Dispatch board", orders: "Order register", drivers: "Partner drivers", stores: "Stores & billing" }[id];
+  $("sub").textContent = subFor(id);
+  history.replaceState(null, "", "#" + id);
+  window.scrollTo(0, 0);
+}
+function subFor(id) {
+  const now = new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" });
+  if (id === "board") return `${now} · Stores send requests, you reply with the delivery fee and send a driver.`;
+  if (id === "orders") return "Every delivery, with the store, customer and driver.";
+  if (id === "drivers") return `${drivers.filter(d => d.is_active).length} active partner drivers`;
+  return "Delivered orders per store";
+}
+function renderBadges() {
+  const n = dels.filter(d => d.status === "requested" || d.status === "confirmed").length;
+  document.querySelectorAll('[data-tab="board"]').forEach(b => {
+    let e = b.querySelector(".nb");
+    if (n) { if (!e) { e = document.createElement("em"); e.className = "nb"; b.appendChild(e); } e.textContent = n; }
+    else if (e) e.remove();
+  });
+  document.title = (n ? `(${n}) ` : "") + "Dispatch | " + K.siteName();
+  $("sub").textContent = subFor(curTab);
+}
+
+/* ---------- board ---------- */
+function busyDriverIds() { return new Set(dels.filter(d => d.status === "assigned" || d.status === "on_the_way").map(d => d.driver_id)); }
+function driverOptions(sel) {
+  const busy = busyDriverIds();
+  const act = drivers.filter(d => d.is_active);
+  const free = act.filter(d => d.on_duty && !busy.has(d.id)), onJob = act.filter(d => d.on_duty && busy.has(d.id)), off = act.filter(d => !d.on_duty);
+  const opt = (d, note) => `<option value="${d.id}" ${d.id === sel ? "selected" : ""}>${esc(d.partner_no)} · ${esc(d.name)} · ${vehicleName(d.vehicle)}${d.body_no ? " #" + esc(d.body_no) : ""}${note}</option>`;
+  return `<option value="">Choose a driver…</option>`
+    + (free.length ? `<optgroup label="Available">${free.map(d => opt(d, "")).join("")}</optgroup>` : "")
+    + (onJob.length ? `<optgroup label="On a delivery">${onJob.map(d => opt(d, " (busy)")).join("")}</optgroup>` : "")
+    + (off.length ? `<optgroup label="Off duty">${off.map(d => opt(d, " (off duty)")).join("")}</optgroup>` : "");
+}
+function storeLine(d) {
+  const s = stores[d.store_id] || {};
+  return `<div class="leg"><span>Pick up</span><b>${esc(d.store_name)}</b>${s.address ? " &middot; " + esc(s.address) : ""}${s.barangay ? ", " + esc(s.barangay) : ""}${s.phone ? ` &middot; <a href="${K.telHref(s.phone)}">${esc(s.phone)}</a>` : ""}</div>`;
+}
+function job(d) {
+  const head = `<div class="t"><b>${DL.no(d.no)}</b>${DL.pill(d.status)}<small title="${DL.time(d.created_at)}">${DL.ago(d.created_at)}</small></div>`;
+  const legs = storeLine(d) + `<div class="leg drop"><span>Deliver to</span><b>${esc(d.customer_name)}</b> &middot; <a href="${K.telHref(d.customer_phone)}">${esc(d.customer_phone)}</a><br>${esc(d.address)}${d.barangay ? ", <b>" + esc(d.barangay) + "</b>" : ""}</div>`;
+  const what = d.order_summary || d.notes ? `<div class="what">${esc(d.order_summary)}${d.items_total != null ? ` (order ${peso(d.items_total)}, paid to the store)` : ""}${d.notes ? `<em>Note: ${esc(d.notes)}</em>` : ""}</div>` : "";
+  let body = "", acts = [], cls = "";
+  if (d.status === "requested") {
+    cls = "new";
+    body = `<div class="feebox"><label class="peso">&#8369;<input type="number" inputmode="decimal" min="0" step="1" placeholder="Fee" data-fee="${d.id}" aria-label="Delivery fee"></label>
+      <input class="note" maxlength="160" placeholder="Note to store (optional), e.g. driver in 15 min" data-fnote="${d.id}"></div>
+      <div class="quick">${QUICK_FEES.map(f => `<button data-qfee="${d.id}|${f}">&#8369;${f}</button>`).join("")}</div>`;
+    acts.push(`<button class="btn" data-act="quote|${d.id}">Send fee to store</button>`);
+  } else if (d.status === "quoted") {
+    body = `<div class="fee">Fee sent: <b>${peso(d.delivery_fee)}</b> &middot; <span class="muted">waiting for the customer (${DL.ago(d.quoted_at)})</span>${d.dispatch_note ? `<br><span class="muted">Note: ${esc(d.dispatch_note)}</span>` : ""}</div>`;
+    acts.push(`<button class="btn ghost sm" data-act="refee|${d.id}">Change fee</button>`, `<button class="btn ghost sm" data-act="agree|${d.id}">Store confirmed by phone</button>`);
+  } else if (d.status === "confirmed") {
+    cls = "go";
+    body = `<div class="fee">Delivery fee: <b>${peso(d.delivery_fee)}</b> &middot; <span class="muted">customer agreed ${DL.ago(d.confirmed_at)}</span></div>
+      <div class="pick"><select data-drv="${d.id}" aria-label="Driver">${driverOptions(null)}</select><button class="btn" data-act="assign|${d.id}">Assign</button></div>`;
+  } else if (d.status === "assigned" || d.status === "on_the_way") {
+    body = `<div class="fee">Collect: <b>${peso(d.delivery_fee)}</b> <span class="muted">from the customer</span></div>
+      <div class="drv"><span>Driver: <b>${esc(d.driver_label)}</b></span><span style="margin-left:auto;display:flex;gap:6px">${driverPhone(d) ? `<a class="btn ghost sm" href="${K.telHref(driverPhone(d))}">Call driver</a>` : ""}<button class="btn ghost sm" data-act="redrv|${d.id}">Change</button></span></div>`;
+    acts.push(d.status === "assigned"
+      ? `<button class="btn blue" data-act="pickup|${d.id}">Picked up &rarr; On the way</button>`
+      : `<button class="btn" data-act="done|${d.id}">&#10003; Delivered</button>`);
+  }
+  acts.push(`<button class="btn danger sm" data-act="cancel|${d.id}">Cancel</button>`);
+  return `<div class="job ${cls}">${head}${legs}${what}${body}<div class="row-btns">${acts.join("")}</div></div>`;
+}
+function driverPhone(d) { const x = drivers.find(r => r.id === d.driver_id); return x && x.phone; }
+// Fees, notes and driver choices being typed survive the board refreshing itself
+function boardKey(i) { return i.dataset.fee ? "f" + i.dataset.fee : i.dataset.fnote ? "n" + i.dataset.fnote : i.dataset.drv ? "d" + i.dataset.drv : null; }
+function renderBoard() {
+  const keep = {}, act = document.activeElement, actKey = act && act.dataset ? boardKey(act) : null;
+  document.querySelectorAll("#lanes [data-fee],#lanes [data-fnote],#lanes [data-drv]").forEach(i => { if (i.value) keep[boardKey(i)] = i.value; });
+  _renderBoard();
+  document.querySelectorAll("#lanes [data-fee],#lanes [data-fnote],#lanes [data-drv]").forEach(i => {
+    const k = boardKey(i);
+    if (keep[k] != null) i.value = keep[k];
+    if (k === actKey) i.focus();
+  });
+}
+function _renderBoard() {
+  const by =s => dels.filter(d => d.status === s).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const req = by("requested"), quo = by("quoted"), con = by("confirmed"), asg = by("assigned"), otw = by("on_the_way");
+  const today = dels.filter(d => d.status === "delivered" && isToday(d.delivered_at));
+  const canc = dels.filter(d => d.status === "canceled" && isToday(d.canceled_at));
+  $("stats").innerHTML = `
+    <div class="stat ${req.length ? "hot" : ""}"><span>New requests</span><b>${req.length}</b></div>
+    <div class="stat ${con.length ? "hot" : ""}"><span>Assign driver</span><b>${con.length}</b></div>
+    <div class="stat road"><span>On the road</span><b>${asg.length + otw.length}</b></div>
+    <div class="stat x"><span>Waiting for customer</span><b>${quo.length}</b></div>
+    <div class="stat go x"><span>Delivered today</span><b>${today.length}</b><span style="text-transform:none;letter-spacing:0;font-weight:600">${canc.length} canceled</span></div>`;
+  const lane = (title, help, list) => list.length ? `<div class="lane"><h3>${title}<span class="c">${list.length}</span><small>${help}</small></h3><div class="cards">${list.map(job).join("")}</div></div>` : "";
+  const html = lane("New requests", "Reply with the delivery fee", req)
+    + lane("Customer agreed", "Send a driver", con)
+    + lane("Driver assigned", "Waiting for pick-up at the store", asg)
+    + lane("On the way", "Tap Delivered when the driver is done", otw)
+    + lane("Waiting for the customer", "The store is asking the customer about the fee", quo);
+  $("lanes").innerHTML = html || `<div class="card" style="text-align:center;padding:34px 16px"><b>All clear.</b><p class="muted" style="margin-top:4px">New delivery requests from stores appear here right away.${drivers.length ? "" : " Start by adding your partner drivers in the Drivers tab."}</p></div>`;
+}
+
+document.addEventListener("click", async e => {
+  const qf = e.target.closest("[data-qfee]");
+  if (qf) { const [id, v] = qf.dataset.qfee.split("|"); const i = document.querySelector(`[data-fee="${id}"]`); i.value = v; i.focus(); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const [act, id] = b.dataset.act.split("|"), d = dels.find(x => x.id === id);
+  if (!d) return;
+  const upd = async (row, msg) => { b.disabled = true; try { await q(sb.from("deliveries").update(row).eq("id", id)); toast(msg); await loadDeliveries(); } catch (x) { b.disabled = false; fail(x); } };
+  if (act === "quote") {
+    const v = document.querySelector(`[data-fee="${id}"]`).value, note = document.querySelector(`[data-fnote="${id}"]`).value.trim();
+    if (v === "" || Number(v) < 0) return toast("Enter the delivery fee first", true);
+    return upd({ status: "quoted", delivery_fee: Number(v), dispatch_note: note }, `Fee sent to ${d.store_name}`);
+  }
+  if (act === "refee") return openFee(d);
+  if (act === "agree") { if (!confirm(`Did ${d.store_name} tell you the customer agreed to ₱${Number(d.delivery_fee)}?`)) return; return upd({ status: "confirmed" }, "Marked as agreed. Assign a driver."); }
+  if (act === "assign") {
+    const v = document.querySelector(`[data-drv="${id}"]`).value;
+    if (!v) return toast("Choose a driver first", true);
+    return upd({ status: "assigned", driver_id: v }, "Driver assigned");
+  }
+  if (act === "redrv") return openDriverPick(d);
+  if (act === "pickup") return upd({ status: "on_the_way" }, `${DL.no(d.no)} is on the way`);
+  if (act === "done") { if (!confirm(`Mark ${DL.no(d.no)} as delivered to ${d.customer_name}?`)) return; return upd({ status: "delivered" }, `${DL.no(d.no)} delivered`); }
+  if (act === "cancel") return openCancel(d);
+});
+
+/* ---------- small forms ---------- */
+function sheet(html) { $("sheet").innerHTML = html; $("modal").classList.add("show"); }
+function closeSheet() { $("modal").classList.remove("show"); }
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") closeSheet(); });
+
+function openFee(d) {
+  sheet(`<h3>New fee for ${DL.no(d.no)}</h3>
+    <p class="muted" style="margin-bottom:12px">${esc(d.store_name)} &rarr; ${esc(d.customer_name)}, ${esc(d.barangay || d.address)}. The store sees the new fee right away.</p>
+    <div class="grid2"><label class="f">Delivery fee (&#8369;)<input id="nf" type="number" min="0" step="1" value="${d.delivery_fee ?? ""}"></label>
+    <label class="f">Note to store<input id="nn" maxlength="160" value="${esc(d.dispatch_note)}"></label></div>
+    <p class="err" id="ferr"></p>
+    <div class="sacts"><button class="btn ghost" onclick="closeSheet()">Back</button><button class="btn" id="fok">Send new fee</button></div>`);
+  $("fok").onclick = async () => {
+    const v = $("nf").value; if (v === "") return $("ferr").textContent = "Enter the fee.";
+    $("fok").disabled = true;
+    try { await q(sb.from("deliveries").update({ delivery_fee: Number(v), dispatch_note: $("nn").value.trim() }).eq("id", d.id)); closeSheet(); toast("New fee sent"); loadDeliveries(); }
+    catch (x) { $("fok").disabled = false; $("ferr").textContent = K.friendlyError(x); }
+  };
+}
+function openDriverPick(d) {
+  sheet(`<h3>Change driver for ${DL.no(d.no)}</h3>
+    <label class="f">Driver<select id="dp">${driverOptions(d.driver_id)}</select></label>
+    <p class="err" id="derr"></p>
+    <div class="sacts"><button class="btn ghost" onclick="closeSheet()">Back</button><button class="btn" id="dok">Use this driver</button></div>`);
+  $("dok").onclick = async () => {
+    const v = $("dp").value; if (!v) return $("derr").textContent = "Choose a driver.";
+    $("dok").disabled = true;
+    try { await q(sb.from("deliveries").update({ driver_id: v }).eq("id", d.id)); closeSheet(); toast("Driver changed"); loadDeliveries(); }
+    catch (x) { $("dok").disabled = false; $("derr").textContent = K.friendlyError(x); }
+  };
+}
+function openCancel(d) {
+  const R = ["Customer can't be reached", "No driver available", "Address too far / outside the area", "Store canceled by phone", "Duplicate request"];
+  sheet(`<h3>Cancel ${DL.no(d.no)}?</h3>
+    <p class="muted" style="margin-bottom:12px">${esc(d.store_name)} &rarr; ${esc(d.customer_name)}. The store sees the reason.</p>
+    <label class="f">Reason<select id="cr">${R.map(r => `<option>${r}</option>`).join("")}<option value="">Other…</option></select></label>
+    <label class="f hide" id="cro-l">Write the reason<input id="cro" maxlength="160"></label>
+    <p class="err" id="cerr"></p>
+    <div class="sacts"><button class="btn ghost" onclick="closeSheet()">Keep it</button><button class="btn danger" id="cok">Cancel delivery</button></div>`);
+  $("cr").onchange = () => $("cro-l").classList.toggle("hide", $("cr").value !== "");
+  $("cok").onclick = async () => {
+    const why = $("cr").value || $("cro").value.trim(); if (!why) return $("cerr").textContent = "Write the reason.";
+    $("cok").disabled = true;
+    try { await q(sb.from("deliveries").update({ status: "canceled", cancel_reason: why }).eq("id", d.id)); closeSheet(); toast("Delivery canceled"); loadDeliveries(); }
+    catch (x) { $("cok").disabled = false; $("cerr").textContent = K.friendlyError(x); }
+  };
+}
+
+/* ---------- orders ---------- */
+function inPeriod(d, w) {
+  const t = new Date(d.created_at), now = new Date();
+  if (w === "all") return true;
+  if (w === "today") return isToday(d.created_at);
+  if (w === "30") return t >= new Date(Date.now() - 30 * 86400000);
+  const m0 = DL.monthStart(), m1 = new Date(m0.getFullYear(), m0.getMonth() - 1, 1);
+  return w === "month" ? t >= m0 : t >= m1 && t < m0;
+}
+function renderOrders() {
+  const w = $("o-when").value, term = $("o-q").value.trim().toLowerCase();
+  const base = dels.filter(d => inPeriod(d, w));
+  const F = [["all", "All"], ["open", "Open"], ["delivered", "Delivered"], ["canceled", "Canceled"]];
+  const cnt = f => base.filter(d => f === "all" || (f === "open" ? OPEN.includes(d.status) : d.status === f)).length;
+  $("o-chips").innerHTML = F.map(f => `<button class="${oFilter === f[0] ? "on" : ""}" data-of="${f[0]}">${f[1]} ${cnt(f[0])}</button>`).join("");
+  const list = base.filter(d => oFilter === "all" || (oFilter === "open" ? OPEN.includes(d.status) : d.status === oFilter))
+    .filter(d => !term || [DL.no(d.no), d.store_name, d.customer_name, d.customer_phone, d.barangay, d.address, d.driver_label].join(" ").toLowerCase().includes(term));
+  $("o-table").innerHTML = `<tr><th>No.</th><th>Store</th><th>Customer</th><th class="hm">Driver</th><th class="num">Fee</th><th>Status</th></tr>` +
+    (list.length ? list.map(d => `<tr>
+      <td class="n"><b>${DL.no(d.no)}</b><small>${DL.time(d.created_at)}</small></td>
+      <td>${esc(d.store_name)}</td>
+      <td>${esc(d.customer_name)}<small>${esc(d.barangay || d.address)} &middot; ${esc(d.customer_phone)}</small></td>
+      <td class="hm">${esc(d.driver_label) || '<span class="muted">–</span>'}</td>
+      <td class="num">${peso(d.delivery_fee)}</td>
+      <td>${DL.pill(d.status)}${d.status === "canceled" ? `<small>${esc(d.cancel_reason)}</small>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="empty">No deliveries here.</td></tr>`);
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-of]"); if (c) { oFilter = c.dataset.of; renderOrders(); } });
+$("o-q").oninput = renderOrders; $("o-when").onchange = renderOrders;
+
+/* ---------- stores & billing ---------- */
+function renderBilling() {
+  const back = Number($("b-month").value), m0 = DL.monthStart(), start = new Date(m0.getFullYear(), m0.getMonth() - back, 1), end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+  const rows = {};
+  dels.forEach(d => {
+    const key = d.store_id || d.store_name;
+    const r = rows[key] = rows[key] || { name: d.store_name, done: 0, canc: 0, fee: 0, delFee: 0 };
+    if (d.status === "delivered" && new Date(d.delivered_at) >= start && new Date(d.delivered_at) < end) { r.done++; r.fee += Number(d.platform_fee || 0); r.delFee += Number(d.delivery_fee || 0); }
+    if (d.status === "canceled" && new Date(d.canceled_at) >= start && new Date(d.canceled_at) < end) r.canc++;
+  });
+  const list = Object.values(rows).filter(r => r.done || r.canc).sort((a, b) => b.done - a.done);
+  const tot = list.reduce((t, r) => ({ done: t.done + r.done, canc: t.canc + r.canc, fee: t.fee + r.fee, delFee: t.delFee + r.delFee }), { done: 0, canc: 0, fee: 0, delFee: 0 });
+  $("b-table").innerHTML = `<tr><th>Store</th><th class="num">Delivered</th><th class="num hm">Canceled</th><th class="num hm">Fees to drivers</th><th class="num">Kabungto fee</th></tr>` +
+    (list.length ? list.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${r.done}</td><td class="num hm">${r.canc}</td><td class="num hm">${peso(r.delFee)}</td><td class="num"><b>${peso(r.fee)}</b></td></tr>`).join("")
+      + `<tr class="total"><td>Total</td><td class="num">${tot.done}</td><td class="num hm">${tot.canc}</td><td class="num hm">${peso(tot.delFee)}</td><td class="num">${peso(tot.fee)}</td></tr>`
+      : `<tr><td colspan="5" class="empty">No delivered orders in ${start.toLocaleDateString("en-PH", { month: "long", year: "numeric" })}.</td></tr>`);
+}
+$("b-month").onchange = renderBilling;
+
+/* ---------- drivers ---------- */
+function renderDrivers() {
+  const busy = busyDriverIds();
+  const sorted = drivers.slice().sort((a, b) => (b.is_active - a.is_active) || a.partner_no.localeCompare(b.partner_no));
+  $("drivers").innerHTML = sorted.length ? sorted.map(r => {
+    const mine = dels.filter(d => d.driver_id === r.id);
+    const today = mine.filter(d => d.status === "delivered" && isToday(d.delivered_at)).length;
+    const month = mine.filter(d => d.status === "delivered" && new Date(d.delivered_at) >= DL.monthStart()).length;
+    const st = !r.is_active ? ["Not active", "grey"] : busy.has(r.id) ? ["On delivery", "blue"] : r.on_duty ? ["Available", ""] : ["Off duty", "warn"];
+    return `<div class="dcard ${r.is_active ? "" : "off"}">
+      <div class="h"><div class="av">${esc(initials(r.name))}</div><div style="min-width:0"><b>${esc(r.name)}</b><small>${esc(r.partner_no)} &middot; ${vehicleName(r.vehicle)}${r.body_no ? " #" + esc(r.body_no) : ""}${r.toda ? " &middot; " + esc(r.toda) : ""}</small></div><span class="pill ${st[1]}">${st[0]}</span></div>
+      <div class="dnums"><div><b>${busy.has(r.id) ? 1 : 0}</b><span>Active</span></div><div><b>${today}</b><span>Delivered today</span></div><div><b>${month}</b><span>This month</span></div></div>
+      <div class="dfoot">${r.is_active ? `<label class="sw" title="On duty today"><input type="checkbox" ${r.on_duty ? "checked" : ""} data-duty="${r.id}"><span></span></label>On duty` : "Not a partner anymore"}
+        <span class="sp"></span>${r.phone ? `<a class="btn ghost sm" href="${K.telHref(r.phone)}">Call</a>` : ""}<button class="btn ghost sm" data-dedit="${r.id}">Edit</button></div>
+    </div>`;
+  }).join("") : `<div class="card"><p class="muted">No partner drivers yet. Tap <b>+ Add driver</b> to add the first one.</p></div>`;
+}
+document.addEventListener("change", async e => {
+  const s = e.target.closest("[data-duty]"); if (!s) return;
+  try { await q(sb.from("drivers").update({ on_duty: s.checked }).eq("id", s.dataset.duty)); await loadDrivers(); renderAll(); toast(s.checked ? "On duty" : "Off duty"); }
+  catch (x) { s.checked = !s.checked; fail(x); }
+});
+document.addEventListener("click", e => { const b = e.target.closest("[data-dedit]"); if (b) openDriver(drivers.find(d => d.id === b.dataset.dedit)); });
+$("add-driver").onclick = () => openDriver(null);
+
+function nextPartnerNo(townId) {
+  const t = towns.find(x => x.id === townId) || towns[0] || { name: "KAB" };
+  const pre = t.name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+  const nums = drivers.filter(d => d.partner_no.startsWith(pre + "-")).map(d => parseInt(d.partner_no.split("-")[1], 10) || 0);
+  return `${pre}-${String(Math.max(0, ...nums) + 1).padStart(3, "0")}`;
+}
+function openDriver(r) {
+  const v = k => esc(r ? r[k] ?? "" : "");
+  const town0 = r ? r.town_id : (towns.find(t => t.slug === KABUNGTO.town) || towns[0] || {}).id;
+  sheet(`<h3>${r ? "Edit driver" : "Add partner driver"}</h3>
+    <form id="dform">
+      <div class="grid2">
+        <label class="f">Full name<input name="name" maxlength="80" required value="${v("name")}" placeholder="e.g. Juan Dela Cruz"></label>
+        <label class="f">Mobile number<input name="phone" inputmode="tel" maxlength="30" value="${v("phone")}" placeholder="0917 123 4567"></label>
+        <label class="f">Vehicle<select name="vehicle">${DL.VEHICLES.map(x => `<option value="${x[0]}" ${(r ? r.vehicle : "tricycle") === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></label>
+        <label class="f">Body number <span class="hint">(on the tricycle)</span><input name="body_no" maxlength="20" value="${v("body_no")}" placeholder="e.g. 123"></label>
+        <label class="f">TODA / association<input name="toda" maxlength="80" value="${v("toda")}" placeholder="e.g. Dagami Poblacion TODA"></label>
+        <label class="f">Town<select name="town_id">${towns.map(t => `<option value="${t.id}" ${t.id === town0 ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+      </div>
+      <label class="f">Partner number <span class="hint">(printed on the sticker)</span><input name="partner_no" maxlength="20" required value="${r ? v("partner_no") : nextPartnerNo(town0)}"></label>
+      <label class="f">Notes <span class="hint">(only the team sees this)</span><input name="notes" maxlength="200" value="${v("notes")}" placeholder="e.g. license checked, sticker given Dec 20"></label>
+      ${r ? `<label class="chk"><input type="checkbox" name="is_active" ${r.is_active ? "checked" : ""}> Still a partner driver <span class="hint">(untick when they leave)</span></label>` : ""}
+      <p class="err" id="drerr"></p>
+      <div class="sacts"><button type="button" class="btn ghost" onclick="closeSheet()">Back</button><button class="btn" id="drok">${r ? "Save" : "Add driver"}</button></div>
+    </form>`);
+  $("dform").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, row = {};
+    ["name", "phone", "vehicle", "body_no", "toda", "town_id", "partner_no", "notes"].forEach(k => row[k] = f[k].value.trim());
+    row.partner_no = row.partner_no.toUpperCase();
+    if (r) row.is_active = f.is_active.checked;
+    if (!row.name || !row.partner_no) return $("drerr").textContent = "Name and partner number are needed.";
+    $("drok").disabled = true;
+    try {
+      if (r) await q(sb.from("drivers").update(row).eq("id", r.id)); else await q(sb.from("drivers").insert(row));
+      closeSheet(); await loadDrivers(); renderAll(); toast(r ? "Driver saved" : `${row.name} added as ${row.partner_no}`);
+    } catch (x) { $("drok").disabled = false; $("drerr").textContent = K.friendlyError(x); }
+  };
+}
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") location.replace("login.html"); });
+setInterval(() => { if (curTab === "board" && !document.hidden) renderBoard(); }, 60000);   // keep "5 min ago" fresh
+load().catch(err => {
+  console.error(err);
+  gate(`<h2>Sorry, dispatch couldn't load</h2><p>${esc(K.friendlyError(err))}</p>
+    <div class="row-btns"><button class="btn" onclick="location.reload()">Try again</button><button class="btn ghost" onclick="logout()">Log out</button></div>`);
+});
+</script>
+</body>
+</html>
