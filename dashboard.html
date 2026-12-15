@@ -128,6 +128,14 @@
   .colors button.on{box-shadow:0 0 0 3px var(--ink)}
   .colors label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-left:6px}
   .colors input[type=color]{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+  .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
+  .pal{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;text-align:left;cursor:pointer}
+  .pal.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+  .pal .sw3{display:flex;gap:5px;margin-bottom:8px}
+  .pal .sw3 i{flex:1;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.06)}
+  .pal b{font-size:13.5px}
+  .pal small{display:block;font-size:11.5px;color:var(--muted)}
+  .or{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:4px}
   .hrs{width:100%;border-collapse:collapse;font-size:14px}
   .hrs td{padding:6px 4px;border-top:1px solid var(--line)}
   .hrs tr:first-child td{border-top:0}
@@ -371,6 +379,16 @@
         <label class="f">Address <span class="hint">(street, landmark)</span><input id="f-addr" maxlength="200"></label>
         <label class="f">About us<textarea id="f-about" maxlength="1500"></textarea></label>
       </div>
+      <div class="card">
+        <h2>Contact links</h2>
+        <p class="muted" style="margin-bottom:12px">Where customers can reach you. They show on your page's Contact section and footer. Leave empty to hide.</p>
+        <div class="grid2">
+          <label class="f">Facebook page <span class="hint">(link)</span><input id="c-fb" maxlength="200" placeholder="facebook.com/yourstore"></label>
+          <label class="f">Instagram <span class="hint">(@name or link)</span><input id="c-ig" maxlength="200" placeholder="@yourstore"></label>
+          <label class="f">TikTok <span class="hint">(@name or link)</span><input id="c-tt" maxlength="200" placeholder="@yourstore"></label>
+          <label class="f">Email<input id="c-em" type="email" maxlength="120" placeholder="yourstore@gmail.com"></label>
+        </div>
+      </div>
       <div class="card hide" id="page-details">
         <h2>Page details <span class="pill" id="pd-style"></span></h2>
         <p class="muted" style="margin-bottom:12px">These show on your page. Leave any of them empty and that part is simply hidden.</p>
@@ -384,8 +402,10 @@
         <label class="f">Hours note <span class="hint">(e.g. Last cooking at 8 PM. When the ulam runs out, we close.)</span><input id="pd-hnote" maxlength="160"></label>
       </div>
       <div class="card">
-        <h2>Page color</h2>
-        <p class="muted">Pick the color for your buttons and prices.</p>
+        <h2>Page colors</h2>
+        <p class="muted">Pick a set of 3 soft colors for your page: one for buttons and prices, a light one for the background and one for headers and labels.</p>
+        <div class="pals" id="pals"></div>
+        <div class="or">Or just one color (soft shades are made from it):</div>
         <div class="colors" id="colors"></div>
       </div>
       <div class="card">
@@ -541,7 +561,7 @@ const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 let user, S, plan = {}, cats = [], groups = [], items = [], photos = [], maxKB = 300;
 // Standard photo sizes (from the app_settings table)
 let SIZE = { cover: [1500, 600], logo: [500, 500], defaultCover: [1500, 600] };
-let templates = [];
+let templates = [], palettes = [];
 // The page template of the saved category: decides the page design and the cover shape
 function curTemplate() {
   const c = cats.find(x => x.id === S.category_id);
@@ -619,7 +639,7 @@ async function load() {
       <div class="row-btns"><button class="btn ghost" onclick="logout()">Log out</button></div>`);
   }
 
-  const [pl, ct, gr, it, ph, hr, st, tp] = await Promise.all([
+  const [pl, ct, gr, it, ph, hr, st, tp, pa] = await Promise.all([
     q(sb.from("plans").select("*").eq("code", S.plan_code)),
     q(sb.from("categories").select("id,name,type_code,template,sort").eq("is_active", true).order("sort")),
     q(sb.from("item_groups").select("*").eq("store_id", S.id).order("sort")),
@@ -627,9 +647,10 @@ async function load() {
     q(sb.from("store_photos").select("*").eq("store_id", S.id).order("sort")),
     q(sb.from("store_hours").select("*").eq("store_id", S.id)),
     q(sb.from("app_settings").select("key,value")),
-    sb.from("templates").select("*").then(r => r.data || []).catch(() => [])
+    sb.from("templates").select("*").then(r => r.data || []).catch(() => []),
+    sb.from("palettes").select("*").eq("is_active", true).order("sort").then(r => r.data || []).catch(() => [])
   ]);
-  templates = tp || [];
+  templates = tp || []; palettes = pa || [];
   plan = pl[0] || {}; cats = ct; groups = gr; items = it; photos = ph;
   const set = k => { const r = st.find(x => x.key === k); return r ? Number(r.value) : null; };
   maxKB = set("max_photo_kb") || 300;
@@ -659,7 +680,7 @@ function resetDraft() {
     theme_color: S.theme_color || "#c2571a", temp_closed: !!S.temp_closed,
     show_sections: Object.assign({ gallery: true, menu_boards: true, about: true, map: true }, S.show_sections || {}),
     hours: h,
-    page: Object.assign({ headline: "", since: "", closing: "", hours_note: "", services: [] }, S.page || {})
+    page: Object.assign({ headline: "", since: "", closing: "", hours_note: "", services: [], palette: "", facebook: "", instagram: "", tiktok: "", email: "" }, S.page || {})
   };
   setDirty(false);
 }
@@ -999,13 +1020,15 @@ function renderInfo() {
     $(id).value = D[k];
     $(id).oninput = $(id).onchange = () => { D[k] = $(id).value; renderHead(); setDirty(true); if (k === "category_id") renderPageDetails(); };
   });
+  const CL = { facebook: "c-fb", instagram: "c-ig", tiktok: "c-tt", email: "c-em" };
+  Object.entries(CL).forEach(([k, id]) => { $(id).value = D.page[k] || ""; $(id).oninput = () => { D.page[k] = $(id).value; setDirty(true); }; });
   renderColors(); renderHours(); renderPageDetails();
 }
 // Extra fields for page styles that use them (Kainan)
 function renderPageDetails() {
   const c = cats.find(x => x.id === D.category_id), code = (c && c.template) || "simple";
   const t = templates.find(x => x.code === code);
-  $("page-details").classList.toggle("hide", code !== "kainan");
+  $("page-details").classList.toggle("hide", code === "simple");
   $("pd-style").textContent = t ? t.name : code;
   const map = { headline: "pd-headline", since: "pd-since", closing: "pd-closing", hours_note: "pd-hnote" };
   Object.entries(map).forEach(([k, id]) => {
@@ -1021,11 +1044,19 @@ function renderPageDetails() {
   });
 }
 function renderColors() {
-  const custom = !COLORS.includes(D.theme_color.toLowerCase());
-  $("colors").innerHTML = COLORS.map(c => `<button style="background:${c}" class="${c === D.theme_color.toLowerCase() ? "on" : ""}" data-c="${c}" title="${c}"></button>`).join("") +
+  // 3-color palettes (from the palettes table)
+  $("pals").innerHTML = palettes.map(p => `<button type="button" class="pal ${D.page.palette === p.code ? "on" : ""}" data-pal="${esc(p.code)}">
+      <span class="sw3"><i style="background:${p.main}"></i><i style="background:${p.soft}"></i><i style="background:${p.accent}"></i></span>
+      <b>${esc(p.name)}</b><small>${D.page.palette === p.code ? "Chosen" : "Tap to use"}</small></button>`).join("");
+  $("pals").querySelectorAll("[data-pal]").forEach(b => b.onclick = () => {
+    const p = palettes.find(x => x.code === b.dataset.pal);
+    D.page.palette = p.code; D.theme_color = p.main.toLowerCase(); renderColors(); renderHead(); setDirty(true);
+  });
+  const custom = !D.page.palette && !COLORS.includes(D.theme_color.toLowerCase());
+  $("colors").innerHTML = COLORS.map(c => `<button style="background:${c}" class="${!D.page.palette && c === D.theme_color.toLowerCase() ? "on" : ""}" data-c="${c}" title="${c}"></button>`).join("") +
     `<label>Other<input type="color" id="c-custom" value="${D.theme_color}" class="${custom ? "on" : ""}"></label>`;
-  $("colors").querySelectorAll("button").forEach(b => b.onclick = () => { D.theme_color = b.dataset.c; renderColors(); renderHead(); setDirty(true); });
-  $("c-custom").oninput = e => { D.theme_color = e.target.value; renderHead(); setDirty(true); };
+  $("colors").querySelectorAll("button").forEach(b => b.onclick = () => { D.page.palette = ""; D.theme_color = b.dataset.c; renderColors(); renderHead(); setDirty(true); });
+  $("c-custom").oninput = e => { D.page.palette = ""; D.theme_color = e.target.value; renderHead(); setDirty(true); };
   $("c-custom").onchange = renderColors;
 }
 function renderHours() {
@@ -1081,10 +1112,18 @@ $("save").onclick = async () => {
   };
   if (cat) upd.type_code = cat.type_code;
   const pg = D.page, clean = v => String(v || "").trim() || undefined;
+  const social = (v, site) => {   // @name or link -> full link
+    v = String(v || "").trim(); if (!v) return undefined;
+    if (/^@?[\w.]+$/.test(v) && site) return site + (site.includes("tiktok") ? "@" : "") + v.replace(/^@/, "");
+    return normalizeLink(v);
+  };
+  if (pg.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pg.email.trim())) { go("info"); return toast("Please check the email address.", true); }
   if (pg.since && (Number(pg.since) < 1900 || Number(pg.since) > new Date().getFullYear())) { go("info"); return toast("Please enter a real year for \"Since\".", true); }
   upd.page = JSON.parse(JSON.stringify(Object.assign({}, S.page || {}, {
     headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note),
-    services: pg.services.length ? pg.services : undefined })));
+    services: pg.services.length ? pg.services : undefined, palette: clean(pg.palette),
+    facebook: social(pg.facebook, "https://facebook.com/"), instagram: social(pg.instagram, "https://instagram.com/"),
+    tiktok: social(pg.tiktok, "https://www.tiktok.com/"), email: clean(pg.email) })));
   const hours = DAY_ORDER.map(d => ({ store_id: S.id, day: d,
     opens: D.hours[d] ? D.hours[d][0] : null, closes: D.hours[d] ? D.hours[d][1] : null, is_closed: !D.hours[d] }));
   const btn = $("save"); btn.disabled = true; btn.textContent = "Saving…";

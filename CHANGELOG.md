@@ -10,6 +10,19 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.19.0 — 2026-12-15 · Tindahan redesign, 3-color palettes, contact links
+- **Tindahan (sari-sari) page redesigned** as a simple store website with **Home, About, Products and Contact** (bottom menu on phones and tablets, top menu on computers):
+  - **Home:** cover photo with "Open now", headline, tagline, category + search box; Best sellers, Bagong dating, Shop by category.
+  - **Products:** all products by category, 2 per row on phones, 3 on tablets, 4–5 on computers. Cards with photo (or initials tile), badge (Best seller / New / Few left / Out of stock), price per unit (₱15 /pack) and **Add to cart** (turns into − 1 in cart +). Category dropdown and search.
+  - **About:** photo, about text, "Serving <town> since <year>", services, store hours, address.
+  - **Contact:** Messenger, Call, Get directions, plus Facebook, Instagram, TikTok and email when the owner adds them.
+  - **Cart:** bar at the bottom (phones/tablets) or Cart button + side panel (computers); sends the order by Messenger, text (SMS) or copy, like before.
+  - **New footer:** closing line, about text, round contact buttons, Explore and Get in touch columns, and a dark band with the store name in big letters + "Page by Kabungto.ph | Terms & Privacy".
+- **3-color palettes:** 5 soft palettes (Dahon, Dagat, Lubi, Ube, Rosas): main color for buttons and prices, soft page background, light accent for headers, badges and photo-less tiles. Product cards stay white. Stores without a palette get soft shades made from their page color.
+- **Store dashboard → Info:** new **Contact links** card (Facebook page, Instagram, TikTok, email; @names become full links) and **Page colors** with the 5 palettes (or one color as before). The **Page details** card (headline, since, closing line, services, hours note) now shows for every page style except Simple.
+- `store.html` passes the chosen palette to the page style.
+- **Database (migration 20):** new table `palettes` (code, name, main, soft, accent; everyone reads, admins edit) with the 5 palettes. The owner's choice and contact links are saved in the store's page details (`stores.page`: palette, facebook, instagram, tiktok, email).
+
 ## v0.18.0 — 2026-12-15 · Dispatch (barebone): deliveries from stores, partner drivers
 - **How a delivery works:** the store sends a delivery request → dispatch replies with the **delivery fee** → the store tells the customer and taps **Customer agreed** → dispatch assigns a **partner driver** → **On the way** → **Delivered**. Either side can cancel with a reason (the store until the driver has picked up). The driver collects only the delivery fee; the customer pays for the order to the store.
 - **Store dashboard → new "Deliveries" tab:** **+ Request delivery** (customer name, phone, address, barangay, what will be delivered, optional order total, notes for the driver; pick-up is the store). Live list with steps, the fee from dispatch (highlighted when the store must answer, with a red badge on the tab), driver, **Copy tracking link**, **Text link to customer** (SMS typed in), edit while waiting for the fee, cancel with a reason, **Request again**. Shows this month's delivered orders and the Kabungto fee (₱10 per delivered order).

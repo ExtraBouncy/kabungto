@@ -216,7 +216,7 @@ async function load() {
   const s = rows[0];
   if (!s) return notFound("This store could not be found.");
 
-  const [cats, types, plans, hours, groups, items, photos, settings] = await Promise.all([
+  const [cats, types, plans, hours, groups, items, photos, settings, palettes] = await Promise.all([
     K.get("categories", `select=id,name,template&id=eq.${s.category_id}`),
     K.get("business_types", `select=*&code=eq.${s.type_code}`),
     K.get("plans", `select=*&code=eq.${s.plan_code}`),
@@ -224,7 +224,8 @@ async function load() {
     K.get("item_groups", `select=*&store_id=eq.${s.id}&order=sort`),
     K.get("items", `select=*&store_id=eq.${s.id}&order=sort`),
     K.get("store_photos", `select=*&store_id=eq.${s.id}&order=sort`),
-    K.get("app_settings", "select=key,value").catch(() => [])
+    K.get("app_settings", "select=key,value").catch(() => []),
+    K.get("palettes", "select=code,name,main,soft,accent&is_active=eq.true").catch(() => [])
   ]);
   const cat = cats[0], type = types[0] || {}, plan = plans[0] || {};
   const fullPage = s.is_live && plan.has_page;
@@ -239,7 +240,8 @@ async function load() {
       ]);
       document.documentElement.style.setProperty("--theme", s.theme_color);
       document.title = `${s.name.replace(/[\[\]]/g,"")} | ${town.name} | Kabungto.ph`;
-      window.KabungtoTemplates[tplCode]({ s, town, cat, type, plan, hours, groups, items, photos, view: VIEW,
+      const palette = palettes.find(x => x.code === (s.page || {}).palette) || null;   // the owner's 3-color palette
+      window.KabungtoTemplates[tplCode]({ s, town, cat, type, plan, hours, groups, items, photos, palette, view: VIEW,
         coverRatio: tpl ? tpl.cover_width / tpl.cover_height : 0.8 });
       return done();
     } catch (e) { console.error("Template failed, showing the simple page", e); }
