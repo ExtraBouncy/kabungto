@@ -10,6 +10,12 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.21.1 — 2026-12-16 · Zoom out and drag photos in any direction
+- **Edit mode, photo window:** zoom out below 100% until the whole photo shows, useful for wide photos. A soft blurred copy of the photo fills the empty space.
+- **Drag up, down, left and right** at any zoom, and a new **Center** button. Zooming keeps the middle of the photo in place, and the zoom is shown in percent.
+- The three front page photos now always use the same frame height, so each shows a little more of the photo.
+- Positions saved in v0.21.0 still work. No database change.
+
 ## v0.21.0 — 2026-12-16 · Move and zoom photos, town question, free Featured spot
 - **Edit mode:** click a photo to **move it (drag) and zoom it (slider)**, or choose a new one. Done puts it on the page, Cancel leaves it as it was, Undo works too. The position is saved with the page when you publish, and older versions still open.
 - New photos are kept a little larger (up to 1800 px) so they stay sharp when zoomed.

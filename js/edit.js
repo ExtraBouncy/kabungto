@@ -53,7 +53,7 @@
   }
   document.addEventListener("click", e => {
     if (!E.on) return;
-    const t = e.target.closest("[data-t]"), i = e.target.closest("[data-i]");
+    const t = e.target.closest("[data-t]"), i = e.target.closest("[data-i]") || (e.target.matches("[data-blur]") && e.target.parentElement.querySelector(":scope > [data-i]"));
     if (t) { e.preventDefault(); if (document.activeElement !== t) t.focus(); }
     if (i) { e.preventDefault(); photo(i.dataset.i); }
   }, true);
@@ -87,8 +87,9 @@
     let val = draft[k] ?? null, pos = H.readPos(draft[k + "@pos"]);
     dlg.innerHTML = `<h2 class="font-display text-2xl">Change this photo</h2>
       <div id="ed-crop" tabindex="0" role="group" aria-label="Photo position. Drag, or use the arrow keys." class="relative mx-auto mt-4 cursor-move touch-none select-none overflow-hidden rounded-xl bg-ink/10 outline-none focus-visible:ring-2 focus-visible:ring-clay"><div class="absolute left-0 top-0 overflow-hidden"><img alt="" draggable="false" class="pointer-events-none h-full w-full max-w-none object-cover"></div></div>
-      <p class="mt-3 text-center text-xs text-muted-foreground">Drag the photo to move it</p>
-      <label class="mt-3 flex items-center gap-3 text-sm">Zoom<input type="range" min="1" max="3" step="0.01" class="h-8 w-full cursor-pointer" style="accent-color:hsl(var(--clay))"></label>
+      <p class="mt-3 text-center text-xs text-muted-foreground">Drag the photo to move it. Slide left to show more of it.</p>
+      <label class="mt-3 flex items-center gap-3 text-sm">Zoom<input type="range" min="1" max="3" step="0.01" class="h-8 w-full cursor-pointer" style="accent-color:hsl(var(--clay))"><output class="w-11 shrink-0 text-right tabular-nums"></output></label>
+      <button type="button" data-d="mid" class="mx-auto mt-1 block rounded-full border border-ink/20 px-4 py-1.5 text-xs font-medium transition-colors hover:border-ink">Center</button>
       <p role="alert" class="text-sm text-clay"></p>
       <div class="mt-3 grid grid-cols-2 gap-2 text-sm font-medium">
         <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/20 px-3 py-3 transition-colors focus-within:ring-2 focus-within:ring-clay hover:border-ink">${ic("image-up", "h-4 w-4 shrink-0")} New photo<input type="file" accept="image/*" class="sr-only"></label>
@@ -96,26 +97,39 @@
       <div class="mt-4 flex justify-between text-sm"><button type="button" data-d="orig" class="underline underline-offset-4 disabled:opacity-40">Use the original</button><button type="button" data-d="close" class="font-medium">Cancel</button></div>`;
     const $ = q => dlg.querySelector(q), crop = $("#ed-crop"), inner = crop.firstElementChild, img = inner.firstElementChild, zoom = $("[type=range]"), file = $("[type=file]");
     dlg.showModal();
-    const s = Math.min((dlg.clientWidth - 48) / F.w, Math.max(160, Math.min(320, innerHeight - 380)) / seen);
-    crop.style.width = F.w * s + "px"; crop.style.height = seen * s + "px"; inner.style.width = F.w * s + "px"; inner.style.height = F.h * s + "px";
-    const paint = () => { H.place(img, pos); zoom.value = pos.z; $("[data-d=orig]").disabled = val == null && pos.x === 50 && pos.y === 50 && pos.z === 1; };
-    const load = () => { img.src = H.imgSrc(val ?? H.DEF[k]); paint(); };
-    const center = () => { pos = { x: 50, y: 50, z: 1 }; };
-    function move(dx, dy) {   // how far the photo runs past its frame decides how far a drag goes
-      const W = inner.clientWidth, h = inner.clientHeight, c = Math.max(W / img.naturalWidth, h / img.naturalHeight) * pos.z;
-      const go = (v, d, over) => over > 1 ? Math.min(100, Math.max(0, v - d / over * 100)) : v;
-      if (!img.naturalWidth) return; pos = { ...pos, x: go(pos.x, dx, img.naturalWidth * c - W), y: go(pos.y, dy, img.naturalHeight * c - h) }; paint();
+    const s = Math.min((dlg.clientWidth - 48) / F.w, Math.max(160, Math.min(320, innerHeight - 420)) / seen);
+    crop.style.width = F.w * s + "px"; crop.style.height = seen * s + "px"; inner.style.width = F.w * s + "px"; inner.style.height = F.h * s + "px"; inner.style.setProperty("--cut", (F.h - seen) * s + "px");
+    const shape = () => img.naturalWidth ? Math.round(img.naturalWidth / img.naturalHeight * 1000) / 1000 : 0;
+    const paint = () => {
+      const r = shape(), fr = F.w / F.h; if (r) zoom.min = Math.min(1, Math.max(.2, Math.floor(Math.min(r / fr, fr / r) * 100) / 100));   // smallest zoom = the whole photo shows
+      H.place(img, pos); zoom.value = pos.z; $("output").textContent = Math.round(pos.z * 100) + "%"; $("[data-d=orig]").disabled = val == null && !pos.r && pos.z === 1 && pos.x === 50 && pos.y === 50;
+    };
+    /* Size of the photo at a zoom, and the window people see (both in pixels of this small view) */
+    const view = () => ({ w: inner.clientWidth, h: crop.clientHeight }), size = z => { const r = shape(), w = Math.max(inner.clientWidth, inner.clientHeight * r) * z; return { w, h: w / r }; };
+    const spot = () => {   // top left corner of the photo now
+      const V = view(), S = size(pos.z); if (pos.r) return { l: (V.w - S.w) * pos.x / 100, t: (V.h - S.h) * pos.y / 100 };
+      return { l: (V.w - S.w) * pos.x / 100, t: (inner.clientHeight - S.h) * pos.y / 100 };
+    };
+    function put(l, t, z) {   // keep the photo against the edges, or inside them when zoomed out
+      const V = view(), S = size(z), part = (a, gap) => Math.abs(gap) < 1 ? 50 : Math.min(100, Math.max(0, a / gap * 100));
+      pos = { x: part(l, V.w - S.w), y: part(t, V.h - S.h), z, r: shape() }; paint();
     }
+    const move = (dx, dy) => { if (!shape()) return; const c = spot(); put(c.l + dx, c.t + dy, pos.z); };
+    const zoomTo = z => { if (!shape()) return; const V = view(), c = spot(), k = z / pos.z; put(V.w / 2 - (V.w / 2 - c.l) * k, V.h / 2 - (V.h / 2 - c.t) * k, z); };
+    const load = () => { img.src = H.imgSrc(val ?? H.DEF[k]); paint(); }; img.onload = paint;
+    const center = () => { pos = { x: 50, y: 50, z: 1, r: 0 }; };
     let last = null;
+    crop.ondragstart = e => e.preventDefault();
     crop.onpointerdown = e => { last = [e.clientX, e.clientY]; crop.setPointerCapture(e.pointerId); };
     crop.onpointermove = e => { if (!last) return; move(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; };
     crop.onpointerup = crop.onpointercancel = () => { last = null; };
     crop.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); move(...d); } };
-    zoom.oninput = () => { pos = { ...pos, z: +zoom.value }; paint(); };
+    zoom.oninput = () => zoomTo(+zoom.value);
+    $("[data-d=mid]").onclick = () => { if (shape()) { pos = { x: 50, y: 50, z: pos.z, r: shape() }; paint(); } };
     file.onchange = async () => { const f = file.files[0]; if (!f) return; $("[role=alert]").textContent = ""; try { val = await shrink(f); center(); load(); } catch (x) { $("[role=alert]").textContent = "That file couldn't be opened as a photo. Try a JPG or PNG."; } file.value = ""; };
     $("[data-d=orig]").onclick = () => { val = null; center(); load(); };
     $("[data-d=done]").onclick = () => {
-      const r = n => Math.round(n * 100) / 100, p = [pos.x, pos.y, pos.z].map(r).join(","), next = { ...draft };
+      const r = n => Math.round(n * 100) / 100, p = [pos.x, pos.y, pos.z].map(r).join(",") + (pos.r ? "," + pos.r : ""), next = { ...draft };
       if (val == null) delete next[k]; else next[k] = val;
       if (p === "50,50,1") delete next[k + "@pos"]; else next[k + "@pos"] = p;
       dlg.close(); if (same(next, draft)) return; undo.push(draft); draft = next; keep(); show();

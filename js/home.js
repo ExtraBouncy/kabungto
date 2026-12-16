@@ -24,9 +24,27 @@
   document.querySelectorAll("[data-t]").forEach(e => DEF[e.dataset.t] = e.textContent);
   document.querySelectorAll("[data-i]").forEach(e => DEF[e.dataset.i] = e.getAttribute("src"));
   const imgSrc = v => /^(https:|data:image\/)/.test(v) ? v : K.mediaUrl(v);
-  /* Where a photo sits in its frame: "x,y,zoom" saved beside it as "<photo>@pos". 50,50,1 = centered, no zoom */
-  function readPos(v) { const m = /^([\d.]+),([\d.]+),([\d.]+)$/.exec(v || ""), n = (i, d, lo, hi) => { const x = m ? parseFloat(m[i]) : d; return Math.min(hi, Math.max(lo, isNaN(x) ? d : x)); }; return { x: n(1, 50, 0, 100), y: n(2, 50, 0, 100), z: n(3, 1, 1, 3) }; }
-  function place(img, p) { const at = `${p.x}% ${p.y}%`; img.style.objectPosition = at; img.style.transformOrigin = at; img.style.transform = p.z > 1 ? `scale(${p.z})` : ""; }
+  /* Where a photo sits in its frame, saved beside it as "<photo>@pos": "x,y,zoom,shape".
+     zoom 1 = fills the frame, below 1 = zoomed out (a blurred copy fills the empty space). x and y: 0 to 100, 50 = center
+     of the part people can see. shape = width / height of the photo. No shape = the plain centered photo. */
+  function readPos(v) {
+    const a = v ? String(v).split(",").map(Number) : [], n = (i, d, lo, hi) => a.length > 2 && Number.isFinite(a[i]) ? Math.min(hi, Math.max(lo, a[i])) : d;
+    const p = { x: n(0, 50, 0, 100), y: n(1, 50, 0, 100), z: n(2, 1, .2, 3), r: n(3, 0, .1, 10) };
+    if (p.z < 1 && !p.r) p.z = 1;
+    return p;
+  }
+  function place(img, p) {
+    const f = img.parentElement; let b = f.querySelector(":scope > [data-blur]");
+    if (b && !(p.r && p.z < 1)) { b.remove(); b = null; }
+    if (!p.r) { const at = `${p.x}% ${p.y}%`; f.style.containerType = ""; img.style.cssText = p.x === 50 && p.y === 50 && p.z === 1 ? "" : `object-position:${at};transform-origin:${at};transform:scale(${p.z})`; return; }
+    if (p.z < 1) {
+      if (!b) { b = document.createElement("img"); b.alt = ""; b.draggable = false; b.dataset.blur = ""; b.className = "absolute inset-0 h-full w-full object-cover"; b.style.cssText = "filter:blur(14px) brightness(.95);transform:scale(1.15)"; f.insertBefore(b, img); }
+      if (b.src !== img.src) b.src = img.src;
+    }
+    f.style.containerType = "size";
+    const w = `max(100cqw, 100cqh * ${p.r}) * ${p.z}`;   // --cut = how much of the frame is hidden below the edge
+    img.style.cssText = `position:absolute;max-width:none;width:calc(${w});height:calc(${w} / ${p.r});left:calc((100cqw - ${w}) * ${p.x / 100});top:calc((100cqh - var(--cut, 0px) - ${w} / ${p.r}) * ${p.y / 100})`;
+  }
   let content = {}; try { content = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) {}
   function wave(el, text) {   // the soft color wave on the headline
     let i = 0;
