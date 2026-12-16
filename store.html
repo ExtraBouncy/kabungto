@@ -197,7 +197,7 @@
 </div></footer>
 
 <script src="js/config.js"></script>
-<script src="js/kabungto.js?v=029f0ed9"></script>
+<script src="js/kabungto.js?v=c3fd12bc"></script>
 <script>
 /* Store page: shows one store from the database.
    Link format: store.html?s=<store web name>, e.g. store.html?s=sample-carinderia */
@@ -231,7 +231,13 @@ async function load() {
   const fullPage = s.is_live && plan.has_page;
 
   // Page template for this store's category (e.g. "kainan" for carinderias); "simple" is this page itself
-  const tplCode = (cat && cat.template) || "simple";
+  // A store can use another page design than its category's: stores.page.template (must be an active row in "templates")
+  let tplCode = (cat && cat.template) || "simple";
+  const own = (s.page || {}).template;
+  if (fullPage && own && own !== tplCode && /^[a-z]{2,30}$/.test(own)) {
+    const ok = await K.get("templates", `select=code&is_active=eq.true&code=eq.${own}`).catch(() => []);
+    if (ok.length) tplCode = own;
+  }
   if (fullPage && tplCode !== "simple") {
     try {
       const [tpl] = await Promise.all([

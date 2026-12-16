@@ -38,7 +38,9 @@
     return mins >= toMin(h.opens) && mins < toMin(h.closes);
   }
 
+  // "sample/..." = photos of test stores, kept in the website's own img folder
   function photoUrl(path) {
+    if (/^sample\/[\w-]+\.jpg$/.test(path || "")) return "img/" + path;
     return path ? `${C.url}/storage/v1/object/public/${C.photoBucket}/${path}` : null;
   }
 

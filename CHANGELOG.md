@@ -10,6 +10,15 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.26.0 — 2026-12-16 · New food store page design (Karinderya)
+- **New page design for food stores**, from RJ's Base44 "CarinderiaExpress": cover with headline, today's menu with Add buttons, "Your order" beside the menu (a sheet from the bottom on phones), how ordering works, and a checkout page.
+- **Checkout is a placeholder.** The button says "Online ordering coming soon". Customers can call, text, copy the order, or use Messenger when the store has it. `#thank-you` shows the confirmation page, marked as a preview.
+- Kept from Kainan: menu groups, open or closed now, menu board, sold out, small photos on phones.
+- **One store can use its own design** (`stores.page.template`), so designs can be compared. Kuya Koy's (Kainan) and Aling Nena's (Tindahan) are unchanged.
+- **New red palette "Pula".** The free "Other" color picker is gone from the store dashboard: owners choose from preset colors only.
+- New test store: Tiya Luz Carinderia (sample). Its photos are in `img/sample`.
+- Database: migration 22 (`templates` row karinderya, `palettes` row pula). New files: `js/template-karinderya.js`, `css/template-karinderya.css`, `img/sample/`.
+
 ## v0.25.0 — 2026-12-16 · Moving photos at the top of the front page
 - The three photos now move: every few seconds each one slides to the next place, takes the size of that place (tall, short, tall), and the loop starts again.
 - They rest while the mouse is over them and have a small pause button. For people who turned off motion on their device, they stay still.

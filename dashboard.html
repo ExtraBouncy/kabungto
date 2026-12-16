@@ -534,7 +534,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/kabungto.js?v=029f0ed9"></script>
+<script src="js/kabungto.js?v=c3fd12bc"></script>
 <script src="js/deliveries.js?v=1ef112a5"></script>
 <script>
 /* ===== Store dashboard: the logged-in owner edits their own store ===== */
@@ -565,7 +565,8 @@ let templates = [], palettes = [];
 // The page template of the saved category: decides the page design and the cover shape
 function curTemplate() {
   const c = cats.find(x => x.id === S.category_id);
-  const code = (c && c.template) || "simple";
+  const own = (S.page || {}).template;   // a page design chosen for this store only
+  const code = own && templates.some(t => t.code === own && t.is_active) ? own : (c && c.template) || "simple";
   return templates.find(t => t.code === code) || { code, name: code === "simple" ? "Simple" : code, description: "" };
 }
 function isTindahan() { return curTemplate().code === "tindahan"; }
@@ -754,7 +755,7 @@ function renderStyleAndChecklist() {
   const t = curTemplate();
   $("style-name").textContent = t.name;
   $("style-desc").textContent = t.description || "";
-  $("style-ico").innerHTML = t.code === "kainan" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
+  $("style-ico").innerHTML = t.code === "kainan" || t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
   document.querySelector('.qa [data-go="menu"]:not([data-add])').innerHTML = t.code === "tindahan" ? "<i>&#9745;</i>Stock" : "<i>&#9744;</i>Sold out";
   document.querySelector('.qa [data-add]').innerHTML = t.code === "tindahan" ? "<i>&#43;</i>Add product" : "<i>&#43;</i>Add item";
   const withPhoto = items.filter(i => i.photo_path).length;
@@ -768,7 +769,7 @@ function renderStyleAndChecklist() {
     ["Set your opening hours", openDays > 0, "info"],
     ["Write a short About us", !!S.about, "info"]
   ];
-  if (t.code === "kainan") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
+  if (t.code === "kainan" || t.code === "karinderya") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
   const done = list.filter(x => x[1]).length, pct = Math.round(done / list.length * 100);
   $("chk-pct").textContent = `${done} of ${list.length}`;
   $("chk-bar").style.width = pct + "%";
@@ -1026,7 +1027,8 @@ function renderInfo() {
 }
 // Extra fields for page styles that use them (Kainan)
 function renderPageDetails() {
-  const c = cats.find(x => x.id === D.category_id), code = (c && c.template) || "simple";
+  const c = cats.find(x => x.id === D.category_id), own = (S.page || {}).template;
+  const code = own && templates.some(t => t.code === own && t.is_active) ? own : (c && c.template) || "simple";
   const t = templates.find(x => x.code === code);
   $("page-details").classList.toggle("hide", code === "simple");
   $("pd-style").textContent = t ? t.name : code;
@@ -1052,12 +1054,8 @@ function renderColors() {
     const p = palettes.find(x => x.code === b.dataset.pal);
     D.page.palette = p.code; D.theme_color = p.main.toLowerCase(); renderColors(); renderHead(); setDirty(true);
   });
-  const custom = !D.page.palette && !COLORS.includes(D.theme_color.toLowerCase());
-  $("colors").innerHTML = COLORS.map(c => `<button style="background:${c}" class="${!D.page.palette && c === D.theme_color.toLowerCase() ? "on" : ""}" data-c="${c}" title="${c}"></button>`).join("") +
-    `<label>Other<input type="color" id="c-custom" value="${D.theme_color}" class="${custom ? "on" : ""}"></label>`;
+  $("colors").innerHTML = COLORS.map(c => `<button style="background:${c}" class="${!D.page.palette && c === D.theme_color.toLowerCase() ? "on" : ""}" data-c="${c}" title="${c}"></button>`).join("");   // presets only, no free color (RJ, Dec 16)
   $("colors").querySelectorAll("button").forEach(b => b.onclick = () => { D.page.palette = ""; D.theme_color = b.dataset.c; renderColors(); renderHead(); setDirty(true); });
-  $("c-custom").oninput = e => { D.page.palette = ""; D.theme_color = e.target.value; renderHead(); setDirty(true); };
-  $("c-custom").onchange = renderColors;
 }
 function renderHours() {
   $("hrs").innerHTML = DAY_ORDER.map(d => { const h = D.hours[d]; return `<tr><td><b>${K.DAYS[d]}</b></td>
