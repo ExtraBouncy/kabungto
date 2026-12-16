@@ -1,0 +1,251 @@
+/* ===== MAIN FRONT PAGE =====
+   Real stores, towns and products come from Supabase. Placeholders come from js/samples.js.
+   Order everywhere: Featured (paid) first, then the visitor's town, then nearby towns. */
+(function () {
+  const $ = id => document.getElementById(id), esc = K.esc;
+  const IC = {"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "search-x": "<path d=\"m13.5 8.5-5 5\"/><path d=\"m8.5 8.5 5 5\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "image-up": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>"};
+  const ic = (n, c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${c}">${IC[n]}</svg>`;
+  const GROUPS = ["Stores", "Food", "Clinics", "Schools", "Offices", "Services"];
+  const VERB = { Food: "Serves", Stores: "Sells" };
+  const QUICK = ["Adobo", "Pandesal", "Bigas", "Dentist", "Haircut", "School"];
+  const WORDS = ["Adobo", "Pandesal", "Bigas", "Dentist", "Lechon", "Barbershop", "Laboratory", "Hardware", "Preschool", "Siopao", "Phone repair", "Insurance", "Tailor", "Sari-sari"];
+  let TOWNS = [], PLACES = [], ready = false, failed = false;
+  const townOf = s => TOWNS.find(t => t.slug === s);
+  const lower = s => String(s || "").toLowerCase();
+
+  /* ---- The visitor's town is remembered on this phone or computer ---- */
+  const KEY = "kabungto_my_town";
+  let town = ""; try { town = localStorage.getItem(KEY) || ""; } catch (e) {}
+  function setTown(t) { town = townOf(t) ? t : ""; try { localStorage.setItem(KEY, town); } catch (e) {} showTown(); }
+
+  /* ---- Texts and photos changed in Edit mode (latest published version) ---- */
+  const CKEY = "kabungto_home_content";
+  const DEF = {};
+  document.querySelectorAll("[data-t]").forEach(e => DEF[e.dataset.t] = e.textContent);
+  document.querySelectorAll("[data-i]").forEach(e => DEF[e.dataset.i] = e.getAttribute("src"));
+  const imgSrc = v => /^(https:|data:image\/)/.test(v) ? v : K.mediaUrl(v);
+  let content = {}; try { content = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) {}
+  function wave(el, text) {   // the soft color wave on the headline
+    let i = 0;
+    el.innerHTML = text.split(" ").map(w => `<span class="whitespace-nowrap">${[...w].map(c => `<span class="letter-wave" style="--i:${i++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
+    el.setAttribute("aria-label", text);
+  }
+  function applyContent(c, editing) {
+    content = c || {};
+    document.querySelectorAll("[data-t]").forEach(e => {
+      const v = content[e.dataset.t] ?? DEF[e.dataset.t];
+      const shown = v.split("Kabungto.ph").join(K.siteName());
+      if (e.hasAttribute("data-wave") && !editing) wave(e, shown); else { e.textContent = shown; e.removeAttribute("aria-label"); }
+    });
+    document.querySelectorAll("[data-i]").forEach(e => { const s = imgSrc(content[e.dataset.i] ?? DEF[e.dataset.i]); if (e.getAttribute("src") !== s) e.src = s; });
+  }
+
+  /* ---- Pieces ---- */
+  const searchForm = (t, q) => `
+    <form data-search>
+      <div class="grid divide-y divide-border/70 md:grid-cols-[1fr_1.35fr_auto] md:divide-x md:divide-y-0">
+        <label class="flex cursor-pointer items-center gap-3 px-5 py-4">${ic("map-pin", "h-4 w-4 shrink-0 text-clay")}<span class="sr-only">Town</span>
+          <select name="town" class="w-full cursor-pointer appearance-none bg-transparent text-[15px] text-ink outline-none"><option value="">All towns</option>${TOWNS.map(x => `<option value="${esc(x.slug)}" ${x.slug === t ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${ic("chevron-down", "h-4 w-4 shrink-0 text-muted-foreground/70")}</label>
+        <label class="flex cursor-text items-center gap-3 px-5 py-4">${ic("search", "h-4 w-4 shrink-0 text-clay")}<span class="sr-only">What are you looking for?</span>
+          <input name="q" value="${esc(q || "")}" maxlength="80" autocomplete="off" placeholder="Adobo, bigas, dentist…" class="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted-foreground/70"></label>
+        <div class="p-2"><button type="submit" class="group flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-clay md:h-full md:py-3">Search${ic("arrow-right", "h-4 w-4 transition-transform group-hover:translate-x-0.5")}</button></div>
+      </div>
+    </form>
+    <div class="flex flex-wrap items-center gap-2 px-3 pb-1 pt-4 sm:px-4"><span class="pr-1 text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground/70">Try</span>${quick()}</div>`;
+  const quick = () => QUICK.map(w => `<button type="button" data-quick="${w}" class="rounded-full border border-border/80 px-3 py-1 text-xs text-ink/70 transition-colors hover:border-ink/30 hover:bg-secondary/60 hover:text-ink">${w}</button>`).join("");
+  const photo = (src, name, cls) => src
+    ? `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy" class="h-full w-full object-cover ${cls || ""}">`
+    : `<span class="grid h-full w-full place-items-center bg-clay/15 font-display text-5xl font-light text-clay">${esc(name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").slice(0, 2).map(w => w[0] || "").join(""))}</span>`;
+  const pill = (t, c) => `<span class="rounded-full px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] ${c}">${esc(t)}</span>`;
+  function card(p, o) {
+    const t = townOf(p.town), away = o.town && p.town !== o.town && ["Food", "Stores"].includes(p.group);
+    const where = [t ? t.name : "", away ? "Pick-up only" : "", p.sample ? "Sample" : ""].filter(Boolean).join(" · ");
+    return `<a href="${p.sample ? "#/sample/" + p.slug : "store.html?s=" + encodeURIComponent(p.slug)}" class="group flex flex-col overflow-hidden rounded-[1.25rem] bg-card text-left ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_34px_70px_-34px_rgba(0,0,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay">
+      <div class="relative aspect-[4/3] overflow-hidden bg-ink/10">${photo(p.photo, p.name, "transition-transform duration-500 group-hover:scale-[1.04]")}
+        <span class="absolute left-3 top-3 flex">${pill(p.group, "bg-paper/95 text-ink")}</span>
+        ${o.featured ? `<span class="absolute right-3 top-3 flex">${pill("Featured", "bg-clay text-paper")}</span>` : ""}
+        ${p.hit ? `<span class="absolute bottom-3 left-3 flex">${pill((VERB[p.group] || "Offers") + " " + p.hit, "bg-clay text-paper")}</span>` : ""}</div>
+      <div class="flex flex-1 flex-col p-5">
+        <div class="flex items-start justify-between gap-3"><h3 class="font-display text-xl leading-tight text-ink">${esc(p.name)}</h3>${ic("arrow-up-right", "mt-1 h-4 w-4 shrink-0 text-ink/25 transition-colors group-hover:text-clay")}</div>
+        <p class="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">${ic("map-pin", "h-3 w-3 shrink-0")}${esc(where)}</p>
+        ${p.tagline ? `<p class="mt-3 text-sm leading-relaxed text-muted-foreground">${esc(p.tagline)}</p>` : ""}
+        ${p.offers.length ? `<p class="mt-auto pt-4 text-[0.65rem] uppercase tracking-[0.16em] text-clay">${esc(p.offers.slice(0, 3).join(" · "))}</p>` : ""}
+      </div></a>`;
+  }
+  const grid = (list, o) => `<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(p => card(p, o)).join("")}</div>`;
+
+  function group(list, t) {
+    const T = townOf(t), feat = list.filter(p => t ? p.featuredIn.includes(t) : p.featuredIn.length).slice(0, 6);
+    const rest = list.filter(p => !feat.includes(p));
+    return { feat, local: T ? rest.filter(p => p.town === t) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] };
+  }
+  function find(q, cat) {
+    const terms = lower(q).split(/\s+/).filter(Boolean), all = s => terms.every(w => lower(s).includes(w));
+    return PLACES.filter(p => (!cat || p.group === cat) && all([p.name, p.tagline, p.group, p.words, ...p.offers].join(" ")))
+      .map(p => ({ ...p, hit: terms.length ? p.offers.find(all) : "" })).sort((a, b) => !!b.hit - !!a.hit);
+  }
+  const closedNote = T => T && !T.open ? `The ${esc(T.name)} town page isn't open yet, but the pages here are live.` : "";
+
+  /* ---- Home ---- */
+  function showTown() {
+    const T = townOf(town), hot = T && T.open ? T : TOWNS.find(t => t.open);
+    $("town-top").innerHTML = `<option value="">Choose town</option>` + TOWNS.map(t => `<option value="${esc(t.slug)}" ${t.slug === town ? "selected" : ""}>${esc(t.name)}</option>`).join("");
+    if (hot) { $("hot-link").href = `town.html?town=${hot.slug}#hotlines`; $("hot-link").textContent = hot.name + " hotlines"; }
+    const own = document.querySelector("#search [data-searchform]"), typed = own.querySelector("[name=q]");
+    own.innerHTML = searchForm(town, typed ? typed.value : "");
+    if (!ready) return;
+    const g = group(PLACES, town), head = t => `<h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${t}</h3>`;
+    $("f-all").hidden = !!T; $("f-town").hidden = !T; $("f-town").textContent = T ? `Featured in ${T.name}.` : "";
+    const line = h => `<p class="mt-14 border-t border-paper/15 pt-6 text-paper/75">${h}</p>`;
+    $("home-list").innerHTML = (failed ? line("Stores couldn't load. Please check your internet and open the page again.") : "")
+      + (g.feat.length ? grid(g.feat, { town, featured: true }) : `<p class="mt-12 text-paper/70">No featured places here yet.</p>`)
+      + (T && T.open ? line(`Hotlines, fares, permits and town news are on the <a class="text-paper underline underline-offset-4" href="town.html?town=${esc(T.slug)}">${esc(T.name)} town page</a>.`) : "")
+      + (closedNote(T) ? line(closedNote(T)) : "")
+      + (T && g.local.length ? `<div class="mt-14">${head("More in " + esc(T.name))}${grid(g.local, { town })}</div>` : "")
+      + (g.near.length ? `<div class="mt-16">${head("From nearby towns")}${grid(g.near, { town })}</div>` : "");
+    backdrop();
+  }
+  function showTowns() {
+    $("town-list").innerHTML = TOWNS.map(t => { const n = PLACES.filter(p => p.town === t.slug).length;
+      return `<li class="border-b border-paper/10"><a href="${t.open ? "town.html?town=" + esc(t.slug) : "#/search?town=" + esc(t.slug)}" class="group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-5 sm:grid-cols-[1.2fr_1fr_auto]">
+        <span class="col-start-1 row-start-1 font-display text-2xl font-light text-paper sm:text-3xl">${esc(t.name)}</span>
+        <span class="col-start-1 row-start-2 text-sm text-paper/60 sm:col-start-2 sm:row-start-1">${esc(t.province)}, ${n} ${n === 1 ? "page" : "pages"}${t.sample ? " (sample)" : ""}</span>
+        <span class="col-start-2 row-start-1 flex items-center gap-2 text-sm text-paper/80 sm:col-start-3">${t.open ? "Open now" : "Pages only"}${ic("arrow-up-right", "h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5")}</span></a></li>`; }).join("");
+    $("foot-towns").innerHTML = TOWNS.map(t => `<li><a class="hover:text-paper" href="${t.open ? "town.html?town=" + esc(t.slug) : "#/search?town=" + esc(t.slug)}">${esc(t.name)}</a></li>`).join("");
+    $("foot-cats").innerHTML = GROUPS.filter(c => PLACES.some(p => p.group === c)).map(c => `<li><a class="hover:text-paper" href="#/search?cat=${c}">${c}</a></li>`).join("");
+  }
+
+  /* ---- Search results ---- */
+  const href = (t, q, cat) => "#/search?" + new URLSearchParams(Object.entries({ town: t, q, cat }).filter(x => x[1]));
+  function showSearch(P) {
+    const q = (P.get("q") || "").slice(0, 80), cat = GROUPS.includes(P.get("cat")) ? P.get("cat") : "", t = townOf(P.get("town")) ? P.get("town") : "", T = townOf(t);
+    const g = group(find(q, cat), t), n = g.feat.length + g.local.length + g.near.length;
+    const part = (title, l, f) => l.length ? `<section class="mt-12"><h2 class="font-display text-2xl text-ink">${esc(title)}</h2>${grid(l, { town: t, featured: f }).replace("mt-8", "mt-5")}</section>` : "";
+    $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
+      <p class="eyebrow text-clay">Results</p>
+      <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
+      <p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground">${ic("map-pin", "h-3.5 w-3.5 shrink-0 text-clay")}<span>${ready ? `${n} ${n === 1 ? "place" : "places"}${T ? ` in ${esc(T.name)}${g.near.length ? " and nearby" : ""}` : " across all towns"}` : "Searching…"}</span></p>
+      <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
+      ${T && T.open ? `<p class="mt-6 text-sm text-muted-foreground">Hotlines, fares and town news: <a class="text-clay underline underline-offset-4" href="town.html?town=${esc(t)}">${esc(T.name)} town page</a></p>` : closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
+      ${!ready ? "" : n ? part("Featured", g.feat, true) + part(T ? "In " + T.name : "All towns", g.local) + part("From nearby towns", g.near)
+        : `<div class="mt-12 rounded-[1.5rem] border border-dashed border-border bg-card/60 px-6 py-16 text-center">${ic("search-x", "mx-auto h-7 w-7 text-clay")}<h2 class="mt-5 font-display text-2xl text-ink">${failed ? "Stores couldn't load" : "Wala pa"}</h2><p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">${failed ? "Please check your internet and try again." : T ? `We couldn't find that in ${esc(T.name)} yet. Try another word, or search all towns.` : "Try another word or category."}</p><div class="mt-6 flex flex-wrap justify-center gap-2">${quick()}</div></div>`}
+    </div>`;
+  }
+
+  /* ---- Page of a placeholder store ---- */
+  function showSample(slug) {
+    const p = PLACES.find(x => x.sample && x.slug === slug);
+    if (!p) { $("v-other").innerHTML = `<div class="mx-auto max-w-6xl px-5 py-24 sm:px-8"><h1 class="font-display text-3xl text-ink">${ready ? "This page isn't here." : "Loading…"}</h1><a class="mt-4 inline-block text-clay underline underline-offset-4" href="#/">Back to the front page</a></div>`; return; }
+    const T = townOf(p.town), row = (i, l, v) => `<div class="flex items-start gap-3">${ic(i, "mt-0.5 h-4 w-4 shrink-0 text-clay")}<div><dt class="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/80">${l}</dt><dd class="mt-0.5 text-ink">${v}</dd></div></div>`;
+    $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-8 sm:px-8 sm:pt-12">
+      <a href="${href(p.town)}" class="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-ink">${ic("arrow-left", "h-4 w-4")}All places in ${esc(T.name)}</a>
+      <div class="mt-7 max-w-3xl"><div class="flex flex-wrap items-center gap-3 text-xs">${pill(p.group, "bg-ink text-paper")}${pill("Sample page", "bg-clay text-paper")}<span class="flex items-center gap-1.5 text-muted-foreground">${ic("map-pin", "h-3 w-3 text-clay")}${esc(T.name)}</span></div>
+        <h1 tabindex="-1" class="mt-4 font-display text-[clamp(2.2rem,5.2vw,3.6rem)] font-light leading-[1.02] tracking-[-0.025em] text-ink outline-none">${esc(p.name)}</h1>
+        <p class="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">${esc(p.tagline)}</p></div>
+      <div class="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+        <div class="space-y-8"><div class="aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-ink/10">${photo(p.photo, p.name)}</div>
+          <div><h2 class="font-display text-2xl text-ink">${VERB[p.group] ? "Known for" : "Services"}</h2><div class="mt-4 flex flex-wrap gap-2">${p.offers.map(x => `<span class="rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-ink/80">${esc(x)}</span>`).join("")}</div></div></div>
+        <aside class="lg:sticky lg:top-24 lg:self-start"><div class="rounded-[1.25rem] border border-border/80 bg-card p-6"><p class="eyebrow text-muted-foreground">Visit</p><dl class="mt-5 space-y-4 text-sm">${row("clock", "Hours", esc(p.hours))}${row("map-pin", "Address", "Sample address, " + esc(T.name))}${row("phone", "Phone", "09XX XXX XXXX")}</dl></div>
+          <a href="signup.html" class="group mt-4 flex items-center justify-between rounded-[1.25rem] bg-ink px-6 py-5 text-paper transition-colors hover:bg-clay"><span class="text-sm">This could be your business. Get your own page</span>${ic("arrow-up-right", "h-4 w-4 shrink-0")}</a></aside>
+      </div></div>`;
+  }
+
+  /* ---- Moving between home, search and placeholder pages ---- */
+  let homeY = 0, last = "";
+  function route() {
+    const h = location.hash, home = !/^#\/(search|sample)/.test(h);
+    if (last === "home" && !home) homeY = window.scrollY;
+    $("v-home").hidden = !home; $("v-other").hidden = home;
+    if (home) { if (last === "other") window.scrollTo({ top: homeY, behavior: "instant" }); last = "home"; if (/^#[a-z]+$/.test(h)) jump(h.slice(1)); }
+    else {
+      const [path, qs] = h.slice(2).split("?");
+      path === "search" ? showSearch(new URLSearchParams(qs || "")) : showSample(decodeURIComponent(path.split("/")[1] || ""));
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (last) { const t = $("v-other").querySelector("h1"); if (t) t.focus({ preventScroll: true }); }
+      last = "other";
+    }
+    backdrop();
+  }
+  function jump(id) {
+    if ($("v-home").hidden) { homeY = 0; location.hash = "#/"; setTimeout(() => jump(id), 80); return; }
+    const e = $(id); if (e) e.scrollIntoView({ block: "start" });
+  }
+
+  /* ---- The background warms, then turns dark, following the scroll ---- */
+  const STOPS = [[248, 243, 234], [241, 231, 215], [222, 200, 175], [27, 26, 23]]; let frame = 0;
+  function paint() {
+    frame = 0; if ($("v-home").hidden) { $("ground").style.backgroundColor = ""; return; }
+    const end = document.querySelector("[data-backdrop-end]").getBoundingClientRect().top + scrollY;
+    const s = Math.min(1, Math.max(0, scrollY / Math.max(1, end - innerHeight * .65))) * 3, i = Math.min(2, Math.floor(s));
+    $("ground").style.backgroundColor = `rgb(${STOPS[i].map((v, k) => Math.round(v + (STOPS[i + 1][k] - v) * (s - i))).join(" ")})`;
+  }
+  function backdrop() { if (!frame) frame = requestAnimationFrame(paint); }
+  addEventListener("scroll", backdrop, { passive: true }); addEventListener("resize", backdrop);
+
+  /* ---- Clicks and forms ---- */
+  document.addEventListener("click", e => {
+    if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
+    const j = e.target.closest("[data-jump]"); if (j) return jump(j.dataset.jump);
+    const q = e.target.closest("[data-quick]"); if (q) { const f = q.closest("#v-other,#search").querySelector("[name=town]"); location.hash = href(f ? f.value : town, q.dataset.quick); }
+  });
+  document.addEventListener("submit", e => {
+    if (e.target.matches("[data-search]")) { e.preventDefault(); const f = e.target.elements; if (f.town.value) setTown(f.town.value); location.hash = href(f.town.value, f.q.value.trim()); }
+    if (e.target.id === "own-form") { e.preventDefault(); try { sessionStorage.setItem("kabungto_new_name", $("biz").value.trim()); } catch (x) {} location.href = "signup.html"; }
+  });
+  $("town-top").addEventListener("change", e => { setTown(e.target.value); if (!$("v-other").hidden && /^#\/search/.test(location.hash)) { const P = new URLSearchParams(location.hash.split("?")[1]); location.hash = href(town, P.get("q"), P.get("cat")); } });
+  $("biz").addEventListener("input", e => {
+    const v = e.target.value.trim(), s = lower(v).replace(/\b(store|shop|eatery)\b/g, "").normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 30);
+    $("biz-name").textContent = v || "Aling Nena's Store"; $("biz-slug").textContent = v ? s || "yourpage" : "alingnena";
+  });
+  addEventListener("hashchange", route);
+
+  /* ---- Load everything ---- */
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const groupOf = c => !c ? "Stores" : c.template === "kainan" ? "Food" : ({ health: "Clinics", school: "Schools", service: "Services", office: "Offices" })[c.type_code] || "Stores";
+  async function load() {
+    let samples = true;
+    try {
+      const [towns, cats, set] = await Promise.all([K.get("towns", "select=id,slug,name,province&is_active=eq.true&order=sort"), K.get("categories", "select=id,name,type_code,template"), K.get("app_settings", "select=value&key=eq.show_sample_stores")]);
+      samples = !set.length || set[0].value !== false;
+      TOWNS = towns.map(t => ({ ...t, open: true, near: [] }));
+      const stores = (await K.get("stores_view", "select=id,slug,name,tagline,category_id,town_id,is_featured&is_live=eq.true")).filter(s => !/^sample-/.test(s.slug));
+      const ids = stores.map(s => s.id).join(",");
+      const [items, photos] = ids ? await Promise.all([K.get("items", `select=store_id,name,is_best&store_id=in.(${ids})&order=is_best.desc,sort,name`), K.get("store_photos", `select=store_id,kind,path&kind=in.(cover,logo)&store_id=in.(${ids})`)]) : [[], []];
+      PLACES = stores.map(s => {
+        const c = cats.find(x => x.id === s.category_id), t = towns.find(x => x.id === s.town_id), ph = k => (photos.find(p => p.store_id === s.id && p.kind === k) || {}).path;
+        return { slug: s.slug, name: s.name, tagline: s.tagline || "", town: t ? t.slug : "", group: groupOf(c), words: c ? c.name : "", featuredIn: s.is_featured && t ? [t.slug] : [], offers: items.filter(i => i.store_id === s.id).map(i => i.name), photo: K.photoUrl(ph("cover") || ph("logo")) };
+      });
+    } catch (e) { console.error(e); failed = true; if (!TOWNS.length) TOWNS = [{ slug: KABUNGTO.town, name: "Dagami", province: "Leyte", open: true, near: [] }]; }
+    if (samples && window.KABUNGTO_SAMPLES) {
+      KABUNGTO_SAMPLES.towns.forEach(t => { if (!townOf(t.slug)) { TOWNS.push({ ...t, sample: true }); t.near.forEach(n => { const x = townOf(n); if (x && x.open && !x.near.includes(t.slug)) x.near.push(t.slug); }); } });
+      PLACES = PLACES.concat(KABUNGTO_SAMPLES.places);
+    }
+    shuffle(PLACES); ready = true;   // everyone gets a turn at the front
+    if (!townOf(town)) town = "";
+    showTown(); showTowns(); if (!$("v-other").hidden) route();
+    if (/^#[a-z]+$/.test(location.hash)) jump(location.hash.slice(1));
+  }
+  async function loadContent() {
+    try { const c = await K.get("rpc/site_page", "p_page=home"); if (window.KabungtoEdit && KabungtoEdit.on) return; try { localStorage.setItem(CKEY, JSON.stringify(c || {})); } catch (e) {} if (JSON.stringify(c || {}) !== JSON.stringify(content)) applyContent(c || {}); }
+    catch (e) { console.warn("Page texts not loaded", e); }
+  }
+  /* Site logo or first letter of the site name */
+  async function showLogo() {
+    await K.refreshSite();
+    const rows = await K.get("app_settings", "select=value&key=eq.site_logo").catch(() => []), l = rows[0] && rows[0].value;
+    document.querySelectorAll("[data-logo]").forEach(e => { if (l) { e.innerHTML = `<img src="${K.mediaUrl(l)}" alt="" class="h-full w-full object-cover">`; } else e.textContent = K.siteName().charAt(0).toUpperCase(); });
+    applyContent(content, document.documentElement.classList.contains("editing"));
+  }
+
+  $("words").innerHTML = [0, 1].map(r => WORDS.map(w => `<span class="flex items-center" ${r ? 'aria-hidden="true"' : ""}><span class="px-5 text-[0.72rem] uppercase tracking-[0.22em] text-ink/70">${w}</span><span class="h-1 w-1 rounded-full bg-clay/50"></span></span>`).join("")).join("");
+  document.querySelectorAll("[data-logo]").forEach(e => e.textContent = K.siteName().charAt(0).toUpperCase());
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .4 }); document.querySelectorAll(".reveal").forEach(e => io.observe(e)); }
+  else document.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
+  applyContent(content); showTown(); route(); load(); loadContent(); showLogo();
+
+  /* ---- Edit mode: loads only when someone is logged in on this browser; js/edit.js then checks for an admin ---- */
+  window.KabungtoHome = { DEF, apply: applyContent, get content() { return content; }, ic };
+  let logged = false; try { logged = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
+  if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js")).catch(e => console.warn("Edit mode not loaded", e)); }
+  else if (/[?&]edit=1/.test(location.search)) location.replace("login.html");
+})();

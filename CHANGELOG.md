@@ -10,6 +10,17 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.20.0 — 2026-12-16 · New main front page for all towns, with Edit mode
+- **New front page (`index.html`)** in RJ's Base44 design, for all towns: search by dish, product or service, Featured places, town list and "Get your own page". The old front page is now the **Dagami town page (`town.html`)**, with everything still on it (hotlines, fares, notices, posts).
+- **Order of stores:** Featured (paid) first, then the visitor's town, then nearby towns. The chosen town is remembered on the phone or computer.
+- **Kuya Koy's and Aling Nena's are connected** to their real pages and products. The other stores are placeholders marked "Sample" (`js/samples.js`), with sample towns Tanauan, Burauen and Bacolod. Hide them all with the setting `show_sample_stores` = false.
+- **Emergency strip** at the very top: call 911, and the town's hotlines.
+- **Edit mode (admins only):** Admin page → Site settings → **Edit front page**. Click a text to type, click a photo to change it, Undo, **Publish**, and Versions to go back to an older one. Unpublished changes stay on the device.
+- "Get my page" carries the typed business name to the sign-up form. Links to the town page updated on all pages.
+- **Site name** changed to ProudPlaza (Admin page → Site settings).
+- New files: `town.html`, `js/home.js`, `js/samples.js`, `js/edit.js`, `css/home.css`.
+- **Database (migration 21):** new table `site_pages` (one row per publish; only admins can read or add, nobody can change or delete), function `site_page(page)` for visitors, setting `show_sample_stores`.
+
 ## v0.19.0 — 2026-12-15 · Tindahan redesign, 3-color palettes, contact links
 - **Tindahan (sari-sari) page redesigned** as a simple store website with **Home, About, Products and Contact** (bottom menu on phones and tablets, top menu on computers):
   - **Home:** cover photo with "Open now", headline, tagline, category + search box; Best sellers, Bagong dating, Shop by category.

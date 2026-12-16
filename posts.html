@@ -91,7 +91,7 @@
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
     </span>
     <nav>
-      <a href="index.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="index.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
+      <a href="town.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="town.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
     </nav>
     <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
   </div>
@@ -99,7 +99,7 @@
 
 <div class="top">
   <div class="wrap">
-    <div class="crumb"><a href="index.html" id="home-link"><span data-town>Dagami</span></a> &rsaquo; <span id="crumb">Guides and news</span></div>
+    <div class="crumb"><a href="town.html" id="home-link"><span data-town>Dagami</span></a> &rsaquo; <span id="crumb">Guides and news</span></div>
     <h1 id="title">Guides and news</h1>
     <p id="desc">Permits, how-tos and announcements for <span data-town>Dagami</span>.</p>
     <form class="search" id="sform" role="search">
@@ -162,7 +162,7 @@
       if (!town) { $("empty").textContent = "This town isn't on the site yet."; $("empty").classList.remove("hide"); return; }
       document.querySelectorAll("[data-town]").forEach(el => el.textContent = town.name);
       document.querySelectorAll("[data-province]").forEach(el => el.textContent = town.province);
-      $("home-link").href = "index.html" + KP.townQ(true);
+      $("home-link").href = "town.html" + KP.townQ(true);
       $("nav-permits").href = KP.listHref("permits"); $("nav-guides").href = KP.listHref("guides");
       const c = cats.find(x => x.code === cat && x.is_active);
       if (!c) cat = "";

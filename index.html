@@ -1,412 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kabungto.ph — Dagami | Your town guide</title>
-<style>
-  :root{
-    --green:#1f5e3b; --green-dark:#174a2e; --green-soft:#e6efe8;
-    --cream:#f7f3ea; --card:#ffffff; --ink:#1d2420; --muted:#5f6b64;
-    --line:#e3ddd0; --amber:#fff4d6; --amber-line:#f0c96a; --red:#c0392b;
-    --radius:14px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.45}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  .ph{color:var(--muted);font-style:italic}
-  .hide{display:none!important}
-
-  /* Header */
-  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  .bar{display:flex;align-items:center;gap:16px;height:68px}
-  .brand{display:flex;align-items:center;gap:10px}
-  .logo{flex:none;width:40px;height:40px;border:2px dashed var(--green);border-radius:10px;background:var(--green-soft);display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--green)}
-  .brand b{font-size:20px;color:var(--green);letter-spacing:-.3px}
-  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:-2px}
-  .town{margin-left:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff;background:var(--green);white-space:nowrap;cursor:pointer}
-  .town:hover{background:var(--green-dark)}
-  nav{margin-left:auto;display:flex;gap:22px;font-size:14px;font-weight:500}
-  nav a:hover{color:var(--green)}
-  .menu{display:none;flex:none}
-
-  /* Hero (town identity) */
-  .hero{position:relative;color:#fff;padding:40px 0 38px;
-    background:
-      linear-gradient(rgba(23,74,46,.80),rgba(31,94,59,.90)),
-      repeating-linear-gradient(45deg,#3a7a54,#3a7a54 14px,#336f4b 14px,#336f4b 28px);}
-  /* To use a real photo later, replace the second background line with: url("images/dagami-hero.jpg") center/cover */
-  .photo-tag{position:absolute;right:16px;top:10px;font-size:11px;font-weight:600;opacity:.55;letter-spacing:.3px}
-  .youre{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
-  .hero.has-cover{background-size:cover;background-position:center;padding:64px 0 62px}
-  .tline{display:flex;align-items:center;gap:14px;margin-top:6px}
-  .tlogo{flex:none;width:72px;height:72px;border-radius:16px;background:#fff;object-fit:contain;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-  .townname{font-size:46px;font-weight:800;letter-spacing:.5px;line-height:1.05;text-transform:uppercase}
-  .greet{margin-top:8px;font-size:17px}
-  .greet b{font-weight:700}
-  .greet span{opacity:.85}
-  .sbox{position:relative;margin-top:20px;z-index:4}
-  .search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:4px 16px;color:var(--muted);font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
-  .search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:9px 0;color:var(--ink);background:transparent}
-  .sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:60vh;overflow:auto;padding:6px 0}
-  .sres .grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:8px 16px 4px}
-  .sres a{display:flex;gap:10px;align-items:center;padding:8px 16px}
-  .sres a:hover,.sres a:focus{background:var(--cream);outline:0}
-  .sres a b{font-size:14.5px;font-weight:600;display:block}
-  .sres a small{font-size:12.5px;color:var(--muted)}
-  .sres .none{padding:12px 16px;color:var(--muted);font-size:14px}
-  .sres .all{color:var(--green);font-weight:700;font-size:13.5px;border-top:1px solid var(--line);margin-top:4px}
-
-  /* Alert */
-  .alert{margin-top:-14px;background:var(--amber);border:1px solid var(--amber-line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;position:relative}
-  .alert span b{margin-right:4px}
-  .alert .upd{margin-left:auto;color:var(--muted);font-size:12.5px}
-
-  section{margin-top:28px}
-  h2{font-size:19px;letter-spacing:-.2px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
-  h2 a{font-size:13px;color:var(--green);font-weight:600}
-
-  /* Quick cards */
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:flex-start}
-  .ico{flex:none;width:42px;height:42px;border-radius:10px;background:var(--green-soft);display:grid;place-items:center}
-  .card h3{font-size:15.5px}
-  .card p{font-size:13px;color:var(--muted);margin-top:2px}
-
-  /* Emergency */
-  .sos{background:#fff;border:1px solid #f1c9c4;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .sos strong{color:var(--red);font-size:14.5px;margin-right:4px}
-  .call{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;background:#fff}
-  .call i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
-
-  .c911{border-color:#f1c9c4;color:var(--red)}
-  .call small{font-weight:500;color:var(--muted);font-size:12px}
-  #hot-list{display:contents}
-  .sos-note{flex-basis:100%;font-size:12.5px;color:var(--muted);margin-top:2px}
-  .sos-note b{color:var(--ink)}
-  section[id]{scroll-margin-top:84px}
-  .alert .nb{display:flex;gap:6px;align-items:baseline}
-
-  /* Fares & trips */
-  .fare{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-  .fare:first-child{border-top:0;padding-top:2px}
-  .fare .w{flex:1;min-width:0}
-  .fare b{display:block;font-size:14.5px}
-  .fare small{color:var(--muted);font-size:12.5px}
-  .fare .p{font-weight:800;color:var(--green);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .veh{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:var(--green-soft);color:var(--green);border-radius:6px;padding:2px 7px;margin-right:4px;vertical-align:1px}
-  .times{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .times span{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-variant-numeric:tabular-nums;background:#fff}
-  .times span.past{color:#a8a294;border-style:dashed}
-  .times span.last{background:var(--green);border-color:var(--green);color:#fff}
-  .lastnote{font-size:12.5px;color:var(--muted);margin-top:5px}
-  .fare .lastnote b{display:inline;font-size:inherit;color:var(--ink)}
-
-  /* Two col */
-  .two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
-  .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
-  .row:first-of-type{border-top:0;padding-top:4px}
-  .tag{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:6px}
-  .t-tech{background:#e5eefc;color:#2a5bb8}.t-gov{background:var(--green-soft);color:var(--green)}.t-bills{background:#fdeee0;color:#a35a14}
-  .row b{display:block;font-size:14.5px}
-  a.row:hover b{color:var(--green)}
-  .soonrow{opacity:.55}
-  #latest .row:first-child,#bulletin .row:first-child{border-top:0;padding-top:4px}
-  #bulletin + .soonrow{border-top:1px solid var(--line)}
-  .row small{color:var(--muted);font-size:12.5px}
-
-  .stores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .store{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-  .img{background:repeating-linear-gradient(45deg,#ece7db,#ece7db 10px,#e4dece 10px,#e4dece 20px);display:grid;place-items:center;color:#8a8576;font-size:12px;font-weight:600}
-  .store .img{height:92px;position:relative}
-  .badge{position:absolute;top:8px;left:8px;background:var(--green);color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px}
-  .store div.b{padding:10px 12px}
-  .store b{font-size:14px;display:block}
-  .store small{color:var(--muted);font-size:12px}
-  .btn{margin-top:8px;display:block;text-align:center;background:var(--green);color:#fff;font-size:12.5px;font-weight:600;border-radius:8px;padding:7px}
-
-  .explore .img{height:170px;border-radius:10px}
-  .explore b{display:block;margin-top:10px}
-
-  footer{margin-top:36px;background:#fff;border-top:1px solid var(--line);padding:14px 16px;font-size:11.5px;line-height:1.4;color:var(--muted);text-align:center}
-  footer .f{display:flex;flex-direction:column;align-items:center;gap:2px}
-  footer b{color:var(--ink)}
-
-  @media (max-width:760px){
-    .bar{gap:10px;height:62px}
-    nav{display:none}
-    .menu{display:block;margin-left:4px}
-    .brand small{display:none}
-    .brand b{font-size:17px}
-    .logo{width:34px;height:34px;font-size:8.5px}
-    .town{margin-left:auto;padding:6px 11px;font-size:13px}
-    .hero{padding:26px 0 30px}
-    .townname{font-size:34px}
-    .tlogo{width:54px;height:54px;border-radius:12px}
-    .hero.has-cover{padding:40px 0 40px}
-    .greet{font-size:15px}
-    .cards{grid-template-columns:1fr 1fr;gap:10px}
-    .card{flex-direction:column;gap:8px;padding:13px}
-    .card p{display:none}
-    .two{grid-template-columns:1fr}
-    .alert .upd{margin-left:0}
-  }
-</style>
+<title>Kabungto.ph | Every town's best, in one place</title>
+<meta name="description" content="Find the stores, food, clinics, schools and offices of your town, all in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@300..700&display=swap">
+<link rel="stylesheet" href="css/home.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<!-- MAIN FRONT PAGE (all towns). The town page with hotlines, fares and news is town.html.
+     data-t = text and data-i = photo that the admin can change in Edit mode (js/edit.js).
+     css/home.css is generated from the class names used here, in js/home.js and in js/edit.js. -->
+<div id="ground" aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-background"></div>
 
-<header>
-  <div class="wrap bar">
-    <a class="brand" href="#">
-      <span class="logo">LOGO</span>
-      <span><b>Kabungto.ph</b><small>Your town guide &middot; Community hub</small></span>
+<div class="bg-ink text-paper">
+  <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-0.5 px-5 py-2 text-center text-xs sm:px-8">
+    <a href="tel:911" class="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg>Emergency: call 911</a>
+    <a id="hot-link" href="town.html#hotlines" class="underline underline-offset-4 hover:text-paper/80">Dagami hotlines</a>
+  </p>
+</div>
+
+<header class="sticky top-0 z-40 border-b border-border/50 bg-background/85 backdrop-blur-xl">
+  <div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+    <a href="#/" class="flex items-center gap-2.5">
+      <span data-logo class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ink font-display text-sm leading-none text-paper">K</span>
+      <span class="font-display text-lg tracking-tight text-ink">Kabungto.ph</span>
     </a>
-    <span class="town" title="Change town">
-      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
-      <span data-town>Dagami</span>
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
-    </span>
-    <nav>
-      <a href="#hotlines">Hotlines</a><a href="posts.html?c=permits" data-cat="permits">Permits</a><a href="#fares">Fares</a><a href="directory.html">Directory</a><a href="posts.html?c=guides" data-cat="guides">Guides</a><a href="directory.html">Stores</a>
+    <nav class="hidden items-center gap-8 text-sm text-muted-foreground lg:flex" aria-label="Main">
+      <button type="button" data-jump="search" class="transition-colors hover:text-ink" data-t="nav.search">Search</button>
+      <button type="button" data-jump="featured" class="transition-colors hover:text-ink" data-t="nav.featured">Featured</button>
+      <button type="button" data-jump="towns" class="transition-colors hover:text-ink" data-t="nav.towns">Towns</button>
     </nav>
-    <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <div class="flex items-center gap-3">
+      <label class="relative flex items-center gap-1.5 text-sm text-ink">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 text-clay"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span class="sr-only">Your town</span>
+        <select id="town-top" class="max-w-[9.5rem] cursor-pointer appearance-none bg-transparent py-2 pr-5 outline-none focus-visible:ring-2 focus-visible:ring-clay"><option value="">Choose town</option></select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pointer-events-none absolute right-0 h-3.5 w-3.5 text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button type="button" data-jump="own" class="hidden rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay sm:block" data-t="nav.own">Get your own page</button>
+    </div>
   </div>
 </header>
 
-<div class="hero">
-  <div class="wrap">
-    <div class="youre">
-      <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0a5 5 0 0 0-5 5c0 3.7 5 9 5 9s5-5.3 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="#fff"/></svg>
-      You're in
-    </div>
-    <div class="tline">
-      <img class="tlogo hide" id="town-logo" alt="">
-      <h1 class="townname"><span data-town>Dagami</span>, <span data-province>Leyte</span></h1>
-    </div>
-    <p class="greet"><b id="greet">Maupay nga adlaw, kabungto!</b> <span id="intro">Everything you need in <span data-town>Dagami</span>, in one place.</span></p>
-    <div class="sbox">
-      <form class="search" id="sform" role="search" autocomplete="off">
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="#5f6b64" stroke-width="2" fill="none"/><path d="M14 14l4 4" stroke="#5f6b64" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="q" type="search" placeholder="Search permits, guides, stores, hotlines&hellip;" aria-label="Search">
-      </form>
-      <div class="sres hide" id="sres"></div>
-    </div>
-  </div>
-  <span class="photo-tag" id="photo-tag">[<span data-town>Dagami</span> landmark photo]</span>
-</div>
-
-<div class="wrap">
-  <!-- Notices bar: filled from the "notices" table (admin page). Hidden when there are none. -->
-  <div class="alert hide" id="notices"></div>
-
-  <section>
-    <h2><span>What do you need in <span data-town>Dagami</span> today?</span></h2>
-    <div class="cards">
-      <a class="card" href="#hotlines"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="#1f5e3b"/></svg></div><div><h3>Emergency Hotlines</h3><p>RHU, BFP, PNP, MDRRMO &mdash; tap to call</p></div></a>
-      <a class="card" href="posts.html?c=permits" data-cat="permits"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#1f5e3b" stroke-width="2"/><path d="M9 12h7M9 16h7M9 8h4" stroke="#1f5e3b" stroke-width="2"/></svg></div><div><h3>Permits &amp; Requirements</h3><p>Clearance, cedula, business permit, IDs</p></div></a>
-      <a class="card" href="#fares"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="9" rx="2" fill="none" stroke="#1f5e3b" stroke-width="2"/><circle cx="7.5" cy="18" r="2" fill="#1f5e3b"/><circle cx="16.5" cy="18" r="2" fill="#1f5e3b"/><path d="M3 11h18" stroke="#1f5e3b" stroke-width="2"/></svg></div><div><h3>Fares &amp; Schedules</h3><p>Tricycle fares, van trips and times</p></div></a>
-      <a class="card" href="directory.html"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9l2-5h12l2 5M4 9h16v11H4z" fill="none" stroke="#1f5e3b" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" stroke="#1f5e3b" stroke-width="2" fill="none"/></svg></div><div><h3>Business Directory</h3><p>Eateries, LPG, water, repair shops</p></div></a>
-      <a class="card" href="posts.html?c=guides" data-cat="guides"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="#1f5e3b" stroke-width="2"/><path d="M11 18h2" stroke="#1f5e3b" stroke-width="2" stroke-linecap="round"/></svg></div><div><h3>Guides &amp; Tech Help</h3><p>How-tos, phone fixes, troubleshooters</p></div></a>
-      <a class="card" href="directory.html"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11z" fill="none" stroke="#1f5e3b" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" stroke="#1f5e3b" stroke-width="2" fill="none"/></svg></div><div><h3>Order from Stores</h3><p>Local food and shops near you</p></div></a>
-    </div>
-  </section>
-
-  <!-- Hotlines: filled from the "hotlines" table (admin page) -->
-  <section id="hotlines">
-    <div class="sos">
-      <strong><span data-town>Dagami</span> emergency hotlines &mdash; tap to call</strong>
-      <a class="call c911" href="tel:911"><i></i>National emergency &middot; 911</a>
-      <span id="hot-list"></span>
-      <p class="sos-note"><b>Unofficial</b> &mdash; if a number doesn't work, call 911.<span id="hot-checked"></span></p>
-    </div>
-  </section>
-
-  <!-- Fares & trips: filled from the "fares" and "trips" tables (admin page) -->
-  <section class="two hide" id="fares">
-    <div class="panel">
-      <h2><span>Fares in <span data-town>Dagami</span></span></h2>
-      <div id="fare-list"></div>
-    </div>
-    <div class="panel">
-      <h2><span>Trip schedules</span></h2>
-      <div id="trip-list"></div>
-    </div>
-  </section>
-
-  <section class="two">
-    <div class="panel">
-      <h2>Latest guides <a href="posts.html" data-cat="">See all</a></h2>
-      <div id="latest"><p class="ph">Guides coming soon.</p></div>
-    </div>
-    <div class="panel">
-      <h2><span>Featured stores in <span data-town>Dagami</span></span> <a href="directory.html">See all</a></h2>
-      <div class="stores">
-        <div class="store"><div class="img">Photo placeholder<span class="badge">Featured</span></div><div class="b"><b>[Store name]</b><small>[Category] &middot; [Barangay]</small><a class="btn" href="store.html?s=sample-bakery">View store</a></div></div>
-        <div class="store"><div class="img">Photo placeholder<span class="badge">Featured</span></div><div class="b"><b>[Store name]</b><small>[Category] &middot; [Barangay]</small><a class="btn" href="store.html?s=sample-carinderia">View store</a></div></div>
+<!-- ===== HOME ===== -->
+<main id="v-home">
+  <section aria-label="Intro" class="relative overflow-hidden">
+    <div class="mx-auto flex w-full max-w-6xl flex-col px-5 pt-14 sm:px-8 sm:pt-20">
+      <div class="flex flex-col items-center text-center">
+        <p class="rise eyebrow flex items-center gap-2.5 whitespace-nowrap text-clay max-sm:!text-[0.62rem] max-sm:!tracking-[0.16em]"><span class="h-1 w-1 rounded-full bg-clay"></span><span data-t="hero.top">Stores · Clinics · Schools · Offices</span></p>
+        <h1 style="--d:.08s" class="rise mt-6 max-w-4xl font-display text-[clamp(2.5rem,6.4vw,4.5rem)] font-light leading-[1.06] tracking-[-0.02em] text-ink"><span data-t="hero.title" data-wave>Every town's best, in one place.</span></h1>
+        <p style="--d:.2s" class="rise mt-6 max-w-[27rem] text-[15px] leading-relaxed text-muted-foreground sm:text-base" data-t="hero.lead">Search a dish, a product or a service, and see who has it in your town.</p>
+        <div style="--d:.32s" class="rise mt-9 flex flex-col items-center gap-4 sm:flex-row">
+          <button type="button" data-jump="search" class="group inline-flex h-11 items-stretch overflow-hidden rounded-md border border-ink bg-clay text-paper transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">
+            <span class="inline-flex items-center px-5 text-sm font-medium tracking-[0.02em]" data-t="hero.button">Start searching</span>
+            <span aria-hidden="true" class="w-px self-stretch bg-paper/40"></span>
+            <span aria-hidden="true" class="inline-flex w-11 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[17px] w-[17px] transition-transform group-hover:translate-x-0.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+          </button>
+          <button type="button" data-jump="featured" class="group inline-flex items-center gap-2 text-sm text-ink/60 transition-colors hover:text-ink"><span data-t="hero.browse">Or browse the featured places</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>
+        </div>
+      </div>
+      <div class="hero-gallery mt-12 grid grid-cols-3 gap-3 sm:mt-16 sm:gap-4">
+        <div class="rise-far" style="--d:.42s"><div class="hero-frame"><img data-i="hero.photo1" src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1000&q=80" alt="" class="h-full w-full object-cover"></div></div>
+        <div class="rise-far" style="--d:.52s"><div class="hero-frame translate-y-[clamp(16px,4vw,60px)]"><img data-i="hero.photo2" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80" alt="" class="h-full w-full object-cover"></div></div>
+        <div class="rise-far" style="--d:.62s"><div class="hero-frame"><img data-i="hero.photo3" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" alt="" class="h-full w-full object-cover"></div></div>
       </div>
     </div>
   </section>
 
-  <section class="two">
-    <div class="panel">
-      <h2><span><span data-town>Dagami</span> bulletin &amp; jobs</span> <a href="posts.html?c=news" data-cat="news">See all</a></h2>
-      <div id="bulletin"><p class="ph">No announcements yet.</p></div>
-      <div class="row soonrow"><span class="tag t-bills">Job</span><div><b>Job posts</b><small>Coming soon</small></div></div>
-      <div class="row soonrow"><span class="tag t-tech">Event</span><div><b>Events</b><small>Coming soon</small></div></div>
+  <section id="about" class="relative">
+    <div class="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+      <div class="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <p class="eyebrow text-clay" data-t="about.top">What this is</p>
+          <h2 class="mt-5 font-display text-[clamp(2rem,4vw,3.1rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink"><span data-t="about.title1">Not just a list.</span><br><span class="italic" data-t="about.title2">Your town's online mall.</span></h2>
+          <p class="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground" data-t="about.text">Kabungto.ph brings the stores, clinics, schools and offices of your town together, each with its own page showing what they offer, when they're open and how to reach them.</p>
+        </div>
+        <ol class="space-y-10 sm:space-y-14">
+          <li class="reveal border-t border-ink/10 pt-6"><div class="flex items-baseline gap-5"><span class="font-mono text-[0.7rem] tracking-widest text-clay">01</span><div><h3 class="font-display text-xl leading-snug text-ink sm:text-2xl" data-t="about.p1">Search by what you need</h3><p class="mt-2 max-w-md text-[15px] leading-relaxed text-muted-foreground" data-t="about.b1">Type “adobo” and see who really serves it in your town. It works for “bigas” and “dentist” too.</p></div></div></li>
+          <li class="reveal border-t border-ink/10 pt-6"><div class="flex items-baseline gap-5"><span class="font-mono text-[0.7rem] tracking-widest text-clay">02</span><div><h3 class="font-display text-xl leading-snug text-ink sm:text-2xl" data-t="about.p2">Every kind of establishment</h3><p class="mt-2 max-w-md text-[15px] leading-relaxed text-muted-foreground" data-t="about.b2">Sari-sari stores and eateries, clinics, schools, offices, salons and repair shops, like a mall for your whole town.</p></div></div></li>
+          <li class="reveal border-t border-ink/10 pt-6"><div class="flex items-baseline gap-5"><span class="font-mono text-[0.7rem] tracking-widest text-clay">03</span><div><h3 class="font-display text-xl leading-snug text-ink sm:text-2xl" data-t="about.p3">Your town comes first</h3><p class="mt-2 max-w-md text-[15px] leading-relaxed text-muted-foreground" data-t="about.b3">Pick your town and the page follows. You see your own town first, then the towns nearby.</p></div></div></li>
+        </ol>
+      </div>
     </div>
-    <div class="panel explore">
-      <h2><span>Explore <span data-town>Dagami</span></span> <a href="#">See all</a></h2>
-      <div class="img">Photo placeholder</div>
-      <b>[Place name — verified local spot]</b>
-      <small class="ph">[Short description placeholder]</small>
+    <div class="relative overflow-hidden border-y border-ink/10 py-4"><div id="words" class="flex w-max animate-marquee items-center"></div></div>
+  </section>
+
+  <section id="search" class="relative scroll-mt-20">
+    <div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-24">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="eyebrow text-paper/60" data-t="search.top">The search</p>
+        <h2 class="mt-5 font-display text-[clamp(2.1rem,5vw,3.5rem)] font-light leading-[1.02] tracking-[-0.025em] text-paper"><span data-t="search.title1">Ano ang</span> <span class="italic" data-t="search.title2">hanap mo?</span></h2>
+        <p class="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-paper/80" data-t="search.lead">Pick a town, then type a dish, a product or a service.</p>
+      </div>
+      <div class="mx-auto mt-10 max-w-3xl rounded-[1.75rem] border border-border/70 bg-card p-2 shadow-[0_40px_90px_-50px_rgba(27,26,23,0.55)]" data-searchform></div>
+      <p class="mt-6 text-center text-xs text-paper/70" data-t="search.tip">Try “adobo” with Dagami selected to see who serves it.</p>
     </div>
   </section>
-</div>
 
-<footer>
-  <div class="wrap f">
-    <span><b>Kabungto.ph</b> &middot; <span data-town>Dagami</span>, <span data-province>Leyte</span> page &middot; Independent community guide &middot; Not affiliated with the Municipal Government</span>
-    <span>About &middot; Report wrong info &middot; <a href="signup.html">List your business</a> &middot; <a href="login.html">Store owner log in</a> &middot; <a href="terms.html">Terms</a> &middot; More towns coming soon</span>
+  <section id="featured" data-backdrop-end class="relative scroll-mt-20 pb-20 pt-16 sm:pb-28 sm:pt-24">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow text-paper/60" data-t="featured.top">Featured places</p>
+          <h2 class="mt-4 font-display text-[clamp(2rem,4.6vw,3.3rem)] font-light leading-[1.03] tracking-[-0.025em] text-paper"><span id="f-all" data-t="featured.title">Worth the trip.</span><span id="f-town" hidden></span></h2>
+        </div>
+        <p class="max-w-xs text-sm leading-relaxed text-paper/60" data-t="featured.note">Paid spots. Everyone gets a turn at the front.</p>
+      </div>
+      <div id="home-list" aria-live="polite"><p class="mt-12 text-paper/70">Loading places…</p></div>
+    </div>
+  </section>
+
+  <section id="towns" class="relative scroll-mt-20 pb-20 sm:pb-28">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <h2 class="font-display text-[clamp(2rem,4.6vw,3.3rem)] font-light leading-[1.03] tracking-[-0.025em] text-paper" data-t="towns.title">Find your town.</h2>
+      <ul id="town-list" class="mt-10 border-t border-paper/20"></ul>
+    </div>
+  </section>
+
+  <section id="own" class="relative scroll-mt-20 pb-20 sm:pb-28">
+    <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <div class="grid items-center gap-12 rounded-[1.75rem] bg-background p-6 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div>
+          <p class="eyebrow text-clay" data-t="own.top">For owners</p>
+          <h2 class="mt-5 font-display text-[clamp(2rem,4vw,3.1rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink"><span data-t="own.title1">Give your business</span> <span class="italic" data-t="own.title2">its own page.</span></h2>
+          <p class="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground" data-t="own.lead">For stores, eateries, clinics, schools and offices. We're starting in Dagami, with more towns to follow. Free for 30 days.</p>
+          <form id="own-form" class="mt-8">
+            <label for="biz" class="text-sm font-medium text-ink" data-t="own.label">Type your business name</label>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input id="biz" maxlength="60" autocomplete="off" placeholder="Aling Nena's Store" class="h-12 w-full min-w-0 shrink-0 rounded-xl border border-border bg-card px-4 text-[15px] text-ink outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-clay sm:w-auto sm:flex-1 sm:shrink">
+              <button type="submit" class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-clay px-6 text-sm font-medium text-paper transition-colors hover:bg-ink"><span data-t="own.button">Get my page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+            </div>
+          </form>
+          <p class="mt-4 text-sm text-muted-foreground">Already have a page? <a href="login.html" class="text-clay underline underline-offset-4">Log in</a></p>
+        </div>
+        <div class="overflow-hidden rounded-[1.25rem] bg-card shadow-[0_34px_70px_-34px_rgba(0,0,0,0.45)] ring-1 ring-ink/5">
+          <p class="truncate border-b border-border px-5 py-3 text-sm text-muted-foreground"><span id="biz-slug" class="font-semibold text-clay">alingnena</span><span data-t="own.address">.proudplaza.com</span></p>
+          <div class="aspect-[16/10] bg-ink/10"><img data-i="own.photo" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" alt="" loading="lazy" class="h-full w-full object-cover"></div>
+          <div class="p-6"><p id="biz-name" class="break-words font-display text-2xl leading-tight text-ink">Aling Nena's Store</p><p class="mt-2 text-sm text-muted-foreground" data-t="own.sample">Your photos, products, hours and contact details go here.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== SEARCH RESULTS and PLACEHOLDER PAGES (filled by js/home.js) ===== -->
+<main id="v-other" class="min-h-screen bg-background" hidden></main>
+
+<footer class="bg-ink text-paper">
+  <div class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+    <div class="grid gap-12 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div class="sm:col-span-3 lg:col-span-1">
+        <div class="flex items-center gap-2.5"><span data-logo class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-paper font-display text-sm leading-none text-ink">K</span><span class="font-display text-lg tracking-tight">Kabungto.ph</span></div>
+        <p class="mt-5 max-w-xs text-sm leading-relaxed text-paper/60" data-t="footer.text">Your town's stores, food, clinics, schools and offices, all in one place.</p>
+      </div>
+      <div><p class="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-paper/50">Explore</p><ul id="foot-cats" class="mt-4 space-y-2.5 text-sm text-paper/75"></ul></div>
+      <div><p class="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-paper/50">Towns</p><ul id="foot-towns" class="mt-4 space-y-2.5 text-sm text-paper/75"></ul></div>
+      <div><p class="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-paper/50">Owners</p><ul class="mt-4 space-y-2.5 text-sm text-paper/75"><li><a href="signup.html" class="hover:text-paper">Get your own page</a></li><li><a href="login.html" class="hover:text-paper">Log in</a></li><li><a href="terms.html" class="hover:text-paper">Terms</a></li><li><a href="terms.html#privacy" class="hover:text-paper">Privacy</a></li></ul></div>
+    </div>
+    <div class="mt-14 flex flex-col gap-3 border-t border-paper/10 pt-6 text-xs text-paper/55 sm:flex-row sm:items-center sm:justify-between">
+      <p>© 2026 Kabungto.ph</p><p data-t="footer.note">Independent website. Not run by any local government.</p>
+    </div>
   </div>
 </footer>
 
 <script src="js/config.js"></script>
 <script src="js/kabungto.js"></script>
-<script src="js/posts.js"></script>
-<script>
-  /* ===== TOWN PAGE =====
-     The town comes from the address (index.html?town=dagami) or from js/config.js.
-     Notices, hotlines, fares and trips are edited in the admin page (admin.html). */
-  const TOWN = { slug: new URLSearchParams(location.search).get("town") || KABUNGTO.town, name: "Dagami", province: "Leyte" };
-  const $ = id => document.getElementById(id);
-  const esc = K.esc;
-
-  function setTownText() {
-    document.querySelectorAll("[data-town]").forEach(el => el.textContent = TOWN.name);
-    document.querySelectorAll("[data-province]").forEach(el => el.textContent = TOWN.province);
-    document.title = "Kabungto.ph — " + TOWN.name + " | Your town guide";
-  }
-  setTownText();
-
-  const fmtDay = d => new Date(d.length === 10 ? d + "T00:00:00" : d).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
-  const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
-  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-
-  // Cover photo, town logo and welcome text (edited in admin.html → Town page)
-  function showTownLook(t) {
-    const hero = document.querySelector(".hero");
-    if (t.cover_path) {
-      hero.style.backgroundImage = `linear-gradient(rgba(23,74,46,.62),rgba(31,94,59,.78)),url("${K.mediaUrl(t.cover_path)}")`;
-      hero.classList.add("has-cover");
-      $("photo-tag").classList.add("hide");
-    }
-    if (t.logo_path) { $("town-logo").src = K.mediaUrl(t.logo_path); $("town-logo").alt = t.name; $("town-logo").classList.remove("hide"); }
-    if (t.greeting) $("greet").textContent = t.greeting;
-    if (t.intro) $("intro").textContent = t.intro.replace(/\{town\}/gi, t.name);
-  }
-
-  // Links keep the town (e.g. posts.html?c=permits&town=tanauan)
-  function fixCatLinks() { document.querySelectorAll("[data-cat]").forEach(a => a.href = KP.listHref(a.dataset.cat)); }
-
-  // Latest guides (permits + guides) and the bulletin (news), from admin.html → Posts
-  async function showPosts(townId) {
-    try {
-      const [guides, news] = await Promise.all([
-        KP.list(townId, { categories: ["permits", "guides"], limit: 4 }),
-        KP.list(townId, { category: "news", limit: 3 })
-      ]);
-      if (guides.length) $("latest").innerHTML = guides.map(KP.row).join("");
-      if (news.length) $("bulletin").innerHTML = news.map(KP.row).join("");
-    } catch (e) { console.error(e); }
-  }
-
-  /* ===== Search: posts, hotlines and stores ===== */
-  let HOT = [], stimer, sseq = 0;
-  async function search(text) {
-    const s = text.trim(), box = $("sres"), my = ++sseq;
-    if (s.length < 2 || !TOWN.id) { box.classList.add("hide"); return; }
-    const safe = s.replace(/[%*,()"\\]/g, " ").trim();
-    const low = s.toLowerCase();
-    const [posts, stores] = await Promise.all([
-      KP.list(TOWN.id, { search: s, limit: 5 }).catch(() => []),
-      safe ? K.get("stores_view", `select=slug,name,barangay&town_id=eq.${TOWN.id}&is_live=eq.true&name=ilike.*${encodeURIComponent(safe)}*&order=name&limit=5`).catch(() => []) : []
-    ]);
-    if (my !== sseq) return;   // a newer search already started
-    const hot = HOT.filter(h => (h.name + " " + h.number + " " + h.kind).toLowerCase().includes(low)).slice(0, 4);
-    let html = "";
-    if (posts.length) html += `<div class="grp">Guides &amp; news</div>` + posts.map(p => { const t = KP.TAG[p.category] || ["Post", "t-gov"];
-      return `<a href="${KP.postHref(p.slug)}"><span class="tag ${t[1]}">${t[0]}</span><span><b>${esc(p.title)}</b>${p.summary ? `<small>${esc(p.summary)}</small>` : ""}</span></a>`; }).join("");
-    if (hot.length) html += `<div class="grp">Hotlines</div>` + hot.map(h => `<a href="${K.telHref(h.number)}"><span class="tag t-bills">Call</span><span><b>${esc(h.name)}</b><small>${esc(h.number)}</small></span></a>`).join("");
-    if (stores.length) html += `<div class="grp">Stores</div>` + stores.map(r => `<a href="store.html?s=${encodeURIComponent(r.slug)}"><span class="tag t-gov">Store</span><span><b>${esc(r.name)}</b>${r.barangay ? `<small>${esc(r.barangay)}</small>` : ""}</span></a>`).join("");
-    if (!html) html = `<div class="none">Nothing found for "${esc(s)}".</div>`;
-    html += `<a class="all" href="${KP.listHref("")}${KP.listHref("").includes("?") ? "&" : "?"}q=${encodeURIComponent(s)}">Search all guides and news &rsaquo;</a>`;
-    box.innerHTML = html; box.classList.remove("hide");
-  }
-  $("q").addEventListener("input", e => { clearTimeout(stimer); stimer = setTimeout(() => search(e.target.value), 300); });
-  $("sform").addEventListener("submit", e => { e.preventDefault(); search($("q").value); });
-  $("q").addEventListener("focus", e => { if (e.target.value.trim().length >= 2) search(e.target.value); });
-  document.addEventListener("click", e => { if (!e.target.closest(".sbox")) $("sres").classList.add("hide"); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") $("sres").classList.add("hide"); });
-
-  function showNotices(rows) {
-    if (!rows.length) return;
-    const upd = rows.reduce((m, r) => r.updated_at > m ? r.updated_at : m, "");
-    $("notices").innerHTML = rows.map(r => `<span class="nb"><b>${esc(r.label)}:</b><span>${esc(r.message)}</span></span>`).join("")
-      + `<span class="upd">Updated: ${fmtDay(upd)}</span>`;
-    $("notices").classList.remove("hide");
-  }
-
-  function showHotlines(rows) {
-    $("hot-list").innerHTML = rows.map(r =>
-      `<a class="call" href="${K.telHref(r.number)}"><i></i>${esc(r.name)} &middot; ${esc(r.number)}</a>`).join("")
-      || `<span class="call" style="color:var(--muted)">Local numbers coming soon</span>`;
-    const checked = rows.map(r => r.last_checked).filter(Boolean).sort();
-    if (checked.length) $("hot-checked").textContent = " Numbers last checked " + fmtDay(checked[0]) + ".";
-  }
-
-  function showFares(fares, trips) {
-    if (!fares.length && !trips.length) return;
-    $("fare-list").innerHTML = fares.map(r => `<div class="fare"><div class="w"><b><span class="veh">${esc(r.vehicle)}</span>${esc(r.route_from)} &rarr; ${esc(r.route_to)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}</div><span class="p">${K.peso(r.fare)}</span></div>`).join("")
-      || `<p class="ph">Fares coming soon.</p>`;
-    const now = nowMin();
-    $("trip-list").innerHTML = trips.map(r => {
-      const t = (r.times || []).slice().sort();
-      const last = t[t.length - 1];
-      const next = t.find(x => toMin(x) >= now);
-      return `<div class="fare"><div class="w"><b><span class="veh">${esc(r.vehicle)}</span>${esc(r.route_from)} &rarr; ${esc(r.route_to)}</b>
-        <small>${esc(r.days || "")}${r.terminal ? " &middot; " + esc(r.terminal) : ""}</small>
-        ${t.length ? `<div class="times">${t.map(x => `<span class="${x === last ? "last" : toMin(x) < now ? "past" : ""}">${K.fmtTime(x)}</span>`).join("")}</div>
-        <div class="lastnote">${next ? `Next trip: <b>${K.fmtTime(next)}</b> &middot; ` : `No more trips today &middot; `}Last trip: <b>${K.fmtTime(last)}</b></div>` : ""}
-        ${r.note ? `<small>${esc(r.note)}</small>` : ""}</div></div>`;
-    }).join("") || `<p class="ph">Schedules coming soon.</p>`;
-    $("fares").classList.remove("hide");
-  }
-
-  (async () => {
-    try {
-      const town = await K.town(TOWN.slug);
-      if (!town) return showHotlines([]);
-      Object.assign(TOWN, { name: town.name, province: town.province });
-      setTownText();
-      showTownLook(town);
-      const t = "town_id=eq." + town.id;
-      const [notices, hotlines, fares, trips] = await Promise.all([
-        K.get("notices", "select=label,message,kind,updated_at&" + t + "&order=sort,starts_at"),
-        K.get("hotlines", "select=name,number,kind,last_checked&" + t + "&order=sort"),
-        K.get("fares", "select=vehicle,route_from,route_to,fare,note&" + t + "&order=sort"),
-        K.get("trips", "select=vehicle,route_from,route_to,times,days,terminal,note&" + t + "&order=sort")
-      ]);
-      showNotices(notices); showHotlines(hotlines); showFares(fares, trips);
-      HOT = hotlines; TOWN.id = town.id;
-      fixCatLinks();
-      showPosts(town.id);
-    } catch (e) {
-      console.error(e);
-      showHotlines([]);   // 911 is always shown, even when offline
-    }
-  })();
-</script>
+<script src="js/samples.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

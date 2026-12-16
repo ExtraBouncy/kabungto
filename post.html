@@ -95,7 +95,7 @@
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
     </span>
     <nav>
-      <a href="index.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="index.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
+      <a href="town.html#hotlines">Hotlines</a><a href="posts.html?c=permits" id="nav-permits">Permits</a><a href="town.html#fares">Fares</a><a href="posts.html?c=guides" id="nav-guides">Guides</a><a href="directory.html">Stores</a>
     </nav>
     <svg class="menu" width="26" height="26" viewBox="0 0 26 26"><path d="M4 7h18M4 13h18M4 19h18" stroke="#1f5e3b" stroke-width="2.2" stroke-linecap="round"/></svg>
   </div>
@@ -139,7 +139,7 @@
       const updated = new Date(p.updated_at) - new Date(p.published_at) > 3600e3;
       document.title = p.title + " | " + town.name + " | Kabungto.ph";
       $("art").innerHTML = `
-        <div class="crumb"><a href="index.html${KP.townQ(true)}">${K.esc(town.name)}</a> &rsaquo; <a href="${KP.listHref(c.code)}">${K.esc(c.name)}</a></div>
+        <div class="crumb"><a href="town.html${KP.townQ(true)}">${K.esc(town.name)}</a> &rsaquo; <a href="${KP.listHref(c.code)}">${K.esc(c.name)}</a></div>
         <h1>${K.esc(p.title)}</h1>
         <div class="meta"><span class="tag ${t[1]}">${t[0]}</span><span>Published ${KP.fmtDate(p.published_at)}</span>${updated ? `<span>&middot; Updated ${KP.fmtDate(p.updated_at)}</span>` : ""}</div>
         ${p.summary ? `<p class="lead">${K.esc(p.summary)}</p>` : ""}

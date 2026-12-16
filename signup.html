@@ -90,6 +90,9 @@
 const $ = id => document.getElementById(id);
 let TOWN = null, confirmDays = 3;
 
+// Name typed on the front page ("Get my page")
+try { const n = sessionStorage.getItem("kabungto_new_name"); if (n) { $("store_name").value = n; sessionStorage.removeItem("kabungto_new_name"); } } catch (e) {}
+
 async function init() {
   TOWN = await K.town();
   if (TOWN) {
