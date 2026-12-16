@@ -336,7 +336,7 @@
 
   /* ---- Load everything ---- */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  const groupOf = c => !c ? "Stores" : c.template === "kainan" ? "Food" : ({ health: "Clinics", school: "Schools", service: "Services", office: "Offices" })[c.type_code] || "Stores";
+  const groupOf = c => !c ? "Stores" : /^(karinderya|kainan)$/.test(c.template) ? "Food" : ({ health: "Clinics", school: "Schools", service: "Services", office: "Offices" })[c.type_code] || "Stores";
   async function load() {
     let samples = true;
     try {

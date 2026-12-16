@@ -10,6 +10,11 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.27.0 — 2026-12-16 · One page design for food stores
+- **Food & Carinderia now uses the Karinderya design** for every store, new and existing. Kuya Koy's moved to it. The old Kainan design stays only for Bakery until Bakery gets its own.
+- Front page: food stores with the new design stay in the Restaurants row.
+- Database: migration 23 (`categories`: food uses karinderya).
+
 ## v0.26.0 — 2026-12-16 · New food store page design (Karinderya)
 - **New page design for food stores**, from RJ's Base44 "CarinderiaExpress": cover with headline, today's menu with Add buttons, "Your order" beside the menu (a sheet from the bottom on phones), how ordering works, and a checkout page.
 - **Checkout is a placeholder.** The button says "Online ordering coming soon". Customers can call, text, copy the order, or use Messenger when the store has it. `#thank-you` shows the confirmation page, marked as a preview.
