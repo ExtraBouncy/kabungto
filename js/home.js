@@ -95,9 +95,16 @@
   }
   /* Shown after the Featured places while a town still has free spots */
   const FEATURED_MAX = 6;
-  const freeSpot = (T, dark) => `<a href="signup.html" class="group flex min-h-[15rem] flex-col items-center justify-center rounded-[1.25rem] border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${dark ? "border-paper/30 text-paper hover:border-paper/70" : "border-ink/20 text-ink hover:border-ink/50"}">
-      <span class="font-display text-2xl leading-tight">Your store here</span>
-      <span class="mt-2 max-w-[15rem] text-sm leading-relaxed ${dark ? "text-paper/70" : "text-muted-foreground"}">${T ? `Be one of the Featured places in ${esc(T.name)}.` : "Be one of the Featured places in your town."} Clinics, schools and offices are welcome.</span>
+  /* Rows of the Featured section: title, groups in it, words on the free spot */
+  const ROWS = [
+    { title: "Restaurants", groups: ["Food"], spot: "Your restaurant here" },
+    { title: "Services", groups: ["Services"], spot: "Your service here" },
+    { title: "Clinics", groups: ["Clinics"], spot: "Your clinic here" },
+    { title: "Stores, schools and more", groups: ["Stores", "Schools", "Offices"], spot: "Your place here" }
+  ];
+  const freeSpot = (T, dark, title) => `<a href="signup.html" class="group flex min-h-[15rem] flex-col items-center justify-center rounded-[1.25rem] border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${dark ? "border-paper/30 text-paper hover:border-paper/70" : "border-ink/20 text-ink hover:border-ink/50"}">
+      <span class="font-display text-2xl leading-tight">${title || "Your store here"}</span>
+      <span class="mt-2 max-w-[15rem] text-sm leading-relaxed ${dark ? "text-paper/70" : "text-muted-foreground"}">${T ? `Be one of the Featured places in ${esc(T.name)}.` : "Be one of the Featured places in your town."}${title ? "" : " Clinics, schools and offices are welcome."}</span>
       <span class="mt-5 inline-flex items-center gap-2 rounded-full bg-clay px-5 py-2.5 text-sm font-medium text-paper">Get your own page${ic("arrow-right", "h-4 w-4 transition-transform group-hover:translate-x-0.5")}</span></a>`;
   const grid = (list, o) => `<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(p => card(p, o)).join("")}${o.free || ""}</div>`;
 
@@ -106,6 +113,23 @@
     const rest = list.filter(p => !feat.includes(p));
     return { feat, local: T ? rest.filter(p => p.town === t) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] };
   }
+  /* Featured on the front page: 6 per row. The chosen town's own places come first, then random ones nationwide.
+     PLACES is shuffled on every visit, so everyone gets a turn. */
+  function featuredRows(t) {
+    return ROWS.map(r => {
+      const all = PLACES.filter(p => p.featuredIn.length && r.groups.includes(p.group)), own = t ? all.filter(p => p.town === t || p.featuredIn.includes(t)) : [];
+      return { ...r, list: [...own, ...all.filter(p => !own.includes(p))].slice(0, FEATURED_MAX) };
+    }).filter(r => r.list.length);
+  }
+  const slideRow = (r, T) => `<section class="mt-14" aria-label="Featured: ${esc(r.title)}">
+      <div class="flex items-center justify-between gap-4"><h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${esc(r.title)}</h3>
+        <div data-arrows class="flex gap-2" hidden>${[["-1", "arrow-left", "Back"], ["1", "arrow-right", "Next"]].map(a => `<button type="button" data-slide="${a[0]}" aria-label="${a[2]}" class="grid h-10 w-10 place-items-center rounded-full border border-paper/30 text-paper transition-colors hover:bg-paper hover:text-ink disabled:pointer-events-none disabled:opacity-30">${ic(a[1], "h-4 w-4")}</button>`).join("")}</div></div>
+      <div data-row class="slide-row mt-4 flex snap-x gap-4 overflow-x-auto pb-3 pt-2 sm:gap-5">${r.list.map(p => card(p, { featured: true })).concat(r.list.length < FEATURED_MAX ? freeSpot(T, true, r.spot) : []).map(c => `<div class="flex w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] [&>a]:w-full">${c}</div>`).join("")}</div></section>`;
+  function arrows() {   // shown only when a row has more than fits
+    document.querySelectorAll("[data-row]").forEach(r => { const b = r.parentElement.querySelector("[data-arrows]"), max = r.scrollWidth - r.clientWidth; b.hidden = max < 8; b.children[0].disabled = r.scrollLeft < 8; b.children[1].disabled = r.scrollLeft > max - 8; });
+  }
+  document.addEventListener("scroll", e => { if (e.target.matches && e.target.matches("[data-row]")) arrows(); }, { capture: true, passive: true });
+  addEventListener("resize", arrows);
   function find(q, cat) {
     const terms = lower(q).split(/\s+/).filter(Boolean), all = s => terms.every(w => lower(s).includes(w));
     return PLACES.filter(p => (!cat || p.group === cat) && all([p.name, p.tagline, p.group, p.words, ...p.offers].join(" ")))
@@ -134,15 +158,16 @@
     own.innerHTML = searchForm(town, typed ? typed.value : "");
     askTown();
     if (!ready) return;
-    const g = group(PLACES, town), head = t => `<h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${t}</h3>`;
-    $("f-all").hidden = !!T; $("f-town").hidden = !T; $("f-town").textContent = T ? `Featured in ${T.name}.` : "";
+    const rows = featuredRows(town), shown = rows.flatMap(r => r.list), rest = PLACES.filter(p => !shown.includes(p));
+    const g = { local: T ? rest.filter(p => p.town === town) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] }, head = t => `<h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${t}</h3>`;
+    $("f-all").hidden = !!T; $("f-town").hidden = !T; $("f-town").textContent = T ? `${T.name} first.` : "";
     const line = h => `<p class="mt-14 border-t border-paper/15 pt-6 text-paper/75">${h}</p>`;
     $("home-list").innerHTML = (failed ? line("Stores couldn't load. Please check your internet and open the page again.") : "")
-      + grid(g.feat, { town, featured: true, free: g.feat.length < FEATURED_MAX ? freeSpot(T, true) : "" })
+      + (rows.length ? rows.map(r => slideRow(r, T)).join("") : grid([], { free: freeSpot(T, true) }))
       + (closedNote(T) ? line(closedNote(T)) : "")
       + (T && g.local.length ? `<div class="mt-14">${head("More in " + esc(T.name))}${grid(g.local, { town })}</div>` : "")
       + (g.near.length ? `<div class="mt-16">${head("From nearby towns")}${grid(g.near, { town })}</div>` : "");
-    backdrop();
+    arrows(); backdrop();
   }
   function showTowns() {
     $("town-list").innerHTML = TOWNS.map(t => { const n = PLACES.filter(p => p.town === t.slug).length;
@@ -204,7 +229,7 @@
       if (last) { const t = $("v-other").querySelector("h1"); if (t) t.focus({ preventScroll: true }); }
       last = "other";
     }
-    backdrop();
+    arrows(); backdrop();
   }
   function jump(id) {
     if ($("v-home").hidden) { homeY = 0; location.hash = "#/"; setTimeout(() => jump(id), 80); return; }
@@ -226,6 +251,7 @@
   document.addEventListener("click", e => {
     if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
     const tn = e.target.closest("[data-town]"); if (tn && tn.dataset.town) setTown(tn.dataset.town);   // the link itself opens that town's store pages
+    const sl = e.target.closest("[data-slide]"); if (sl) { const r = sl.closest("section").querySelector("[data-row]"); r.scrollBy({ left: sl.dataset.slide * r.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); return; }
     const pk = e.target.closest("[data-pick]"); if (pk) return pickTown(pk.dataset.pick);
     if (e.target.closest("[data-skip-town]")) { skipped = true; try { sessionStorage.setItem(SKIP, "1"); } catch (x) {} askTown(); $("featured").scrollIntoView({ block: "start" }); return; }
     const j = e.target.closest("[data-jump]"); if (j) return jump(j.dataset.jump);

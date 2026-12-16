@@ -10,6 +10,16 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.22.0 — 2026-12-16 · Featured by category
+- The Featured section on the front page now has four rows: **Restaurants, Services, Clinics, and Stores, schools and more**. Up to 6 places each, with the town on every card.
+- Places are random from all towns and change on every visit. When a visitor has chosen a town, that town's Featured places come first and random ones fill the rest.
+- Each row slides sideways: swipe on a phone, arrows on a computer. A row with no Featured places doesn't show.
+- A row with fewer than 6 ends with a free spot ("Your restaurant here", "Your clinic here" and so on).
+- More placeholder stores are marked Featured so every row can be seen (`js/samples.js`). No database change.
+
+## v0.21.2 — 2026-12-16 · Town list hidden on the front page
+- The "Find your town" list and the Towns link in the top menu are hidden for now. Visitors still choose a town at the top, in the search, in the Featured section and in the footer. The list comes back in a better form when more towns are open.
+
 ## v0.21.1 — 2026-12-16 · Zoom out and drag photos in any direction
 - **Edit mode, photo window:** zoom out below 100% until the whole photo shows, useful for wide photos. A soft blurred copy of the photo fills the empty space.
 - **Drag up, down, left and right** at any zoom, and a new **Center** button. Zooming keeps the middle of the photo in place, and the zoom is shown in percent.

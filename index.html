@@ -33,7 +33,7 @@
     <nav class="hidden items-center gap-8 text-sm text-muted-foreground lg:flex" aria-label="Main">
       <button type="button" data-jump="search" class="transition-colors hover:text-ink" data-t="nav.search">Search</button>
       <button type="button" data-jump="featured" class="transition-colors hover:text-ink" data-t="nav.featured">Featured</button>
-      <button type="button" data-jump="towns" class="transition-colors hover:text-ink" data-t="nav.towns">Towns</button>
+      <button hidden type="button" data-jump="towns" class="transition-colors hover:text-ink" data-t="nav.towns">Towns</button>
     </nav>
     <div class="flex items-center gap-3">
       <label class="relative flex items-center gap-1.5 text-sm text-ink">
@@ -126,7 +126,8 @@
     </div>
   </section>
 
-  <section id="towns" class="relative scroll-mt-20 pb-20 sm:pb-28">
+  <!-- Town list: hidden since v0.21.2. It comes back in a better form when more towns are open. Remove "hidden" here and on the Towns menu button to show it. -->
+  <section id="towns" class="relative scroll-mt-20 pb-20 sm:pb-28" hidden>
     <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
       <h2 class="font-display text-[clamp(2rem,4.6vw,3.3rem)] font-light leading-[1.03] tracking-[-0.025em] text-paper" data-t="towns.title">Find your town.</h2>
       <ul id="town-list" class="mt-10 border-t border-paper/20"></ul>
