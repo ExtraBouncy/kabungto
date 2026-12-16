@@ -10,6 +10,12 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.23.0 — 2026-12-16 · Emergency hotlines on each town's page
+- Choosing a town now shows its **emergency hotlines** between the number of places and the search box. Tap a number to call. 911 is always first.
+- The numbers come from Admin page → Hotlines, with the date they were last checked. A town with no numbers shows 911 and "Local numbers coming soon".
+- They don't show while searching for something ("dentist"). On a phone the numbers slide sideways.
+- The "hotlines" link in the strip at the very top now opens this page instead of the old town page. No database change.
+
 ## v0.22.0 — 2026-12-16 · Featured by category
 - The Featured section on the front page now has four rows: **Restaurants, Services, Clinics, and Stores, schools and more**. Up to 6 places each, with the town on every card.
 - Places are random from all towns and change on every visit. When a visitor has chosen a town, that town's Featured places come first and random ones fill the rest.

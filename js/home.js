@@ -9,6 +9,7 @@
   const VERB = { Food: "Serves", Stores: "Sells" };
   const QUICK = ["Adobo", "Pandesal", "Bigas", "Dentist", "Haircut", "School"];
   const WORDS = ["Adobo", "Pandesal", "Bigas", "Dentist", "Lechon", "Barbershop", "Laboratory", "Hardware", "Preschool", "Siopao", "Phone repair", "Insurance", "Tailor", "Sari-sari"];
+  let HOT = [];   // emergency numbers per town, from the Admin page
   let TOWNS = [], PLACES = [], ready = false, failed = false;
   const townOf = s => TOWNS.find(t => t.slug === s);
   const lower = s => String(s || "").toLowerCase();
@@ -153,7 +154,7 @@
   function showTown() {
     const T = townOf(town), hot = T && T.open ? T : TOWNS.find(t => t.open);
     $("town-top").innerHTML = `<option value="">Choose town</option>` + TOWNS.map(t => `<option value="${esc(t.slug)}" ${t.slug === town ? "selected" : ""}>${esc(t.name)}</option>`).join("");
-    if (hot) { $("hot-link").href = `town.html?town=${hot.slug}#hotlines`; $("hot-link").textContent = hot.name + " hotlines"; }
+    if (hot) { $("hot-link").href = href(hot.slug); $("hot-link").textContent = hot.name + " hotlines"; }
     const own = document.querySelector("#search [data-searchform]"), typed = own.querySelector("[name=q]");
     own.innerHTML = searchForm(town, typed ? typed.value : "");
     askTown();
@@ -179,6 +180,18 @@
     $("foot-cats").innerHTML = GROUPS.filter(c => PLACES.some(p => p.group === c)).map(c => `<li><a class="hover:text-paper" href="#/search?cat=${c}">${c}</a></li>`).join("");
   }
 
+  /* ---- Emergency hotlines of a town: between the number of places and the search box. 911 always shows ---- */
+  function hotlines(T) {
+    const rows = HOT.filter(h => h.town_id === T.id && T.id), checked = rows.map(h => h.last_checked).filter(Boolean).sort()[0];
+    const call = (num, name, main) => `<a href="${K.telHref(num)}" class="flex shrink-0 snap-start items-center gap-3 rounded-2xl py-2.5 pl-3 pr-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${main ? "bg-clay text-paper hover:bg-ink" : "border border-border bg-card text-ink hover:border-ink/40"}">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full ${main ? "bg-paper/15" : "bg-clay/10 text-clay"}">${ic("phone", "h-4 w-4")}</span>
+        <span class="whitespace-nowrap"><span class="block text-xs ${main ? "text-paper/80" : "text-muted-foreground"}">${esc(name)}</span><span class="block text-[15px] font-semibold leading-tight">${esc(num)}</span></span></a>`;
+    return `<section class="mt-7" aria-label="${esc(T.name)} emergency hotlines">
+      <h2 class="flex items-center gap-2 text-sm font-semibold text-ink">${ic("siren", "h-4 w-4 text-clay")}${esc(T.name)} hotlines <span class="font-normal text-muted-foreground">· tap to call</span></h2>
+      <div class="slide-row -mx-5 mt-3 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">${call("911", "National emergency", true)}${rows.map(h => call(h.number, h.name)).join("")}${rows.length ? "" : `<p class="flex items-center px-2 text-sm text-muted-foreground">Local numbers coming soon.</p>`}</div>
+      ${rows.length ? `<p class="mt-2 text-xs text-muted-foreground">If a number doesn't work, call 911.${checked ? ` Last checked ${new Date(checked + "T00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}.` : ""}</p>` : ""}</section>`;
+  }
+
   /* ---- Search results ---- */
   const href = (t, q, cat) => "#/search?" + new URLSearchParams(Object.entries({ town: t, q, cat }).filter(x => x[1]));
   function showSearch(P) {
@@ -190,6 +203,7 @@
       <p class="eyebrow text-clay">Results</p>
       <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
       <p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground">${ic("map-pin", "h-3.5 w-3.5 shrink-0 text-clay")}<span>${ready ? `${n} ${n === 1 ? "place" : "places"}${T ? ` in ${esc(T.name)}${g.near.length ? " and nearby" : ""}` : " across all towns"}` : "Searching…"}</span></p>
+      ${T && !q && !cat ? hotlines(T) : ""}
       <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
       ${closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
       ${!ready ? "" : n ? part("Featured", g.feat, true) + part(T ? "In " + T.name : "All towns", g.local) + part("From nearby towns", g.near)
@@ -278,6 +292,7 @@
       const [towns, cats, set] = await Promise.all([K.get("towns", "select=id,slug,name,province&is_active=eq.true&order=sort"), K.get("categories", "select=id,name,type_code,template"), K.get("app_settings", "select=value&key=eq.show_sample_stores")]);
       samples = !set.length || set[0].value !== false;
       TOWNS = towns.map(t => ({ ...t, open: true, near: [] }));
+      HOT = await K.get("hotlines", "select=town_id,name,number,last_checked&order=sort").catch(() => []);   // 911 still shows if this fails
       const stores = (await K.get("stores_view", "select=id,slug,name,tagline,category_id,town_id,is_featured&is_live=eq.true")).filter(s => !/^sample-/.test(s.slug));
       const ids = stores.map(s => s.id).join(",");
       const [items, photos] = ids ? await Promise.all([K.get("items", `select=store_id,name,is_best&store_id=in.(${ids})&order=is_best.desc,sort,name`), K.get("store_photos", `select=store_id,kind,path&kind=in.(cover,logo)&store_id=in.(${ids})`)]) : [[], []];
