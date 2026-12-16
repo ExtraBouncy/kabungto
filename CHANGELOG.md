@@ -10,6 +10,10 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.27.1 — 2026-12-16 · "Back to Stores" opens the new store list
+- **Fix:** "Back to Stores" on every store page (food, sari-sari, bakery and simple pages) opens that town's store list on the new front page, not the old green Stores page.
+- "Page by ProudPlaza" at the bottom of store pages opens the front page. No database change.
+
 ## v0.27.0 — 2026-12-16 · One page design for food stores
 - **Food & Carinderia now uses the Karinderya design** for every store, new and existing. Kuya Koy's moved to it. The old Kainan design stays only for Bakery until Bakery gets its own.
 - Front page: food stores with the new design stay in the Restaurants row.

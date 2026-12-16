@@ -155,7 +155,7 @@
 
     const html = `<div class="tn" id="tn">
   <header class="tn-top"><div class="tn-wrap">
-    <a class="tn-back" href="directory.html" aria-label="Back to Stores">${ICON.back}<span>Stores</span></a>
+    <a class="tn-back" href="index.html#/search?town=${encodeURIComponent(town.slug)}" aria-label="Back to Stores">${ICON.back}<span>Stores</span></a>
     <a class="tn-brand" href="#home" data-page="home">${logo ? `<img src="${url(logo)}" alt="">` : `<span class="mono">${esc(initials(name))}</span>`}<b>${esc(name)}</b></a>
     <nav class="tn-nav">${navLinks("tn-link")}</nav>
     <button class="tn-cartbtn" type="button" data-opencart aria-label="Open cart">${ICON.cart}<span>Cart</span><em class="tn-count" hidden>0</em></button>
@@ -248,7 +248,7 @@
       <div class="box"><span class="tn-kick light">${esc([cat && cat.name, place].filter(Boolean).join(" · "))}</span>
         <a class="go" href="#home" data-page="home" aria-label="Back to top">${svg("M7 17L17 7M9 7h8v8", 20)}</a>
         <div class="word">${esc(name)}</div></div>
-      <div class="copy">&copy; ${new Date().getFullYear()} ${esc(name)} &middot; Page by <a href="directory.html">${esc(site)}</a> <span class="sep">|</span> <a href="terms.html">Terms &amp; Privacy</a></div>
+      <div class="copy">&copy; ${new Date().getFullYear()} ${esc(name)} &middot; Page by <a href="index.html">${esc(site)}</a> <span class="sep">|</span> <a href="terms.html">Terms &amp; Privacy</a></div>
     </div></div>
   </footer>
 

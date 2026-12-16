@@ -139,7 +139,7 @@
 <body>
 
 <div class="loading" id="loading">Loading store&hellip;</div>
-<a class="sback" id="sback" href="directory.html">&larr; Back to Stores</a>
+<a class="sback" id="sback" href="index.html#/search">&larr; Back to Stores</a>
 
 <div class="cover" id="cover"><div class="img">Cover photo<br>(storefront, food or products)</div></div>
 
@@ -210,6 +210,7 @@ async function load() {
   if (!town) throw new Error("Town not found");
   $("k-town3").textContent = town.name;
   $("k-prov").textContent = town.province;
+  $("sback").href = "index.html#/search?town=" + encodeURIComponent(town.slug);
 
   if (!slug) return notFound("No store was chosen.");
   const rows = await K.get("stores_view", `select=*&town_id=eq.${town.id}&slug=eq.${encodeURIComponent(slug)}`);
@@ -369,12 +370,12 @@ function loadTemplate(code) {
 }
 function notFound(msg) {
   $("loading").classList.add("err");
-  $("loading").innerHTML = `${msg}<br><br><a href="directory.html" style="color:var(--green)">&larr; See all stores</a>`;
+  $("loading").innerHTML = `${msg}<br><br><a href="index.html#/search" style="color:var(--green)">&larr; See all stores</a>`;
 }
 load().catch(err => {
   console.error(err);
   $("loading").classList.add("err");
-  $("loading").innerHTML = `Sorry, the store couldn't load. Please check your internet and try again.<br><br><a href="directory.html" style="color:var(--green)">&larr; Back to Stores</a>`;
+  $("loading").innerHTML = `Sorry, the store couldn't load. Please check your internet and try again.<br><br><a href="index.html#/search" style="color:var(--green)">&larr; Back to Stores</a>`;
 });
 </script>
 

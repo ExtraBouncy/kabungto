@@ -121,7 +121,7 @@
 
     const html = `<div class="kd" id="kd">
   <div class="kd-strip"><div class="kd-wrap">
-    <a href="directory.html" class="bk">${I.back(14)}Back to Stores</a>
+    <a href="index.html#/search?town=${encodeURIComponent(town.slug)}" class="bk">${I.back(14)}Back to Stores</a>
     <span class="st ${fact.open ? "on" : ""}"><i></i>${esc(fact.t)}</span>
     ${tel ? `<a class="ph" href="${tel}">${I.call(13)}${esc(s.phone)}</a>` : ""}
   </div></div>
@@ -200,7 +200,7 @@
     <div><h2>${esc(name)}</h2><p>${esc(P.closing || s.tagline || "")}</p><a class="kd-btn main" href="#menu">Order now</a></div>
     <div><small>Visit and order</small><span>${I.clock(16)}${esc(fact.t)}</span>${tel ? `<a href="${tel}">${I.call(16)}${esc(s.phone)}</a>` : ""}<a href="${mapUrl}" target="_blank" rel="noopener">${I.pin(16)}${esc(fullAddr)}</a></div>
     ${links.length || msgUrl || P.email ? `<div><small>Follow along</small>${msgUrl ? `<a href="${esc(msgUrl)}" target="_blank" rel="noopener">${I.msg(16)}Messenger</a>` : ""}${links.map(l => `<a href="${esc(l[0])}" target="_blank" rel="noopener">${I.arrow(16)}${l[1]}</a>`).join("")}${P.email ? `<a href="mailto:${esc(P.email)}">${I.mail(16)}${esc(P.email)}</a>` : ""}</div>` : ""}
-  </div><div class="end"><span>&copy; ${new Date().getFullYear()} ${esc(name)}</span><span>Page by <a href="directory.html">${esc(site)}</a> &middot; <a href="terms.html">Terms &amp; Privacy</a></span></div></div></footer>
+  </div><div class="end"><span>&copy; ${new Date().getFullYear()} ${esc(name)}</span><span>Page by <a href="index.html">${esc(site)}</a> &middot; <a href="terms.html">Terms &amp; Privacy</a></span></div></div></footer>
 
   <div class="kd-bar" id="kd-bar"><button class="kd-btn main wide" type="button">${I.bag(19)}<span>View order</span><b data-total></b></button></div>
   <div class="kd-dim" id="kd-dim"><div class="kd-sheet" role="dialog" aria-modal="true" aria-label="Your order"><div class="hd"><h2>Your order</h2><button type="button" id="kd-x" aria-label="Close">&times;</button></div><div data-tray></div></div></div>

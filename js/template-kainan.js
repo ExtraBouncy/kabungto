@@ -137,7 +137,7 @@
 
     const html = `<div class="kn" id="kn">
   <header class="kn-head"><div class="kn-wrap">
-    <a class="kn-back" href="directory.html" aria-label="Back to Stores">&larr;<span> Back to Stores</span></a>
+    <a class="kn-back" href="index.html#/search?town=${encodeURIComponent(town.slug)}" aria-label="Back to Stores">&larr;<span> Back to Stores</span></a>
     <a class="kn-brand" href="#kn-top">${logo ? `<img src="${url(logo)}" alt="">` : ""}<b class="kn-d">${esc(name)}</b>${cat ? `<small class="kn-h">${esc(cat.name)}</small>` : ""}</a>
     <nav class="kn-nav">${nav.map(n => `<a href="${n[0]}">${esc(n[1])}</a>`).join("")}</nav>
     ${tel ? `<a class="kn-pill" href="${tel}">${esc(s.phone)}</a>` : msgUrl ? `<a class="kn-pill" href="${esc(msgUrl)}" target="_blank" rel="noopener">Message us</a>` : ""}
@@ -200,7 +200,7 @@
       <nav>${nav.map(n => `<a href="${n[0]}">${esc(n[1])}</a>`).join("")}${s.phone ? `<a href="${tel}">${esc(s.phone)}</a>` : ""}</nav>
       <span class="kn-h close">${esc(P.closing || "Hungry? Order now.")}</span>
     </div>
-    <div class="copy">&copy; ${new Date().getFullYear()} ${esc(name)} &middot; Page by <a href="directory.html">Kabungto.ph</a></div>
+    <div class="copy">&copy; ${new Date().getFullYear()} ${esc(name)} &middot; Page by <a href="index.html">Kabungto.ph</a></div>
   </div></footer>
   ${msgUrl || tel ? `<div class="kn-bar">${ctas(false)}</div>` : ""}
 </div>`;
