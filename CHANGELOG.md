@@ -10,6 +10,11 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.25.0 — 2026-12-16 · Moving photos at the top of the front page
+- The three photos now move: every few seconds each one slides to the next place, takes the size of that place (tall, short, tall), and the loop starts again.
+- They rest while the mouse is over them and have a small pause button. For people who turned off motion on their device, they stay still.
+- **Edit mode:** add up to 3 more photos for the loop (photos 4 to 6), with the same move and zoom. No database change.
+
 ## v0.24.2 — 2026-12-16 · Hotline cards adjust to how many there are
 - Up to 6 numbers (with 911) use the normal cards. From 7, the cards get smaller so the search box stays near the top. On phones they become two lines that slide sideways.
 

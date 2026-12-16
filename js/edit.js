@@ -39,7 +39,7 @@
   }
   document.addEventListener("input", e => { if (E.on && !busy && e.target.matches("[data-t]")) bar.querySelectorAll("[data-ed=undo],[data-ed=publish]").forEach(b => b.disabled = false); });
   const keep = () => { remembered = true; try { changed() ? localStorage.setItem(KEY, JSON.stringify(draft)) : localStorage.removeItem(KEY); } catch (e) { remembered = false; say("This browser can't remember your changes. Publish before you close the page."); } };
-  function show() { H.apply(draft, true); mark(); draw(); }
+  function show() { H.apply(draft, true); mark(); draw(); more(); }
   function set(k, v) { undo.push(draft); draft = { ...draft }; if (v == null) delete draft[k]; else draft[k] = v; keep(); show(); }
 
   /* ---- Typing on the page ---- */
@@ -80,12 +80,19 @@
     const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", .82);
   }
+  /* Extra photos for the moving gallery (4 to 6): small boxes under the three photos, only in Edit mode */
+  function more() {
+    let row = document.getElementById("ed-more"); if (!E.on) { if (row) row.remove(); return; }
+    if (!row) { row = document.createElement("div"); row.id = "ed-more"; row.className = "mx-auto mt-5 max-w-xl rounded-2xl border border-dashed border-ink/25 p-4 text-center"; document.getElementById("hero-gallery").after(row); row.onclick = e => { const b = e.target.closest("[data-more]"); if (b) photo(b.dataset.more); }; }
+    row.innerHTML = `<p class="text-sm font-medium text-ink">More photos for the moving gallery</p><p class="mt-1 text-xs text-muted-foreground">Optional. The photos move when you exit Edit mode.</p><div class="mt-3 flex justify-center gap-3">${H.MORE.map((k, i) => `<button type="button" data-more="${k}" aria-label="${draft[k] ? "Change" : "Add"} photo ${i + 4}" class="grid h-24 w-20 place-items-center overflow-hidden rounded-xl border border-ink/20 bg-card text-xs text-muted-foreground transition-colors hover:border-clay hover:text-clay">${draft[k] ? `<img src="${esc(H.imgSrc(draft[k]))}" alt="" class="h-full w-full object-cover">` : `<span class="grid place-items-center gap-1">${ic("plus", "h-5 w-5")}Photo ${i + 4}</span>`}</button>`).join("")}</div>`;
+  }
+
   /* Photo window: choose, drag to move, zoom. Nothing changes on the page until "Done". */
   function photo(k) {
-    const real = document.querySelector(`[data-i="${k}"]`), frame = real.parentElement, gal = frame.closest(".hero-gallery");
+    const extra = H.MORE.includes(k), real = document.querySelector(`[data-i="${extra ? "hero.photo1" : k}"]`), frame = real.parentElement, gal = frame.closest(".hero-gallery");
     const F = { w: frame.offsetWidth, h: frame.offsetHeight }, seen = gal ? Math.min(F.h, gal.getBoundingClientRect().bottom - frame.getBoundingClientRect().top) : F.h;   // front page photos run past the bottom edge
     let val = draft[k] ?? null, pos = H.readPos(draft[k + "@pos"]);
-    dlg.innerHTML = `<h2 class="font-display text-2xl">Change this photo</h2>
+    dlg.innerHTML = `<h2 class="font-display text-2xl">${extra && !draft[k] ? "Add a photo" : "Change this photo"}</h2>
       <div id="ed-crop" tabindex="0" role="group" aria-label="Photo position. Drag, or use the arrow keys." class="relative mx-auto mt-4 cursor-move touch-none select-none overflow-hidden rounded-xl bg-ink/10 outline-none focus-visible:ring-2 focus-visible:ring-clay"><div class="absolute left-0 top-0 overflow-hidden"><img alt="" draggable="false" class="pointer-events-none h-full w-full max-w-none object-cover"></div></div>
       <p class="mt-3 text-center text-xs text-muted-foreground">Drag the photo to move it. Slide left to show more of it.</p>
       <label class="mt-3 flex items-center gap-3 text-sm">Zoom<input type="range" min="1" max="3" step="0.01" class="h-8 w-full cursor-pointer" style="accent-color:hsl(var(--clay))"><output class="w-11 shrink-0 text-right tabular-nums"></output></label>
@@ -94,12 +101,12 @@
       <div class="mt-3 grid grid-cols-2 gap-2 text-sm font-medium">
         <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/20 px-3 py-3 transition-colors focus-within:ring-2 focus-within:ring-clay hover:border-ink">${ic("image-up", "h-4 w-4 shrink-0")} New photo<input type="file" accept="image/*" class="sr-only"></label>
         <button type="button" data-d="done" class="flex items-center justify-center gap-2 rounded-xl bg-ink px-3 py-3 text-paper transition-colors hover:bg-clay">${ic("check", "h-4 w-4 shrink-0")} Done</button></div>
-      <div class="mt-4 flex justify-between text-sm"><button type="button" data-d="orig" class="underline underline-offset-4 disabled:opacity-40">Use the original</button><button type="button" data-d="close" class="font-medium">Cancel</button></div>`;
+      <div class="mt-4 flex justify-between text-sm"><button type="button" data-d="orig" class="underline underline-offset-4 disabled:opacity-40">${extra ? "Remove this photo" : "Use the original"}</button><button type="button" data-d="close" class="font-medium">Cancel</button></div>`;
     const $ = q => dlg.querySelector(q), crop = $("#ed-crop"), inner = crop.firstElementChild, img = inner.firstElementChild, zoom = $("[type=range]"), file = $("[type=file]");
     dlg.showModal();
     const s = Math.min((dlg.clientWidth - 48) / F.w, Math.max(160, Math.min(320, innerHeight - 420)) / seen);
     crop.style.width = F.w * s + "px"; crop.style.height = seen * s + "px"; inner.style.width = F.w * s + "px"; inner.style.height = F.h * s + "px"; inner.style.setProperty("--cut", (F.h - seen) * s + "px");
-    const shape = () => img.naturalWidth ? Math.round(img.naturalWidth / img.naturalHeight * 1000) / 1000 : 0;
+    const shape = () => !img.hidden && img.naturalWidth ? Math.round(img.naturalWidth / img.naturalHeight * 1000) / 1000 : 0;
     const paint = () => {
       const r = shape(), fr = F.w / F.h; if (r) zoom.min = Math.min(1, Math.max(.2, Math.floor(Math.min(r / fr, fr / r) * 100) / 100));   // smallest zoom = the whole photo shows
       H.place(img, pos); zoom.value = pos.z; $("output").textContent = Math.round(pos.z * 100) + "%"; $("[data-d=orig]").disabled = val == null && !pos.r && pos.z === 1 && pos.x === 50 && pos.y === 50;
@@ -116,7 +123,7 @@
     }
     const move = (dx, dy) => { if (!shape()) return; const c = spot(); put(c.l + dx, c.t + dy, pos.z); };
     const zoomTo = z => { if (!shape()) return; const V = view(), c = spot(), k = z / pos.z; put(V.w / 2 - (V.w / 2 - c.l) * k, V.h / 2 - (V.h / 2 - c.t) * k, z); };
-    const load = () => { img.src = H.imgSrc(val ?? H.DEF[k]); paint(); }; img.onload = paint;
+    const load = () => { const v = val ?? H.DEF[k]; img.hidden = !v; if (v) img.src = H.imgSrc(v); else img.removeAttribute("src"); paint(); }; img.onload = paint;
     const center = () => { pos = { x: 50, y: 50, z: 1, r: 0 }; };
     let last = null;
     crop.ondragstart = e => e.preventDefault();
@@ -175,7 +182,7 @@
   }
   function exit() {
     if (document.activeElement) document.activeElement.blur();
-    E.on = false; root.classList.remove("editing"); H.apply(live); mark(); draw();
+    E.on = false; root.classList.remove("editing"); H.apply(live); mark(); draw(); more();
     say(changed() ? "Your changes are kept on this device, but not published yet." : "", 6000);
   }
   bar.addEventListener("mousedown", e => { if (E.on && e.target.closest("button")) { const a = document.activeElement; if (a && a.matches("[data-t]")) a.blur(); } });

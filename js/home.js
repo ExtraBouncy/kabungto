@@ -3,7 +3,7 @@
    Order everywhere: Featured (paid) first, then the visitor's town, then nearby towns. */
 (function () {
   const $ = id => document.getElementById(id), esc = K.esc;
-  const IC = {"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "search-x": "<path d=\"m13.5 8.5-5 5\"/><path d=\"m8.5 8.5 5 5\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "image-up": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>", "menu": "<path d=\"M4 6h16\"/><path d=\"M4 12h16\"/><path d=\"M4 18h16\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "star": "<path d=\"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z\"/>", "log-in": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/>"};
+  const IC = {"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "search-x": "<path d=\"m13.5 8.5-5 5\"/><path d=\"m8.5 8.5 5 5\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "image-up": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>", "menu": "<path d=\"M4 6h16\"/><path d=\"M4 12h16\"/><path d=\"M4 18h16\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "star": "<path d=\"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z\"/>", "log-in": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/>", "pause": "<rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/>", "play": "<path d=\"m6 3 14 9-14 9V3z\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>"};
   const ic = (n, c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${c}">${IC[n]}</svg>`;
   const GROUPS = ["Stores", "Food", "Clinics", "Schools", "Offices", "Services"];
   const VERB = { Food: "Serves", Stores: "Sells" };
@@ -52,6 +52,46 @@
     el.innerHTML = text.split(" ").map(w => `<span class="whitespace-nowrap">${[...w].map(c => `<span class="letter-wave" style="--i:${i++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
     el.setAttribute("aria-label", text);
   }
+  /* ---- Moving photos at the top. The frames keep their sizes (tall, short, tall); each photo moves one place to the left
+     every few seconds and starts again at the right. Photos 4 to 6 are optional and added in Edit mode.
+     It rests in Edit mode, while the mouse is over it, when nobody can see it, and for people who turned off motion. ---- */
+  const MORE = ["hero.photo4", "hero.photo5", "hero.photo6"];
+  const hero = (() => {
+    const box = $("hero-gallery"), own = [...box.children], calm = matchMedia("(prefers-reduced-motion: reduce)"), EVERY = 4500;
+    let items = [], made = [], sig = "", paused = false, over = false, seen = true, timer = 0, btn = null;
+    const put = (el, n) => { el.style.setProperty("--s", n); el.classList.toggle("out", n < 0 || n > 2); el.firstElementChild.classList.toggle("lower", n === 1); el.dataset.s = n; };
+    const instantly = f => { box.classList.add("still"); f(); void box.offsetWidth; box.classList.remove("still"); };
+    function clear() {
+      clearInterval(timer); made.forEach(e => e.remove()); made = []; if (btn) { btn.remove(); btn = null; }
+      box.classList.remove("moving"); own.forEach((e, i) => { e.classList.remove("hero-item", "out"); e.style.removeProperty("--s"); delete e.dataset.s; e.firstElementChild.classList.toggle("lower", i === 1); });
+    }
+    function step() {
+      if (paused || over || !seen || document.hidden || $("v-home").hidden || document.querySelector("dialog[open]")) return;
+      instantly(() => items.forEach(e => { if (+e.dataset.s < 0) put(e, items.length - 1); }));   // the one that left waits at the right end
+      items.forEach(e => put(e, e.dataset.s - 1));
+    }
+    function copy(k) {
+      const e = own[0].cloneNode(true), img = e.querySelector("[data-i]"); e.querySelectorAll("[data-blur]").forEach(b => b.remove());
+      e.setAttribute("aria-hidden", "true"); delete img.dataset.i; img.dataset.copy = k; img.removeAttribute("style"); img.removeAttribute("src"); img.removeAttribute("tabindex"); img.removeAttribute("title");
+      box.append(e); made.push(e); return e;
+    }
+    function build(editing) {
+      const more = MORE.filter(k => content[k]), now = editing || calm.matches ? "rest" : more.join() || "three"; if (now === sig) return;
+      clear(); sig = now; if (now === "rest") return;
+      const keys = own.map(e => e.querySelector("[data-i]").dataset.i);
+      items = [...own, ...more.map(copy)]; if (items.length < 4) items.push(...keys.map(copy));   // three photos: a second set makes the loop smooth
+      items.forEach(e => { e.classList.remove("rise-far"); e.classList.add("hero-item"); });
+      instantly(() => { box.classList.add("moving"); items.forEach(put); });
+      btn = document.createElement("button"); btn.type = "button"; btn.className = "absolute bottom-2 right-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-ink/50 text-paper backdrop-blur transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay sm:bottom-3 sm:right-3";
+      const face = () => { btn.innerHTML = ic(paused ? "play" : "pause", "h-3.5 w-3.5"); btn.setAttribute("aria-label", paused ? "Move the photos" : "Stop the photos"); };
+      btn.onclick = () => { paused = !paused; over = false; face(); }; face(); box.append(btn);
+      timer = setInterval(step, EVERY);
+    }
+    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") over = true; }); box.addEventListener("pointerleave", () => over = false);
+    if ("IntersectionObserver" in window) new IntersectionObserver(x => seen = x[0].isIntersecting).observe(box);
+    calm.addEventListener("change", () => build(document.documentElement.classList.contains("editing")));
+    return { build };
+  })();
   function applyContent(c, editing) {
     content = c || {};
     document.querySelectorAll("[data-t]").forEach(e => {
@@ -59,7 +99,8 @@
       const shown = v.split("Kabungto.ph").join(K.siteName());
       if (e.hasAttribute("data-wave") && !editing) wave(e, shown); else { e.textContent = shown; e.removeAttribute("aria-label"); }
     });
-    document.querySelectorAll("[data-i]").forEach(e => { const s = imgSrc(content[e.dataset.i] ?? DEF[e.dataset.i]); if (e.getAttribute("src") !== s) e.src = s; place(e, readPos(content[e.dataset.i + "@pos"])); });
+    hero.build(!!editing);
+    document.querySelectorAll("[data-i],[data-copy]").forEach(e => { const k = e.dataset.i || e.dataset.copy, s = imgSrc(content[k] ?? DEF[k]); if (e.getAttribute("src") !== s) e.src = s; place(e, readPos(content[k + "@pos"])); });
   }
 
   /* ---- Pieces ---- */
@@ -339,8 +380,8 @@
   applyContent(content); showTown(); route(); load(); loadContent(); showLogo();
 
   /* ---- Edit mode: loads only when someone is logged in on this browser; js/edit.js then checks for an admin ---- */
-  window.KabungtoHome = { DEF, readPos, place, imgSrc, apply: applyContent, get content() { return content; }, ic };
+  window.KabungtoHome = { DEF, MORE, readPos, place, imgSrc, apply: applyContent, get content() { return content; }, ic };
   let logged = false; try { logged = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
-  if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js?v=8da3d27a")).catch(e => console.warn("Edit mode not loaded", e)); }
+  if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js?v=83f3c89f")).catch(e => console.warn("Edit mode not loaded", e)); }
   else if (/[?&]edit=1/.test(location.search)) location.replace("login.html");
 })();
