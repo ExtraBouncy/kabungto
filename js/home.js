@@ -3,7 +3,7 @@
    Order everywhere: Featured (paid) first, then the visitor's town, then nearby towns. */
 (function () {
   const $ = id => document.getElementById(id), esc = K.esc;
-  const IC = {"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "search-x": "<path d=\"m13.5 8.5-5 5\"/><path d=\"m8.5 8.5 5 5\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "image-up": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>"};
+  const IC = {"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "search-x": "<path d=\"m13.5 8.5-5 5\"/><path d=\"m8.5 8.5 5 5\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "image-up": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "siren": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>", "menu": "<path d=\"M4 6h16\"/><path d=\"M4 12h16\"/><path d=\"M4 18h16\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "star": "<path d=\"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z\"/>", "log-in": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/>"};
   const ic = (n, c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${c}">${IC[n]}</svg>`;
   const GROUPS = ["Stores", "Food", "Clinics", "Schools", "Offices", "Services"];
   const VERB = { Food: "Serves", Stores: "Sells" };
@@ -154,7 +154,7 @@
   function showTown() {
     const T = townOf(town), hot = T && T.open ? T : TOWNS.find(t => t.open);
     $("town-top").innerHTML = `<option value="">Choose town</option>` + TOWNS.map(t => `<option value="${esc(t.slug)}" ${t.slug === town ? "selected" : ""}>${esc(t.name)}</option>`).join("");
-    if (hot) { $("hot-link").href = href(hot.slug); $("hot-link").textContent = hot.name + " hotlines"; }
+    if (hot) { document.querySelectorAll("#hot-link,[data-hot]").forEach(a => a.href = href(hot.slug)); $("hot-link").textContent = document.querySelector("[data-hot-name]").textContent = hot.name + " hotlines"; }
     const own = document.querySelector("#search [data-searchform]"), typed = own.querySelector("[name=q]");
     own.innerHTML = searchForm(town, typed ? typed.value : "");
     askTown();
@@ -183,12 +183,12 @@
   /* ---- Emergency hotlines of a town: between the number of places and the search box. 911 always shows ---- */
   function hotlines(T) {
     const rows = HOT.filter(h => h.town_id === T.id && T.id), checked = rows.map(h => h.last_checked).filter(Boolean).sort()[0];
-    const call = (num, name, main) => `<a href="${K.telHref(num)}" class="flex shrink-0 snap-start items-center gap-3 rounded-2xl py-2.5 pl-3 pr-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${main ? "bg-clay text-paper hover:bg-ink" : "border border-border bg-card text-ink hover:border-ink/40"}">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full ${main ? "bg-paper/15" : "bg-clay/10 text-clay"}">${ic("phone", "h-4 w-4")}</span>
-        <span class="whitespace-nowrap"><span class="block text-xs ${main ? "text-paper/80" : "text-muted-foreground"}">${esc(name)}</span><span class="block text-[15px] font-semibold leading-tight">${esc(num)}</span></span></a>`;
-    return `<section class="mt-7" aria-label="${esc(T.name)} emergency hotlines">
+    const call = (num, name, main) => `<a href="${K.telHref(num)}" class="flex min-w-0 shrink-0 snap-start items-center gap-3 rounded-2xl py-2.5 pl-3 pr-5 transition-colors lg:gap-2.5 lg:pl-2.5 lg:pr-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${main ? "bg-clay text-paper hover:bg-ink" : "border border-border bg-card text-ink hover:border-ink/40"}">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full lg:h-8 lg:w-8 ${main ? "bg-paper/15" : "bg-clay/10 text-clay"}">${ic("phone", "h-4 w-4")}</span>
+        <span class="min-w-0 whitespace-nowrap"><span class="block truncate text-xs ${main ? "text-paper/80" : "text-muted-foreground"}">${esc(name)}</span><span class="block text-[15px] font-semibold leading-tight">${esc(num)}</span></span></a>`;
+    return `<section class="mt-7 min-w-0 lg:mt-0" aria-label="${esc(T.name)} emergency hotlines">
       <h2 class="flex items-center gap-2 text-sm font-semibold text-ink">${ic("siren", "h-4 w-4 text-clay")}${esc(T.name)} hotlines <span class="font-normal text-muted-foreground">· tap to call</span></h2>
-      <div class="slide-row -mx-5 mt-3 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">${call("911", "National emergency", true)}${rows.map(h => call(h.number, h.name)).join("")}${rows.length ? "" : `<p class="flex items-center px-2 text-sm text-muted-foreground">Local numbers coming soon.</p>`}</div>
+      <div class="slide-row -mx-5 mt-3 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-2 xl:grid-cols-3">${call("911", "National emergency", true)}${rows.map(h => call(h.number, h.name)).join("")}${rows.length ? "" : `<p class="flex items-center px-2 text-sm text-muted-foreground">Local numbers coming soon.</p>`}</div>
       ${rows.length ? `<p class="mt-2 text-xs text-muted-foreground">If a number doesn't work, call 911.${checked ? ` Last checked ${new Date(checked + "T00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}.` : ""}</p>` : ""}</section>`;
   }
 
@@ -200,10 +200,10 @@
     const spot = T && !q && !cat && g.feat.length < FEATURED_MAX ? freeSpot(T) : "";   // only when looking at a whole town
     const part = (title, l, f) => l.length || (f && spot) ? `<section class="mt-12"><h2 class="font-display text-2xl text-ink">${esc(title)}</h2>${grid(l, { town: t, featured: f, free: f ? spot : "" }).replace("mt-8", "mt-5")}</section>` : "";
     $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
-      <p class="eyebrow text-clay">Results</p>
+      <div class="${T && !q && !cat ? "lg:grid lg:grid-cols-[1fr_1.25fr] lg:items-start lg:gap-12" : ""}"><div class="min-w-0"><p class="eyebrow text-clay">Results</p>
       <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
       <p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground">${ic("map-pin", "h-3.5 w-3.5 shrink-0 text-clay")}<span>${ready ? `${n} ${n === 1 ? "place" : "places"}${T ? ` in ${esc(T.name)}${g.near.length ? " and nearby" : ""}` : " across all towns"}` : "Searching…"}</span></p>
-      ${T && !q && !cat ? hotlines(T) : ""}
+      </div>${T && !q && !cat ? hotlines(T) : ""}</div>
       <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
       ${closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
       ${!ready ? "" : n ? part("Featured", g.feat, true) + part(T ? "In " + T.name : "All towns", g.local) + part("From nearby towns", g.near)
@@ -260,6 +260,16 @@
   }
   function backdrop() { if (!frame) frame = requestAnimationFrame(paint); }
   addEventListener("scroll", backdrop, { passive: true }); addEventListener("resize", backdrop);
+
+  /* ---- Phone menu: closes after a choice, a tap outside or Escape ---- */
+  function menu(open) {
+    const b = $("menu-btn"); if (open === !$("menu").hidden) return;
+    $("menu").hidden = !open; b.setAttribute("aria-expanded", open); b.querySelector("[data-closed]").hidden = open; b.querySelector("[data-opened]").hidden = !open;
+  }
+  $("menu-btn").addEventListener("click", () => menu($("menu").hidden));
+  document.addEventListener("click", e => { if (!e.target.closest("#menu-btn") && (!e.target.closest("#menu") || (e.target.closest("a,button") && !document.documentElement.classList.contains("editing")))) menu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menu").hidden) { menu(false); $("menu-btn").focus(); } });
+  matchMedia("(min-width:1024px)").addEventListener("change", () => menu(false));
 
   /* ---- Clicks and forms ---- */
   document.addEventListener("click", e => {
@@ -331,6 +341,6 @@
   /* ---- Edit mode: loads only when someone is logged in on this browser; js/edit.js then checks for an admin ---- */
   window.KabungtoHome = { DEF, readPos, place, imgSrc, apply: applyContent, get content() { return content; }, ic };
   let logged = false; try { logged = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
-  if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js")).catch(e => console.warn("Edit mode not loaded", e)); }
+  if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js?v=8da3d27a")).catch(e => console.warn("Edit mode not loaded", e)); }
   else if (/[?&]edit=1/.test(location.search)) location.replace("login.html");
 })();

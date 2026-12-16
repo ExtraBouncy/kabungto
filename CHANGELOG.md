@@ -10,6 +10,14 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.24.1 — 2026-12-16 · Hotlines beside the town name
+- On computers, a town's hotlines now sit in the space to the right of the town name, so the search box moves back up. Phones and tablets keep them under the name.
+
+## v0.24.0 — 2026-12-16 · Phone menu, and updates show right away
+- **Menu button on phones and tablets** (front page): Search, Featured, the town's hotlines, Log in and "Get your own page". It closes after a choice, a tap outside, or Escape.
+- **Fix: phones kept showing an old saved copy after an update.** Links to js and css files now carry a fingerprint (`home.js?v=...`) that changes only when the file changes, on every page. After editing a js or css file, run `stamp.py` (in the design source zip).
+- No database change.
+
 ## v0.23.0 — 2026-12-16 · Emergency hotlines on each town's page
 - Choosing a town now shows its **emergency hotlines** between the number of places and the search box. Tap a number to call. 911 is always first.
 - The numbers come from Admin page → Hotlines, with the date they were last checked. A town with no numbers shows 911 and "Local numbers coming soon".
