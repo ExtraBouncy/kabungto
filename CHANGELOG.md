@@ -10,6 +10,13 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.21.0 — 2026-12-16 · Move and zoom photos, town question, free Featured spot
+- **Edit mode:** click a photo to **move it (drag) and zoom it (slider)**, or choose a new one. Done puts it on the page, Cancel leaves it as it was, Undo works too. The position is saved with the page when you publish, and older versions still open.
+- New photos are kept a little larger (up to 1800 px) so they stay sharp when zoomed.
+- **"Which town are you in?"** in the Featured section. One tap shows that town's places and remembers the town. "Skip, show all towns" hides the question for that visit. With more than 6 towns it becomes a drop-down list. The texts can be changed in Edit mode.
+- **"Your store here" card** after the Featured places while a town has fewer than 6, on the front page and on a town's store pages. It opens the sign-up page.
+- No database change.
+
 ## v0.20.1 — 2026-12-16 · Town links open the store pages
 - **Fix:** on the front page, tapping a town (Find your town, and Towns in the footer) shows that town's store pages again, as in RJ's design. It no longer opens the old town page. The chosen town is remembered.
 - Removed the two text links to the old town page (under Featured and in the search results). The emergency and hotlines strip at the very top stays.

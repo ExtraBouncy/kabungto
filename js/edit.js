@@ -26,7 +26,7 @@
   document.body.append(box);
   const bar = box.querySelector("#ed-bar"), dlg = box.querySelector("#ed-dlg"), msg = box.querySelector("#ed-msg");
   let mt; const say = (t, ms) => { msg.textContent = t; msg.hidden = !t; clearTimeout(mt); if (ms) mt = setTimeout(() => say(E.on ? TIP : ""), ms); };
-  const TIP = "Click any outlined text to type. Click a photo to change it.";
+  const TIP = "Click any outlined text to type. Click a photo to change, move or zoom it.";
   const btn = (id, icon, label, main) => `<button type="button" data-ed="${id}" class="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition-colors disabled:opacity-40 sm:gap-2 sm:px-4 sm:text-sm ${main ? "bg-clay text-paper hover:bg-paper hover:text-ink" : "text-paper hover:bg-paper/15"}">${ic(icon, "h-4 w-4")}${label}</button>`;
   let drawn = "";
   function draw() {
@@ -49,7 +49,7 @@
       if (E.on) { e.setAttribute("contenteditable", "plaintext-only"); if (e.contentEditable !== "plaintext-only") e.contentEditable = "true"; e.spellcheck = false; }
       else { e.removeAttribute("contenteditable"); e.removeAttribute("spellcheck"); }
     });
-    document.querySelectorAll("[data-i]").forEach(e => { if (E.on) { e.tabIndex = 0; e.title = "Click to change this photo"; } else { e.removeAttribute("tabindex"); e.removeAttribute("title"); } });
+    document.querySelectorAll("[data-i]").forEach(e => { if (E.on) { e.tabIndex = 0; e.title = "Click to change, move or zoom this photo"; } else { e.removeAttribute("tabindex"); e.removeAttribute("title"); } });
   }
   document.addEventListener("click", e => {
     if (!E.on) return;
@@ -75,19 +75,52 @@
 
   /* ---- Photos (made smaller first; uploaded when you publish) ---- */
   async function shrink(f) {
-    const b = await createImageBitmap(f), s = Math.min(1, 1400 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+    const b = await createImageBitmap(f), s = Math.min(1, 1800 / Math.max(b.width, b.height)), c = document.createElement("canvas");
     c.width = Math.round(b.width * s); c.height = Math.round(b.height * s);
     const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", .82);
   }
+  /* Photo window: choose, drag to move, zoom. Nothing changes on the page until "Done". */
   function photo(k) {
+    const real = document.querySelector(`[data-i="${k}"]`), frame = real.parentElement, gal = frame.closest(".hero-gallery");
+    const F = { w: frame.offsetWidth, h: frame.offsetHeight }, seen = gal ? Math.min(F.h, gal.getBoundingClientRect().bottom - frame.getBoundingClientRect().top) : F.h;   // front page photos run past the bottom edge
+    let val = draft[k] ?? null, pos = H.readPos(draft[k + "@pos"]);
     dlg.innerHTML = `<h2 class="font-display text-2xl">Change this photo</h2>
-      <label class="mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3.5 text-sm font-medium text-paper transition-colors focus-within:ring-2 focus-within:ring-clay hover:bg-clay">${ic("image-up", "h-4 w-4")} Choose from this device<input type="file" accept="image/*" class="sr-only"></label>
-      <p role="alert" class="mt-3 text-sm text-clay"></p>
-      <div class="mt-5 flex justify-between text-sm"><button type="button" data-d="orig" ${draft[k] ? "" : "disabled"} class="underline underline-offset-4 disabled:opacity-40">Use the original</button><button type="button" data-d="close" class="font-medium">Cancel</button></div>`;
-    dlg.querySelector("input").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = await shrink(f); dlg.close(); set(k, d); } catch (x) { dlg.querySelector("[role=alert]").textContent = "That file couldn't be opened as a photo. Try a JPG or PNG."; } };
-    dlg.querySelector("[data-d=orig]").onclick = () => { dlg.close(); set(k, null); };
+      <div id="ed-crop" tabindex="0" role="group" aria-label="Photo position. Drag, or use the arrow keys." class="relative mx-auto mt-4 cursor-move touch-none select-none overflow-hidden rounded-xl bg-ink/10 outline-none focus-visible:ring-2 focus-visible:ring-clay"><div class="absolute left-0 top-0 overflow-hidden"><img alt="" draggable="false" class="pointer-events-none h-full w-full max-w-none object-cover"></div></div>
+      <p class="mt-3 text-center text-xs text-muted-foreground">Drag the photo to move it</p>
+      <label class="mt-3 flex items-center gap-3 text-sm">Zoom<input type="range" min="1" max="3" step="0.01" class="h-8 w-full cursor-pointer" style="accent-color:hsl(var(--clay))"></label>
+      <p role="alert" class="text-sm text-clay"></p>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-sm font-medium">
+        <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/20 px-3 py-3 transition-colors focus-within:ring-2 focus-within:ring-clay hover:border-ink">${ic("image-up", "h-4 w-4 shrink-0")} New photo<input type="file" accept="image/*" class="sr-only"></label>
+        <button type="button" data-d="done" class="flex items-center justify-center gap-2 rounded-xl bg-ink px-3 py-3 text-paper transition-colors hover:bg-clay">${ic("check", "h-4 w-4 shrink-0")} Done</button></div>
+      <div class="mt-4 flex justify-between text-sm"><button type="button" data-d="orig" class="underline underline-offset-4 disabled:opacity-40">Use the original</button><button type="button" data-d="close" class="font-medium">Cancel</button></div>`;
+    const $ = q => dlg.querySelector(q), crop = $("#ed-crop"), inner = crop.firstElementChild, img = inner.firstElementChild, zoom = $("[type=range]"), file = $("[type=file]");
     dlg.showModal();
+    const s = Math.min((dlg.clientWidth - 48) / F.w, Math.max(160, Math.min(320, innerHeight - 380)) / seen);
+    crop.style.width = F.w * s + "px"; crop.style.height = seen * s + "px"; inner.style.width = F.w * s + "px"; inner.style.height = F.h * s + "px";
+    const paint = () => { H.place(img, pos); zoom.value = pos.z; $("[data-d=orig]").disabled = val == null && pos.x === 50 && pos.y === 50 && pos.z === 1; };
+    const load = () => { img.src = H.imgSrc(val ?? H.DEF[k]); paint(); };
+    const center = () => { pos = { x: 50, y: 50, z: 1 }; };
+    function move(dx, dy) {   // how far the photo runs past its frame decides how far a drag goes
+      const W = inner.clientWidth, h = inner.clientHeight, c = Math.max(W / img.naturalWidth, h / img.naturalHeight) * pos.z;
+      const go = (v, d, over) => over > 1 ? Math.min(100, Math.max(0, v - d / over * 100)) : v;
+      if (!img.naturalWidth) return; pos = { ...pos, x: go(pos.x, dx, img.naturalWidth * c - W), y: go(pos.y, dy, img.naturalHeight * c - h) }; paint();
+    }
+    let last = null;
+    crop.onpointerdown = e => { last = [e.clientX, e.clientY]; crop.setPointerCapture(e.pointerId); };
+    crop.onpointermove = e => { if (!last) return; move(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; };
+    crop.onpointerup = crop.onpointercancel = () => { last = null; };
+    crop.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); move(...d); } };
+    zoom.oninput = () => { pos = { ...pos, z: +zoom.value }; paint(); };
+    file.onchange = async () => { const f = file.files[0]; if (!f) return; $("[role=alert]").textContent = ""; try { val = await shrink(f); center(); load(); } catch (x) { $("[role=alert]").textContent = "That file couldn't be opened as a photo. Try a JPG or PNG."; } file.value = ""; };
+    $("[data-d=orig]").onclick = () => { val = null; center(); load(); };
+    $("[data-d=done]").onclick = () => {
+      const r = n => Math.round(n * 100) / 100, p = [pos.x, pos.y, pos.z].map(r).join(","), next = { ...draft };
+      if (val == null) delete next[k]; else next[k] = val;
+      if (p === "50,50,1") delete next[k + "@pos"]; else next[k + "@pos"] = p;
+      dlg.close(); if (same(next, draft)) return; undo.push(draft); draft = next; keep(); show();
+    };
+    load(); crop.focus();
   }
   dlg.addEventListener("click", e => { if (e.target.closest("[data-d=close]")) dlg.close(); });
 

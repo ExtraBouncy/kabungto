@@ -24,6 +24,9 @@
   document.querySelectorAll("[data-t]").forEach(e => DEF[e.dataset.t] = e.textContent);
   document.querySelectorAll("[data-i]").forEach(e => DEF[e.dataset.i] = e.getAttribute("src"));
   const imgSrc = v => /^(https:|data:image\/)/.test(v) ? v : K.mediaUrl(v);
+  /* Where a photo sits in its frame: "x,y,zoom" saved beside it as "<photo>@pos". 50,50,1 = centered, no zoom */
+  function readPos(v) { const m = /^([\d.]+),([\d.]+),([\d.]+)$/.exec(v || ""), n = (i, d, lo, hi) => { const x = m ? parseFloat(m[i]) : d; return Math.min(hi, Math.max(lo, isNaN(x) ? d : x)); }; return { x: n(1, 50, 0, 100), y: n(2, 50, 0, 100), z: n(3, 1, 1, 3) }; }
+  function place(img, p) { const at = `${p.x}% ${p.y}%`; img.style.objectPosition = at; img.style.transformOrigin = at; img.style.transform = p.z > 1 ? `scale(${p.z})` : ""; }
   let content = {}; try { content = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) {}
   function wave(el, text) {   // the soft color wave on the headline
     let i = 0;
@@ -37,7 +40,7 @@
       const shown = v.split("Kabungto.ph").join(K.siteName());
       if (e.hasAttribute("data-wave") && !editing) wave(e, shown); else { e.textContent = shown; e.removeAttribute("aria-label"); }
     });
-    document.querySelectorAll("[data-i]").forEach(e => { const s = imgSrc(content[e.dataset.i] ?? DEF[e.dataset.i]); if (e.getAttribute("src") !== s) e.src = s; });
+    document.querySelectorAll("[data-i]").forEach(e => { const s = imgSrc(content[e.dataset.i] ?? DEF[e.dataset.i]); if (e.getAttribute("src") !== s) e.src = s; place(e, readPos(content[e.dataset.i + "@pos"])); });
   }
 
   /* ---- Pieces ---- */
@@ -72,10 +75,16 @@
         ${p.offers.length ? `<p class="mt-auto pt-4 text-[0.65rem] uppercase tracking-[0.16em] text-clay">${esc(p.offers.slice(0, 3).join(" · "))}</p>` : ""}
       </div></a>`;
   }
-  const grid = (list, o) => `<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(p => card(p, o)).join("")}</div>`;
+  /* Shown after the Featured places while a town still has free spots */
+  const FEATURED_MAX = 6;
+  const freeSpot = (T, dark) => `<a href="signup.html" class="group flex min-h-[15rem] flex-col items-center justify-center rounded-[1.25rem] border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${dark ? "border-paper/30 text-paper hover:border-paper/70" : "border-ink/20 text-ink hover:border-ink/50"}">
+      <span class="font-display text-2xl leading-tight">Your store here</span>
+      <span class="mt-2 max-w-[15rem] text-sm leading-relaxed ${dark ? "text-paper/70" : "text-muted-foreground"}">${T ? `Be one of the Featured places in ${esc(T.name)}.` : "Be one of the Featured places in your town."} Clinics, schools and offices are welcome.</span>
+      <span class="mt-5 inline-flex items-center gap-2 rounded-full bg-clay px-5 py-2.5 text-sm font-medium text-paper">Get your own page${ic("arrow-right", "h-4 w-4 transition-transform group-hover:translate-x-0.5")}</span></a>`;
+  const grid = (list, o) => `<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${list.map(p => card(p, o)).join("")}${o.free || ""}</div>`;
 
   function group(list, t) {
-    const T = townOf(t), feat = list.filter(p => t ? p.featuredIn.includes(t) : p.featuredIn.length).slice(0, 6);
+    const T = townOf(t), feat = list.filter(p => t ? p.featuredIn.includes(t) : p.featuredIn.length).slice(0, FEATURED_MAX);
     const rest = list.filter(p => !feat.includes(p));
     return { feat, local: T ? rest.filter(p => p.town === t) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] };
   }
@@ -86,6 +95,18 @@
   }
   const closedNote = T => T && !T.open ? `The ${esc(T.name)} town page isn't open yet, but the pages here are live.` : "";
 
+  /* ---- "Which town are you in?" : asked until a town is chosen; Skip hides it for this visit ---- */
+  const SKIP = "proudplaza_skip_town";
+  let skipped = false; try { skipped = sessionStorage.getItem(SKIP) === "1"; } catch (e) {}
+  function askTown() {
+    const ask = ready && !failed && !townOf(town) && !skipped && TOWNS.length > 1;
+    $("ask-town").hidden = !ask; if (!ask) return;
+    $("ask-list").innerHTML = TOWNS.length <= 6
+      ? TOWNS.map(t => `<button type="button" data-pick="${esc(t.slug)}" class="rounded-full border border-ink/20 px-5 py-2.5 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper">${esc(t.name)}</button>`).join("")
+      : `<label class="relative flex w-full items-center sm:w-72"><span class="sr-only">Your town</span><select data-pick-list class="w-full cursor-pointer appearance-none rounded-full border border-ink/20 bg-transparent py-3 pl-5 pr-11 text-[15px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-clay"><option value="">Choose your town</option>${TOWNS.map(t => `<option value="${esc(t.slug)}">${esc(t.name)}, ${esc(t.province)}</option>`).join("")}</select>${ic("chevron-down", "pointer-events-none absolute right-4 h-4 w-4 text-muted-foreground")}</label>`;
+  }
+  function pickTown(slug) { setTown(slug); if (townOf(town)) $("f-town").focus({ preventScroll: true }); $("featured").scrollIntoView({ block: "start" }); }
+
   /* ---- Home ---- */
   function showTown() {
     const T = townOf(town), hot = T && T.open ? T : TOWNS.find(t => t.open);
@@ -93,12 +114,13 @@
     if (hot) { $("hot-link").href = `town.html?town=${hot.slug}#hotlines`; $("hot-link").textContent = hot.name + " hotlines"; }
     const own = document.querySelector("#search [data-searchform]"), typed = own.querySelector("[name=q]");
     own.innerHTML = searchForm(town, typed ? typed.value : "");
+    askTown();
     if (!ready) return;
     const g = group(PLACES, town), head = t => `<h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${t}</h3>`;
     $("f-all").hidden = !!T; $("f-town").hidden = !T; $("f-town").textContent = T ? `Featured in ${T.name}.` : "";
     const line = h => `<p class="mt-14 border-t border-paper/15 pt-6 text-paper/75">${h}</p>`;
     $("home-list").innerHTML = (failed ? line("Stores couldn't load. Please check your internet and open the page again.") : "")
-      + (g.feat.length ? grid(g.feat, { town, featured: true }) : `<p class="mt-12 text-paper/70">No featured places here yet.</p>`)
+      + grid(g.feat, { town, featured: true, free: g.feat.length < FEATURED_MAX ? freeSpot(T, true) : "" })
       + (closedNote(T) ? line(closedNote(T)) : "")
       + (T && g.local.length ? `<div class="mt-14">${head("More in " + esc(T.name))}${grid(g.local, { town })}</div>` : "")
       + (g.near.length ? `<div class="mt-16">${head("From nearby towns")}${grid(g.near, { town })}</div>` : "");
@@ -119,7 +141,8 @@
   function showSearch(P) {
     const q = (P.get("q") || "").slice(0, 80), cat = GROUPS.includes(P.get("cat")) ? P.get("cat") : "", t = townOf(P.get("town")) ? P.get("town") : "", T = townOf(t);
     const g = group(find(q, cat), t), n = g.feat.length + g.local.length + g.near.length;
-    const part = (title, l, f) => l.length ? `<section class="mt-12"><h2 class="font-display text-2xl text-ink">${esc(title)}</h2>${grid(l, { town: t, featured: f }).replace("mt-8", "mt-5")}</section>` : "";
+    const spot = T && !q && !cat && g.feat.length < FEATURED_MAX ? freeSpot(T) : "";   // only when looking at a whole town
+    const part = (title, l, f) => l.length || (f && spot) ? `<section class="mt-12"><h2 class="font-display text-2xl text-ink">${esc(title)}</h2>${grid(l, { town: t, featured: f, free: f ? spot : "" }).replace("mt-8", "mt-5")}</section>` : "";
     $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
       <p class="eyebrow text-clay">Results</p>
       <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
@@ -185,6 +208,8 @@
   document.addEventListener("click", e => {
     if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
     const tn = e.target.closest("[data-town]"); if (tn && tn.dataset.town) setTown(tn.dataset.town);   // the link itself opens that town's store pages
+    const pk = e.target.closest("[data-pick]"); if (pk) return pickTown(pk.dataset.pick);
+    if (e.target.closest("[data-skip-town]")) { skipped = true; try { sessionStorage.setItem(SKIP, "1"); } catch (x) {} askTown(); $("featured").scrollIntoView({ block: "start" }); return; }
     const j = e.target.closest("[data-jump]"); if (j) return jump(j.dataset.jump);
     const q = e.target.closest("[data-quick]"); if (q) { const f = q.closest("#v-other,#search").querySelector("[name=town]"); location.hash = href(f ? f.value : town, q.dataset.quick); }
   });
@@ -192,6 +217,7 @@
     if (e.target.matches("[data-search]")) { e.preventDefault(); const f = e.target.elements; if (f.town.value) setTown(f.town.value); location.hash = href(f.town.value, f.q.value.trim()); }
     if (e.target.id === "own-form") { e.preventDefault(); try { sessionStorage.setItem("kabungto_new_name", $("biz").value.trim()); } catch (x) {} location.href = "signup.html"; }
   });
+  $("ask-list").addEventListener("change", e => { if (e.target.matches("[data-pick-list]") && e.target.value) pickTown(e.target.value); });
   $("town-top").addEventListener("change", e => { setTown(e.target.value); if (!$("v-other").hidden && /^#\/search/.test(location.hash)) { const P = new URLSearchParams(location.hash.split("?")[1]); location.hash = href(town, P.get("q"), P.get("cat")); } });
   $("biz").addEventListener("input", e => {
     const v = e.target.value.trim(), s = lower(v).replace(/\b(store|shop|eatery)\b/g, "").normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 30);
@@ -244,7 +270,7 @@
   applyContent(content); showTown(); route(); load(); loadContent(); showLogo();
 
   /* ---- Edit mode: loads only when someone is logged in on this browser; js/edit.js then checks for an admin ---- */
-  window.KabungtoHome = { DEF, apply: applyContent, get content() { return content; }, ic };
+  window.KabungtoHome = { DEF, readPos, place, imgSrc, apply: applyContent, get content() { return content; }, ic };
   let logged = false; try { logged = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) {}
   if (logged) { const a = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); }); a("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2").then(() => a("js/edit.js")).catch(e => console.warn("Edit mode not loaded", e)); }
   else if (/[?&]edit=1/.test(location.search)) location.replace("login.html");

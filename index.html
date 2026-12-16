@@ -106,9 +106,21 @@
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="eyebrow text-paper/60" data-t="featured.top">Featured places</p>
-          <h2 class="mt-4 font-display text-[clamp(2rem,4.6vw,3.3rem)] font-light leading-[1.03] tracking-[-0.025em] text-paper"><span id="f-all" data-t="featured.title">Worth the trip.</span><span id="f-town" hidden></span></h2>
+          <h2 class="mt-4 font-display text-[clamp(2rem,4.6vw,3.3rem)] font-light leading-[1.03] tracking-[-0.025em] text-paper"><span id="f-all" data-t="featured.title">Worth the trip.</span><span id="f-town" tabindex="-1" class="outline-none" hidden></span></h2>
         </div>
         <p class="max-w-xs text-sm leading-relaxed text-paper/60" data-t="featured.note">Paid spots. Everyone gets a turn at the front.</p>
+      </div>
+      <div id="ask-town" hidden class="mt-10 rounded-[1.5rem] bg-card p-6 text-ink sm:p-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <div class="max-w-sm">
+            <h3 class="font-display text-2xl leading-tight" data-t="ask.title">Which town are you in?</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground" data-t="ask.lead">We'll show the places in your town first, and remember it next time.</p>
+          </div>
+          <div class="lg:max-w-xl">
+            <div id="ask-list" class="flex flex-wrap gap-2.5 lg:justify-end"></div>
+            <button type="button" data-skip-town class="mt-3 py-2 text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-ink lg:float-right" data-t="ask.skip">Skip, show all towns</button>
+          </div>
+        </div>
       </div>
       <div id="home-list" aria-live="polite"><p class="mt-12 text-paper/70">Loading places…</p></div>
     </div>
@@ -139,7 +151,7 @@
         </div>
         <div class="overflow-hidden rounded-[1.25rem] bg-card shadow-[0_34px_70px_-34px_rgba(0,0,0,0.45)] ring-1 ring-ink/5">
           <p class="truncate border-b border-border px-5 py-3 text-sm text-muted-foreground"><span id="biz-slug" class="font-semibold text-clay">alingnena</span><span data-t="own.address">.proudplaza.com</span></p>
-          <div class="aspect-[16/10] bg-ink/10"><img data-i="own.photo" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" alt="" loading="lazy" class="h-full w-full object-cover"></div>
+          <div class="aspect-[16/10] overflow-hidden bg-ink/10"><img data-i="own.photo" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" alt="" loading="lazy" class="h-full w-full object-cover"></div>
           <div class="p-6"><p id="biz-name" class="break-words font-display text-2xl leading-tight text-ink">Aling Nena's Store</p><p class="mt-2 text-sm text-muted-foreground" data-t="own.sample">Your photos, products, hours and contact details go here.</p></div>
         </div>
       </div>
