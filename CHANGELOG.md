@@ -10,6 +10,9 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.24.2 — 2026-12-16 · Hotline cards adjust to how many there are
+- Up to 6 numbers (with 911) use the normal cards. From 7, the cards get smaller so the search box stays near the top. On phones they become two lines that slide sideways.
+
 ## v0.24.1 — 2026-12-16 · Hotlines beside the town name
 - On computers, a town's hotlines now sit in the space to the right of the town name, so the search box moves back up. Phones and tablets keep them under the name.
 
