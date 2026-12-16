@@ -99,7 +99,6 @@
     const line = h => `<p class="mt-14 border-t border-paper/15 pt-6 text-paper/75">${h}</p>`;
     $("home-list").innerHTML = (failed ? line("Stores couldn't load. Please check your internet and open the page again.") : "")
       + (g.feat.length ? grid(g.feat, { town, featured: true }) : `<p class="mt-12 text-paper/70">No featured places here yet.</p>`)
-      + (T && T.open ? line(`Hotlines, fares, permits and town news are on the <a class="text-paper underline underline-offset-4" href="town.html?town=${esc(T.slug)}">${esc(T.name)} town page</a>.`) : "")
       + (closedNote(T) ? line(closedNote(T)) : "")
       + (T && g.local.length ? `<div class="mt-14">${head("More in " + esc(T.name))}${grid(g.local, { town })}</div>` : "")
       + (g.near.length ? `<div class="mt-16">${head("From nearby towns")}${grid(g.near, { town })}</div>` : "");
@@ -107,11 +106,11 @@
   }
   function showTowns() {
     $("town-list").innerHTML = TOWNS.map(t => { const n = PLACES.filter(p => p.town === t.slug).length;
-      return `<li class="border-b border-paper/10"><a href="${t.open ? "town.html?town=" + esc(t.slug) : "#/search?town=" + esc(t.slug)}" class="group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-5 sm:grid-cols-[1.2fr_1fr_auto]">
+      return `<li class="border-b border-paper/10"><a data-town="${esc(t.slug)}" href="#/search?town=${esc(t.slug)}" class="group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-5 sm:grid-cols-[1.2fr_1fr_auto]">
         <span class="col-start-1 row-start-1 font-display text-2xl font-light text-paper sm:text-3xl">${esc(t.name)}</span>
         <span class="col-start-1 row-start-2 text-sm text-paper/60 sm:col-start-2 sm:row-start-1">${esc(t.province)}, ${n} ${n === 1 ? "page" : "pages"}${t.sample ? " (sample)" : ""}</span>
         <span class="col-start-2 row-start-1 flex items-center gap-2 text-sm text-paper/80 sm:col-start-3">${t.open ? "Open now" : "Pages only"}${ic("arrow-up-right", "h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5")}</span></a></li>`; }).join("");
-    $("foot-towns").innerHTML = TOWNS.map(t => `<li><a class="hover:text-paper" href="${t.open ? "town.html?town=" + esc(t.slug) : "#/search?town=" + esc(t.slug)}">${esc(t.name)}</a></li>`).join("");
+    $("foot-towns").innerHTML = TOWNS.map(t => `<li><a class="hover:text-paper" data-town="${esc(t.slug)}" href="#/search?town=${esc(t.slug)}">${esc(t.name)}</a></li>`).join("");
     $("foot-cats").innerHTML = GROUPS.filter(c => PLACES.some(p => p.group === c)).map(c => `<li><a class="hover:text-paper" href="#/search?cat=${c}">${c}</a></li>`).join("");
   }
 
@@ -126,7 +125,7 @@
       <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
       <p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground">${ic("map-pin", "h-3.5 w-3.5 shrink-0 text-clay")}<span>${ready ? `${n} ${n === 1 ? "place" : "places"}${T ? ` in ${esc(T.name)}${g.near.length ? " and nearby" : ""}` : " across all towns"}` : "Searching…"}</span></p>
       <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
-      ${T && T.open ? `<p class="mt-6 text-sm text-muted-foreground">Hotlines, fares and town news: <a class="text-clay underline underline-offset-4" href="town.html?town=${esc(t)}">${esc(T.name)} town page</a></p>` : closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
+      ${closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
       ${!ready ? "" : n ? part("Featured", g.feat, true) + part(T ? "In " + T.name : "All towns", g.local) + part("From nearby towns", g.near)
         : `<div class="mt-12 rounded-[1.5rem] border border-dashed border-border bg-card/60 px-6 py-16 text-center">${ic("search-x", "mx-auto h-7 w-7 text-clay")}<h2 class="mt-5 font-display text-2xl text-ink">${failed ? "Stores couldn't load" : "Wala pa"}</h2><p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">${failed ? "Please check your internet and try again." : T ? `We couldn't find that in ${esc(T.name)} yet. Try another word, or search all towns.` : "Try another word or category."}</p><div class="mt-6 flex flex-wrap justify-center gap-2">${quick()}</div></div>`}
     </div>`;
@@ -185,6 +184,7 @@
   /* ---- Clicks and forms ---- */
   document.addEventListener("click", e => {
     if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
+    const tn = e.target.closest("[data-town]"); if (tn && tn.dataset.town) setTown(tn.dataset.town);   // the link itself opens that town's store pages
     const j = e.target.closest("[data-jump]"); if (j) return jump(j.dataset.jump);
     const q = e.target.closest("[data-quick]"); if (q) { const f = q.closest("#v-other,#search").querySelector("[name=town]"); location.hash = href(f ? f.value : town, q.dataset.quick); }
   });

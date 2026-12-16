@@ -10,6 +10,10 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.20.1 — 2026-12-16 · Town links open the store pages
+- **Fix:** on the front page, tapping a town (Find your town, and Towns in the footer) shows that town's store pages again, as in RJ's design. It no longer opens the old town page. The chosen town is remembered.
+- Removed the two text links to the old town page (under Featured and in the search results). The emergency and hotlines strip at the very top stays.
+
 ## v0.20.0 — 2026-12-16 · New main front page for all towns, with Edit mode
 - **New front page (`index.html`)** in RJ's Base44 design, for all towns: search by dish, product or service, Featured places, town list and "Get your own page". The old front page is now the **Dagami town page (`town.html`)**, with everything still on it (hotlines, fares, notices, posts).
 - **Order of stores:** Featured (paid) first, then the visitor's town, then nearby towns. The chosen town is remembered on the phone or computer.
