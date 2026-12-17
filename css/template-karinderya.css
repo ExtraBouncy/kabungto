@@ -1,9 +1,11 @@
 /* ===== Store page design: KARINDERYA (see js/template-karinderya.js) =====
    --kd-main, --kd-soft and --kd-tint come from the palette the owner picked.
-   Fonts: Fraunces (headings) and Inter (text), free Google Fonts. */
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap");
-.kd{--kd-main:#C9161D;--kd-on:#fff;--kd-soft:#F8F5F0;--kd-tint:#F6DAD3;--kd-ink:#1A1A1A;--kd-mute:#665D55;--kd-line:#E0D9D0;--kd-card:#FFFEFC;
-  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--kd-soft);color:var(--kd-ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+   Fonts: the same as the front page: Fraunces (headings) and Manrope (text), free Google Fonts.
+   Every store design uses --kd-font and --kd-head; never name another font in a design. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;600;700&display=swap");
+.kd{--kd-font:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--kd-head:Fraunces,Georgia,"Times New Roman",serif;
+  --kd-main:#C9161D;--kd-on:#fff;--kd-soft:#F8F5F0;--kd-tint:#F6DAD3;--kd-ink:#1A1A1A;--kd-mute:#665D55;--kd-line:#E0D9D0;--kd-card:#FFFEFC;
+  font-family:var(--kd-font);background:var(--kd-soft);color:var(--kd-ink);line-height:1.5;-webkit-font-smoothing:antialiased}
 body.kd-body{background:#1A1A1A}
 .kd *{box-sizing:border-box}
 .kd [hidden]{display:none!important}
@@ -16,7 +18,7 @@ body.kd-body{background:#1A1A1A}
 .kd button{font:inherit;color:inherit;cursor:pointer}
 .kd :focus-visible{outline:3px solid var(--kd-main);outline-offset:2px}
 .kd-strip :focus-visible,.kd-head :focus-visible,.kd-hero :focus-visible,.kd-foot :focus-visible{outline-color:#fff}
-.kd :where(h1,h2,h3,h4),.kd-brand b,.kd-price{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:400;line-height:1.15}
+.kd :where(h1,h2,h3,h4),.kd-brand b,.kd-price{font-family:var(--kd-head);font-weight:400;line-height:1.15}
 .kd-wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 32px}
 .kd [id]{scroll-margin-top:96px}
 
@@ -73,14 +75,14 @@ body.kd-body{background:#1A1A1A}
 .kd-dish{display:grid;grid-template-columns:148px minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--kd-line)}
 .kd-pic{display:block;width:100%;aspect-ratio:4/3;border:0;padding:0;border-radius:13px;overflow:hidden;background:var(--kd-tint)}
 button.kd-pic{cursor:zoom-in}
-.kd-ph{display:grid;place-items:center;width:100%;height:100%;background:var(--kd-tint);color:var(--kd-main);font:400 32px Fraunces,Georgia,serif}
+.kd-ph{display:grid;place-items:center;width:100%;height:100%;background:var(--kd-tint);color:var(--kd-main);font:400 32px var(--kd-head)}
 .kd-nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .kd-nm h4{font-size:21px;overflow-wrap:anywhere}
 .kd-tag{background:var(--kd-tint);color:var(--kd-ink);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
 .kd-info p{color:var(--kd-mute);font-size:14.5px;margin-top:6px;max-width:56ch}
 .kd-buy{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .kd-price{font-size:21px;font-weight:600;white-space:nowrap}
-.kd-price small{font:400 12.5px Inter,sans-serif;color:var(--kd-mute)}
+.kd-price small{font:400 12.5px var(--kd-font);color:var(--kd-mute)}
 .kd-add{display:inline-flex;align-items:center;justify-content:center;min-width:88px;height:44px;padding:0 20px;border:1px solid var(--kd-main);border-radius:99px;background:var(--kd-main);color:var(--kd-on)!important;font-size:14.5px!important;font-weight:600!important}
 .kd-add:hover{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff!important}
 .kd-add.line{background:none;color:var(--kd-main)!important}
@@ -107,7 +109,7 @@ button.kd-pic{cursor:zoom-in}
 .kd-tray .kd-qty{height:36px;margin-top:7px}.kd-tray .kd-qty button{height:34px;width:38px;font-size:17px}
 .kd-tray .tt{font-weight:600;font-size:15px}
 .kd-sum{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0;color:var(--kd-mute);font-size:14.5px}
-.kd-sum b{font:600 25px Fraunces,Georgia,serif;color:var(--kd-ink)}
+.kd-sum b{font:600 25px var(--kd-head);color:var(--kd-ink)}
 .kd-panel dl{margin-top:20px;padding-top:15px;border-top:1px solid var(--kd-line);font-size:13.5px;color:var(--kd-mute);display:grid;gap:7px}
 .kd-panel dl div{display:flex;justify-content:space-between;gap:16px}.kd-panel dd{text-align:right}
 .kd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid transparent;font-size:15px!important;font-weight:600!important;white-space:nowrap}
@@ -130,7 +132,7 @@ button.kd-pic{cursor:zoom-in}
 .kd-how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:30px}
 .kd-how li{display:flex;gap:15px}
 .kd-how li i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--kd-main);color:var(--kd-on);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:15px}
-.kd-how li b{font:400 20px/1.3 Fraunces,Georgia,serif}.kd-how li p{color:var(--kd-mute);font-size:14.5px;margin-top:4px}
+.kd-how li b{font:400 20px/1.3 var(--kd-head)}.kd-how li p{color:var(--kd-mute);font-size:14.5px;margin-top:4px}
 .kd-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
 .kd-cards>div{display:flex;gap:13px;background:var(--kd-card);border-radius:14px;padding:18px}
 .kd-cards svg{flex:none;color:var(--kd-main);margin-top:2px}
@@ -152,13 +154,13 @@ button.kd-pic{cursor:zoom-in}
 .kd-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kd-pick.one{grid-template-columns:1fr}
 .kd-pick input{position:absolute;opacity:0}
 .kd-pick span{display:block;padding:17px 18px;border:1.5px solid var(--kd-line);border-radius:14px;background:var(--kd-card);cursor:pointer;height:100%}
-.kd-pick b{font:400 19px Fraunces,Georgia,serif;display:block}.kd-pick small{color:var(--kd-mute);font-size:13.5px}
+.kd-pick b{font:400 19px var(--kd-head);display:block}.kd-pick small{color:var(--kd-mute);font-size:13.5px}
 .kd-pick input:checked+span{border-color:var(--kd-main);background:color-mix(in srgb,var(--kd-tint) 45%,var(--kd-card))}
 .kd-pick input:focus-visible+span{outline:3px solid var(--kd-main);outline-offset:2px}
 .kd-form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .kd-form .fl label:not(.kd-pick label){display:block;font-size:14px;font-weight:600;margin-bottom:16px}
-.kd-form .fl input:not([type=radio]),.kd-form textarea{display:block;width:100%;margin-top:7px;padding:13px 15px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px Inter,system-ui,sans-serif;color:var(--kd-ink)}
-.kd-form .fl select{display:block;width:100%;height:50px;margin-top:7px;padding:0 13px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px Inter,system-ui,sans-serif;color:var(--kd-ink)}
+.kd-form .fl input:not([type=radio]),.kd-form textarea{display:block;width:100%;margin-top:7px;padding:13px 15px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px var(--kd-font);color:var(--kd-ink)}
+.kd-form .fl select{display:block;width:100%;height:50px;margin-top:7px;padding:0 13px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px var(--kd-font);color:var(--kd-ink)}
 .kd-form .fl input[type=date]{height:50px}
 .kd-hint{font-size:14px;color:var(--kd-mute);margin:-8px 0 14px!important}.kd-warn{font-size:14px;font-weight:600;color:#A3271C;margin:-6px 0 16px!important}
 .kd-form textarea{resize:vertical}.kd-form ::placeholder{color:#8B8279}

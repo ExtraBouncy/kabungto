@@ -1,8 +1,6 @@
 /* ===== Store page design: PANADERYA (see js/template-panaderya.js) =====
    Loaded after template-karinderya.css; only the bakery's own parts are here.
    Colors are the palette the owner picked: --kd-main, --kd-soft, --kd-tint. */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap");
-.kd.pb{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .pb h2{font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
 .pb .hd h2,.pb .kd-form h2{font-size:23px}
 .pb-sec{padding:64px 0 0}
@@ -35,7 +33,7 @@
 .pb-slide .eye{font-size:15px;font-weight:600;color:var(--kd-main);margin-bottom:10px}
 .pb .pb-slide h2{font-size:clamp(36px,4.6vw,66px);line-height:1.04;letter-spacing:-.018em;overflow-wrap:break-word}.pb .pb-slide h2.long{font-size:clamp(31px,3.5vw,50px)}
 .pb-slide h2+p{margin-top:16px;font-size:17px;line-height:1.5;max-width:38ch;color:color-mix(in srgb,var(--kd-ink) 78%,var(--kd-tint));text-wrap:pretty}
-.pb-slide .do{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:26px}.pb-slide .pb-go{margin:0;border:0;padding:0;font-family:inherit;font-weight:600;font-size:15.5px}.pb-slide .do b{font:600 25px Fraunces,Georgia,serif}
+.pb-slide .do{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:26px}.pb-slide .pb-go{margin:0;border:0;padding:0;font-family:inherit;font-weight:600;font-size:15.5px}.pb-slide .do b{font:600 25px var(--kd-head)}
 .pb-ctl{position:absolute;left:calc(var(--pb-side) - 11px);bottom:26px;display:flex;align-items:center;gap:2px}
 .pb-ctl button{border:0;background:none;color:var(--kd-ink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer}
 .pb-ctl button:hover{background:color-mix(in srgb,var(--kd-main) 16%,transparent)}
@@ -61,7 +59,7 @@
 .pb-card p{color:var(--kd-mute);font-size:14px;line-height:1.5;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pb-lead{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;font-weight:600;color:var(--kd-ink)}.pb-lead svg{color:var(--kd-main)}
 .pb-card .ft{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:16px}
-.pb-card .ft b,.pb-line .pr b{font:600 19px Fraunces,Georgia,serif}
+.pb-card .ft b,.pb-line .pr b{font:600 19px var(--kd-head)}
 .pb .pb-card .kd-add{min-width:74px;padding:0 16px}
 .pb-card.out img{filter:grayscale(1);opacity:.6}.pb .out h4,.pb .out b{color:var(--kd-mute)}
 .pb-cards+.pb-lines{margin-top:18px}
@@ -79,7 +77,7 @@
 .pb-tiles img{transition:transform .6s}.pb-tiles a:hover img{transform:scale(1.05)}
 .pb-tiles a:not(.plain)::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--kd-main) 72%,#120c08) 4%,transparent 66%);opacity:.94}
 .pb-tiles span{position:absolute;z-index:1;left:20px;right:20px;bottom:18px}.pb-tiles a:not(.plain) span{color:#fff}
-.pb-tiles b{display:block;font:400 24px/1.15 Fraunces,Georgia,serif}.pb-tiles small{font-size:14px;opacity:.9}
+.pb-tiles b{display:block;font:400 24px/1.15 var(--kd-head)}.pb-tiles small{font-size:14px;opacity:.9}
 
 /* We also offer, about, location */
 .pb-band{margin-top:0;padding:60px 0;background:color-mix(in srgb,var(--kd-tint) 46%,var(--kd-soft))}
@@ -101,7 +99,7 @@
 .pb-prod[open]{display:grid;grid-template-columns:1fr 1fr}.pb-prod::backdrop{background:rgba(20,16,12,.6)}
 .pb-prod .x{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:var(--kd-card);font-size:26px;line-height:1}
 .pb-prod .pic{min-height:440px;background:var(--kd-tint);position:relative}.pb-prod .pic img{position:absolute;inset:0}
-.pb-prod .tx{padding:54px 30px 30px}.pb-prod h2{font-size:32px}.pb-prod .pr{font:600 23px Fraunces,Georgia,serif;margin-top:8px}.pb-prod .tx>p:not(.pr){margin-top:14px;color:var(--kd-mute);font-size:15px}
+.pb-prod .tx{padding:54px 30px 30px}.pb-prod h2{font-size:32px}.pb-prod .pr{font:600 23px var(--kd-head);margin-top:8px}.pb-prod .tx>p:not(.pr){margin-top:14px;color:var(--kd-mute);font-size:15px}
 .pb-prod dl{margin-top:20px;border-top:1px solid var(--kd-line)}.pb-prod dl div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--kd-line);font-size:14.5px}.pb-prod dt{color:var(--kd-mute)}.pb-prod dd{text-align:right;font-weight:500}
 .pb-prod .buy{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.pb-prod .buy .kd-btn{flex:1}.pb-prod .buy .kd-qty{height:48px}
 

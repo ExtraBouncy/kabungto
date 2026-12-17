@@ -415,7 +415,9 @@
           <label class="f">Closing line <span class="hint">(big words in the footer)</span><input id="pd-closing" maxlength="60" placeholder="Hungry? Order now."></label>
         </div>
         <div style="font-size:13px;font-weight:600">Services</div>
-        <div class="svc"><label><input type="checkbox" data-svc="dine_in">Dine-in</label><label><input type="checkbox" data-svc="take_out">Take-out</label><label><input type="checkbox" data-svc="delivery">Delivery</label></div>
+        <div class="svc" id="pd-svc"></div>
+        <div class="hide" id="pd-promises"><div style="font-size:13px;font-weight:600">Our promise <span class="hint">(up to 3 short lines on the paper stub beside your cover photo; only write what you really do)</span></div>
+          <div style="margin-top:8px"><label class="f"><input data-promise="0" maxlength="32" placeholder="e.g. Free check-up" aria-label="Promise 1"></label><label class="f"><input data-promise="1" maxlength="32" placeholder="e.g. Price before any work" aria-label="Promise 2"></label><label class="f"><input data-promise="2" maxlength="32" placeholder="e.g. Old parts returned to you" aria-label="Promise 3"></label></div></div>
         <label class="f">Hours note <span class="hint">(e.g. Last cooking at 8 PM. When the ulam runs out, we close.)</span><input id="pd-hnote" maxlength="160"></label>
       </div>
       <div class="card">
@@ -803,7 +805,7 @@ function renderStyleAndChecklist() {
   const t = curTemplate();
   $("style-name").textContent = t.name;
   $("style-desc").textContent = t.description || "";
-  $("style-ico").innerHTML = t.code === "panaderya" ? "&#129360;" : t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
+  $("style-ico").innerHTML = t.code === "talyer" ? "&#128295;" : t.code === "panaderya" ? "&#129360;" : t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
   document.querySelector('.qa [data-go="menu"]:not([data-add])').innerHTML = t.code === "tindahan" ? "<i>&#9745;</i>Stock" : "<i>&#9744;</i>Sold out";
   document.querySelector('.qa [data-add]').innerHTML = t.code === "tindahan" ? "<i>&#43;</i>Add product" : "<i>&#43;</i>Add item";
   const withPhoto = items.filter(i => i.photo_path).length;
@@ -812,12 +814,12 @@ function renderStyleAndChecklist() {
     ["Add your logo", photosOf("logo").length > 0, "photos"],
     ["Add a cover photo", photosOf("cover").length > 0, "photos"],
     ["Add your phone or Messenger link", !!(S.phone || S.messenger_url), "info"],
-    t.code === "tindahan" ? ["Add at least 10 products", items.length >= 10, "menu"] : ["Add at least 3 menu items", items.length >= 3, "menu"],
+    t.code === "tindahan" ? ["Add at least 10 products", items.length >= 10, "menu"] : [t.code === "talyer" ? "Add at least 3 services" : "Add at least 3 menu items", items.length >= 3, "menu"],
     t.code === "tindahan" ? ["Sort products into shelves", groups.length >= 2, "menu"] : ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
     ["Set your opening hours", openDays > 0, "info"],
     ["Write a short About us", !!S.about, "info"]
   ];
-  if (t.code === "karinderya" || t.code === "panaderya") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
+  if (["karinderya", "panaderya", "talyer"].includes(t.code)) list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
   const done = list.filter(x => x[1]).length, pct = Math.round(done / list.length * 100);
   $("chk-pct").textContent = `${done} of ${list.length}`;
   $("chk-bar").style.width = pct + "%";
@@ -1085,6 +1087,14 @@ function renderPageDetails() {
     $(id).value = D.page[k] || "";
     $(id).oninput = () => { D.page[k] = k === "since" ? $(id).value.replace(/\D/g, "").slice(0, 4) : $(id).value; if (k === "since") $(id).value = D.page.since; setDirty(true); };
   });
+  const repair = code === "talyer";   // repair shops have their own service choices and the promise lines
+  const svc = repair ? [["walk_in", "Walk-ins welcome"], ["home_service", "Home service"], ["unit_pickup", "Pick up the unit"]] : [["dine_in", "Dine-in"], ["take_out", "Take-out"], ["delivery", "Delivery"]];
+  $("pd-svc").innerHTML = svc.map(x => `<label><input type="checkbox" data-svc="${x[0]}">${x[1]}</label>`).join("");
+  $("pd-promises").classList.toggle("hide", !repair);
+  document.querySelectorAll("[data-promise]").forEach(x => {
+    x.value = (D.page.promises || [])[x.dataset.promise] || "";
+    x.oninput = () => { D.page.promises = [...document.querySelectorAll("[data-promise]")].map(y => y.value); setDirty(true); };
+  });
   document.querySelectorAll("[data-svc]").forEach(x => {
     x.checked = D.page.services.includes(x.dataset.svc);
     x.onchange = () => {
@@ -1167,7 +1177,7 @@ $("save").onclick = async () => {
   if (pg.since && (Number(pg.since) < 1900 || Number(pg.since) > new Date().getFullYear())) { go("info"); return toast("Please enter a real year for \"Since\".", true); }
   upd.page = JSON.parse(JSON.stringify(Object.assign({}, S.page || {}, {
     headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note),
-    services: pg.services.length ? pg.services : undefined, palette: clean(pg.palette),
+    services: pg.services.length ? pg.services : undefined, promises: (pg.promises || []).some(clean) ? pg.promises.map(clean).filter(Boolean).slice(0, 3) : undefined, palette: clean(pg.palette),
     facebook: social(pg.facebook, "https://facebook.com/"), instagram: social(pg.instagram, "https://instagram.com/"),
     tiktok: social(pg.tiktok, "https://www.tiktok.com/"), email: clean(pg.email) })));
   const hours = DAY_ORDER.map(d => ({ store_id: S.id, day: d,

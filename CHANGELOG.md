@@ -10,6 +10,14 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.33.0 — 2026-12-17 · Repair shop page (Talyer) and the same fonts on every store page
+- **New page design for "Repair & Services"** (phones, laptops, appliances, motorcycles), built on the bakery page: one fixed banner, "What needs fixing?", most requested repairs, services with time, warranty and a fixed or "from" price, How it works, We also offer, Our work, Location.
+- **Ask for a price instead of an order:** customers pick services or just describe the problem, add the brand and model, and choose to bring it, ask for home service or have it picked up. Sent by Messenger, text, call or copy; the online button is a placeholder until online orders.
+- **"Our promise":** up to 3 short lines the shop writes itself, on a paper stub beside the cover photo.
+- **Same fonts as the front page** (Fraunces for headings, Manrope for text) on the food, bakery, repair and sari-sari pages.
+- Store dashboard: repair shops get their own service choices (walk-ins, home service, pick up the unit) and the promise lines, under Info → Page details.
+- Database: migration 26 (template talyer; category Repair & Services uses it).
+
 ## v0.32.2 — 2026-12-17 · The store's own name on its dashboard
 - The store dashboard now shows the store's logo (or its first letter) and name at the top, instead of ours. Clicking it opens the Home tab.
 - New link above it, "Back to ProudPlaza", opens the main page. On phones too.
