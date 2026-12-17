@@ -10,6 +10,14 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.35.0 — 2026-12-17 · A more elegant clinic page
+- **Clinic page redesigned** after the PrimeHealth design: large two-color headline beside a tall clinic photo, thin lines, lots of white space, and its own fonts (Inter Tight, Inter, IBM Plex Mono).
+- **No more Add buttons.** Services are numbered and open to a clean price list. Patients tap "Ask for a schedule"; in the form they can tick the tests or services they need, and the ticked ones go in the message to the clinic.
+- **New dark "See the doctor without leaving home" part** with a photo and three steps, for clinics that offer online consultation.
+- "Doctors today" now sits on the clinic photo. Doctors, what to bring, cards accepted, "What we don't have here", hours and location follow the new look.
+- Store dashboard for clinics: the online consultation photo (Photos tab) and the title of the About section (Info tab). The menu board photos are hidden for clinics.
+- No database change.
+
 ## v0.34.0 — 2026-12-17 · Clinic page (Klinika)
 - **New page design for Clinic, Dental and Laboratory**, built on the repair page: "Doctors today" IN / OUT board, our doctors with clinic days and hours, services and fees that open when tapped, online consultation, what to bring, cards accepted, "Not available here", and an emergency line (911).
 - **Ask for an appointment:** service, doctor, preferred day and time. Warns when the clinic is closed or the doctor isn't in. It never asks for symptoms or other health details. The online button is a placeholder until online requests are ready.

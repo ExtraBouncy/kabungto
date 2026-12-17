@@ -427,6 +427,7 @@
         <div class="hide" id="pd-promises"><div style="font-size:13px;font-weight:600">Our promise <span class="hint">(up to 3 short lines on the paper stub beside your cover photo; only write what you really do)</span></div>
           <div style="margin-top:8px"><label class="f"><input data-promise="0" maxlength="32" placeholder="e.g. Free check-up" aria-label="Promise 1"></label><label class="f"><input data-promise="1" maxlength="32" placeholder="e.g. Price before any work" aria-label="Promise 2"></label><label class="f"><input data-promise="2" maxlength="32" placeholder="e.g. Old parts returned to you" aria-label="Promise 3"></label></div></div>
         <div class="hide" id="pd-clinic">
+          <label class="f">Title of your About section <span class="hint">(one line about your clinic; empty = your clinic's name)</span><input id="pd-abtitle" maxlength="70" placeholder="e.g. One clinic the family can keep going back to."></label>
           <label class="f">What to bring and do <span class="hint">(one per line, up to 6)</span><textarea data-lines="prepare" data-max="6" placeholder="Bring a valid ID, and your PhilHealth or HMO card."></textarea></label>
           <label class="f">Cards you accept <span class="hint">(one per line)</span><textarea data-lines="hmo" data-max="30" placeholder="PhilHealth"></textarea></label>
           <label class="f">Not available in your clinic <span class="hint">(one per line, saves patients a trip)</span><textarea data-lines="not_offered" data-max="12" placeholder="X-ray"></textarea></label></div>
@@ -476,11 +477,18 @@
         <div id="bn-list"></div>
         <div class="row-btns"><button class="btn sm" id="bn-add">&#43; Add banner</button></div>
       </div>
-      <div class="card">
-        <h2>Gallery <span class="muted" id="g-count"></span></h2>
-        <div class="photos" id="gallery"></div>
+      <div class="card hide" id="tp-card">
+        <h2>Online consultation photo</h2>
+        <p class="muted" style="margin-bottom:10px">Shows in the dark "See the doctor without leaving home" part of your page. A wide photo works best. <span id="tp-off">Your page doesn't show that part yet: turn on <b>Online consultation</b> in Info, Page details.</span></p>
+        <div class="img" id="tp-img" style="aspect-ratio:4/3;max-width:320px">No photo yet</div>
+        <div class="row-btns"><button class="btn ghost sm" type="button" id="tp-pick">Add photo</button><button class="btn danger sm hide" type="button" id="tp-rm">Remove photo</button></div>
       </div>
       <div class="card">
+        <h2>Gallery <span class="muted" id="g-count"></span></h2>
+        <p class="muted hide" id="g-clinic" style="margin-bottom:10px">Your first photo here shows large beside "About the clinic". The others show in a row under it.</p>
+        <div class="photos" id="gallery"></div>
+      </div>
+      <div class="card" id="mb-card">
         <h2>Menu board photos</h2>
         <p class="muted" style="margin-bottom:10px">Snap your printed or written menu. Customers can zoom in.</p>
         <div class="photos" id="boards"></div>
@@ -1100,7 +1108,7 @@ function renderPageDetails() {
   const t = templates.find(x => x.code === code);
   $("page-details").classList.toggle("hide", code === "simple");
   $("pd-style").textContent = t ? t.name : code;
-  const map = { headline: "pd-headline", since: "pd-since", closing: "pd-closing", hours_note: "pd-hnote" };
+  const map = { headline: "pd-headline", since: "pd-since", closing: "pd-closing", hours_note: "pd-hnote", about_title: "pd-abtitle" };
   Object.entries(map).forEach(([k, id]) => {
     $(id).value = D.page[k] || "";
     $(id).oninput = () => { D.page[k] = k === "since" ? $(id).value.replace(/\D/g, "").slice(0, 4) : $(id).value; if (k === "since") $(id).value = D.page.since; setDirty(true); };
@@ -1241,7 +1249,7 @@ $("save").onclick = async () => {
   if (pg.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pg.email.trim())) { go("info"); return toast("Please check the email address.", true); }
   if (pg.since && (Number(pg.since) < 1900 || Number(pg.since) > new Date().getFullYear())) { go("info"); return toast("Please enter a real year for \"Since\".", true); }
   upd.page = JSON.parse(JSON.stringify(Object.assign({}, S.page || {}, {
-    headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note),
+    headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note), about_title: clean(pg.about_title),
     services: pg.services.length ? pg.services : undefined, promises: (pg.promises || []).some(clean) ? pg.promises.map(clean).filter(Boolean).slice(0, 3) : undefined,
     doctors: drs.filter(d => d.name).length ? drs.filter(d => d.name).map(d => ({ name: d.name, specialty: d.specialty || undefined, days: d.days, from: d.from || undefined, to: d.to || undefined, photo: d.photo, out: d.out >= todayYmd() ? d.out : undefined })) : undefined,
     ...Object.fromEntries([["prepare", 6], ["hmo", 30], ["not_offered", 12]].map(([k, n]) => { const l = (Array.isArray(pg[k]) ? pg[k] : []).map(clean).filter(Boolean).slice(0, n); return [k, l.length ? l : undefined]; })),
@@ -1479,6 +1487,7 @@ async function removePhoto(id) {
 function renderPhotos() {
   renderBrand();
   renderBanners();
+  renderTelePhoto();
   const logo = photosOf("logo")[0], cover = photosOf("cover")[0];
   setImg($("ph-logo"), logo && logo.path, "Logo"); setImg($("ph-cover"), cover && cover.path, "Cover photo");
   $("rm-logo").classList.toggle("hide", !logo); $("rm-cover").classList.toggle("hide", !cover);
@@ -1594,6 +1603,32 @@ $("b-del").onclick = async () => {
   try { await saveBanners(l => l.filter(x => !sameBanner(x, was))); closeBanner(); toast("Banner deleted"); await dropBannerFile(was.photo); }
   catch (e) { $("b-msg").textContent = K.friendlyError(e); }
 };
+
+/* ---------- clinics: the online consultation photo (stores.page.tele_photo), saved right away ---------- */
+function renderTelePhoto() {
+  const on = curTemplate().code === "klinika", pg = S.page || {};
+  $("tp-card").classList.toggle("hide", !on); $("g-clinic").classList.toggle("hide", !on); $("mb-card").classList.toggle("hide", on);   // clinics have no menu board
+  if (!on) return;
+  setImg($("tp-img"), pg.tele_photo, "No photo yet");
+  $("tp-off").classList.toggle("hide", (pg.services || []).includes("telemedicine"));
+  $("tp-pick").textContent = pg.tele_photo ? "Change photo" : "Add photo";
+  $("tp-rm").classList.toggle("hide", !pg.tele_photo);
+}
+async function saveTelePhoto(path) {   // reads the page again first, like the banners
+  const [row] = await q(sb.from("stores").select("page").eq("id", S.id)), page = Object.assign({}, row.page || {}), old = page.tele_photo;
+  if (path) page.tele_photo = path; else delete page.tele_photo;
+  const [saved] = await q(sb.from("stores").update({ page }).eq("id", S.id).select());
+  S.page = saved.page; renderTelePhoto();
+  if (old && old !== path && old.startsWith(S.id + "/tele-")) await removeFiles([old]);   // only this store's own file
+}
+$("tp-pick").onclick = () => pickFile(async file => {
+  let fresh = null;
+  try {
+    const blob = await shrink(file, 1200); toast("Uploading photo…", false, true);
+    fresh = await upload(blob, "tele"); await saveTelePhoto(fresh); fresh = null; toast("Photo saved");
+  } catch (e) { if (fresh && (S.page || {}).tele_photo !== fresh) await removeFiles([fresh]); fail(e); }
+});
+$("tp-rm").onclick = async () => { if (!confirm("Remove this photo?")) return; try { await saveTelePhoto(null); toast("Photo removed"); } catch (e) { fail(e); } };
 
 /* ---------- deliveries ---------- */
 // The store sends a delivery request -> dispatch replies with the fee -> the customer agrees -> a driver is sent.

@@ -355,7 +355,7 @@ function done() { $("loading").remove(); }
 
 // Load a page template's files: css/template-<code>.css and js/template-<code>.js
 // A design can be built on another one: panaderya (bakeries) uses karinderya's order list and checkout
-const BUILT_ON = { panaderya: "karinderya", talyer: "panaderya", klinika: "talyer" };
+const BUILT_ON = { panaderya: "karinderya", talyer: "panaderya", klinika: "karinderya" };
 async function loadTemplate(code) {
   if (BUILT_ON[code]) await loadTemplate(BUILT_ON[code]);
   const v = KABUNGTO.version;
