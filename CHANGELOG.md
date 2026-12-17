@@ -10,6 +10,10 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.32.2 — 2026-12-17 · The store's own name on its dashboard
+- The store dashboard now shows the store's logo (or its first letter) and name at the top, instead of ours. Clicking it opens the Home tab.
+- New link above it, "Back to ProudPlaza", opens the main page. On phones too.
+
 ## v0.32.1 — 2026-12-17 · Shorter price list on phones
 - Bakery page on phones: the name, price and Add button of items without a photo are now on one line, so the list is much shorter.
 

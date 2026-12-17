@@ -23,7 +23,12 @@
   /* Layout: sidebar on desktop, bottom tabs on phone */
   .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
   aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
-  .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 18px}
+  .tohome{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-6px 0 8px;padding:0 6px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;align-self:flex-start}
+  .tohome:hover{color:var(--green)}
+  .brand{display:flex;align-items:center;gap:10px;width:100%;padding:4px 6px 18px;border:0;background:none;text-align:left;font:inherit;cursor:pointer}
+  .brand .tx{min-width:0}.brand b{overflow:hidden;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:16px!important;line-height:1.2!important}
+  .slogo{flex:none;width:42px;height:42px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:800;font-size:18px}
+  .slogo img{width:100%;height:100%;object-fit:cover;display:block}
   .logo{flex:none;width:36px;height:36px;border:2px dashed var(--green);border-radius:9px;background:var(--green-soft);display:grid;place-items:center;font-size:8.5px;font-weight:800;color:var(--green)}
   .brand b{color:var(--green);font-size:17px;display:block;line-height:1.1}
   .brand small{color:var(--muted);font-size:11.5px}
@@ -247,9 +252,9 @@
     .bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:6;height:62px}
     .bnav button{border:0;background:none;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
     .bnav button.on{color:var(--green)}
-    .mhead{display:flex!important}
+    .mhead{display:block!important}
   }
-  .mhead{display:none;align-items:center;gap:10px;margin-bottom:14px}
+  .mhead{display:none;margin-bottom:14px}.mhead .brand{padding:0}.mhead .tohome{padding:0;margin:-8px 0 6px}
 
   /* Deliveries */
   .pill.blue{background:#e5eefc;color:#2a5bb8}
@@ -283,7 +288,6 @@
   .dl-why{margin-top:6px;font-size:13px;color:#8f2a20}
   .dl .row-btns{margin-top:10px}
   @media (max-width:760px){ .dl-sum{gap:6px} .dl-sum div{padding:8px} .dl-sum b{font-size:17px} .dl-sum span{font-size:11px} }
-  .mhead b{color:var(--green)}
 </style>
 </head>
 <body>
@@ -293,13 +297,15 @@
 
 <div class="app">
   <aside>
-    <a class="brand" href="index.html"><span class="logo">LOGO</span><div><b>Kabungto.ph</b><small>Store dashboard</small></div></a>
+    <a class="tohome" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back to <span data-home>ProudPlaza</span></span></a>
+    <button class="brand" type="button" data-top><span class="slogo"></span><span class="tx"><b data-store></b><small>Store dashboard</small></span></button>
     <div class="nav" id="nav"></div>
     <div class="side-foot"><span id="side-email"></span><br><button id="side-logout">Log out</button></div>
   </aside>
 
   <main>
-    <a class="mhead" href="index.html"><span class="logo">LOGO</span><b>Kabungto.ph</b><span class="muted">&middot; Store dashboard</span></a>
+    <div class="mhead"><a class="tohome" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back to <span data-home>ProudPlaza</span></span></a>
+      <button class="brand" type="button" data-top><span class="slogo"></span><span class="tx"><b data-store></b><small>Store dashboard</small></span></button></div>
     <div id="notes"></div>
 
     <div class="top">
@@ -737,9 +743,20 @@ document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => go(b.datase
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(b.dataset.go); if (b.dataset.add) openItem(null); });
 
 /* ---------- header, notices, home ---------- */
+// Top of the dashboard: the store's own logo (or first letter) and name. The link above it goes back to the main site.
+function renderBrand() {
+  const logo = photosOf("logo")[0], name = S.name || "My store";
+  document.querySelectorAll("[data-store]").forEach(e => e.textContent = name);
+  document.querySelectorAll(".slogo").forEach(e => e.innerHTML = logo ? `<img src="${K.photoUrl(logo.path)}" alt="">` : esc((name.match(/[A-Za-z0-9Ññ]/) || ["•"])[0].toUpperCase()));
+  if (!/kabungto/i.test(K.siteName())) document.querySelectorAll("[data-home]").forEach(e => e.textContent = K.siteName());
+  document.title = `${name} | Store dashboard`;
+}
+document.querySelectorAll("[data-top]").forEach(b => b.onclick = () => { go("home"); scrollTo(0, 0); });
+
 function renderHead() {
   const cat = cats.find(c => c.id === D.category_id);
-  $("store-label").textContent = D.name + (cat ? " · " + cat.name : "");
+  $("store-label").textContent = cat ? cat.name : "";
+  renderBrand();
   document.documentElement.style.setProperty("--theme", D.theme_color);
   $("pv-name").textContent = D.name; $("pv-tag").textContent = D.tagline;
 
@@ -1382,6 +1399,7 @@ async function removePhoto(id) {
 }
 
 function renderPhotos() {
+  renderBrand();
   renderBanners();
   const logo = photosOf("logo")[0], cover = photosOf("cover")[0];
   setImg($("ph-logo"), logo && logo.path, "Logo"); setImg($("ph-cover"), cover && cover.path, "Cover photo");
