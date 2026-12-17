@@ -10,6 +10,14 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.28.0 — 2026-12-17 · Town page: sliding rows and "View all"
+- **Featured** on a town's page is now one row that slides sideways, like on the main page.
+- **Every category has its own row** (Stores, Food, Clinics, Services and so on): 3 places, the rest slides sideways. A new category gets its row by itself.
+- **"View all"** opens every place in that category, **"View less"** goes back to the row. It shows when a category has more than 3 places. A row holds up to 12 places, then a last card opens the full list.
+- What a visitor opened stays open when they come back from a store.
+- When searching for a word or a category, the matches show in full, with "View less" to shorten the list.
+- Nearby towns are one row too. No database change.
+
 ## v0.27.1 — 2026-12-16 · "Back to Stores" opens the new store list
 - **Fix:** "Back to Stores" on every store page (food, sari-sari, bakery and simple pages) opens that town's store list on the new front page, not the old green Stores page.
 - "Page by ProudPlaza" at the bottom of store pages opens the front page. No database change.

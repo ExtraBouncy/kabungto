@@ -163,12 +163,36 @@
       return { ...r, list: [...own, ...all.filter(p => !own.includes(p))].slice(0, FEATURED_MAX) };
     }).filter(r => r.list.length);
   }
+  const CELL = "flex w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] [&>a]:w-full";
+  const arrowPair = dark => `<div data-arrows class="flex gap-2" hidden>${[["-1", "arrow-left", "Back"], ["1", "arrow-right", "Next"]].map(a => `<button type="button" data-slide="${a[0]}" aria-label="${a[2]}" class="grid h-10 w-10 place-items-center rounded-full border transition-colors disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${dark ? "border-paper/30 text-paper hover:bg-paper hover:text-ink" : "border-ink/20 text-ink hover:bg-ink hover:text-paper"}">${ic(a[1], "h-4 w-4")}</button>`).join("")}</div>`;
   const slideRow = (r, T) => `<section class="mt-14" aria-label="Featured: ${esc(r.title)}">
       <div class="flex items-center justify-between gap-4"><h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${esc(r.title)}</h3>
-        <div data-arrows class="flex gap-2" hidden>${[["-1", "arrow-left", "Back"], ["1", "arrow-right", "Next"]].map(a => `<button type="button" data-slide="${a[0]}" aria-label="${a[2]}" class="grid h-10 w-10 place-items-center rounded-full border border-paper/30 text-paper transition-colors hover:bg-paper hover:text-ink disabled:pointer-events-none disabled:opacity-30">${ic(a[1], "h-4 w-4")}</button>`).join("")}</div></div>
-      <div data-row class="slide-row mt-4 flex snap-x gap-4 overflow-x-auto pb-3 pt-2 sm:gap-5">${r.list.map(p => card(p, { featured: true })).concat(r.list.length < FEATURED_MAX ? freeSpot(T, true, r.spot) : []).map(c => `<div class="flex w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] [&>a]:w-full">${c}</div>`).join("")}</div></section>`;
+        ${arrowPair(true)}</div>
+      <div data-row class="slide-row mt-4 flex snap-x gap-4 overflow-x-auto pb-3 pt-2 sm:gap-5">${r.list.map(p => card(p, { featured: true })).concat(r.list.length < FEATURED_MAX ? freeSpot(T, true, r.spot) : []).map(c => `<div class="${CELL}">${c}</div>`).join("")}</div></section>`;
+  /* ---- Rows on a town's page: 3 places, the rest slides sideways. "View all" opens the whole list, "View less" closes it.
+     What a visitor opened stays open for this visit, also after coming back from a store. ---- */
+  const FIT = 3, ROW_MAX = 12, OPEN = "proudplaza_open_rows";
+  let SHELVES = {}, opened = {}; try { opened = JSON.parse(sessionStorage.getItem(OPEN)) || {}; } catch (e) {}
+  function shelf(id) {
+    const r = SHELVES[id], more = r.all && r.list.length > FIT, open = more && (opened[id] ?? r.open), H = r.level || "h2";
+    const all = cls => `<button type="button" data-shelf="${esc(id)}" aria-expanded="${open}" class="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border border-ink/20 px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${cls}">${open ? "View less" : `View all ${r.list.length}`}</button>`;
+    const cards = (open ? r.list : r.list.slice(0, ROW_MAX)).map(p => card(p, r)).concat(r.free || []);
+    if (more && !open && r.list.length > ROW_MAX) cards.push(`<button type="button" data-shelf="${esc(id)}" class="flex w-full flex-col items-center justify-center rounded-[1.25rem] border border-ink/15 bg-card p-8 text-ink transition-colors hover:border-ink/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay"><span class="font-display text-2xl">View all ${r.list.length}</span><span class="mt-2 text-sm text-muted-foreground">${r.list.length - ROW_MAX} more in ${esc(r.title)}</span></button>`);
+    return `<section data-shelf-box="${esc(id)}" class="scroll-mt-24 ${r.gap || "mt-12"}" aria-label="${esc(r.title)}">
+      <div class="flex min-h-[2.5rem] items-center justify-between gap-4"><${H} class="min-w-0 font-display ${H === "h3" ? "text-xl" : "text-2xl"} text-ink">${esc(r.title)}</${H}>
+        <div class="flex shrink-0 items-center gap-2">${more ? all("") : ""}${open ? "" : arrowPair(false)}</div></div>
+      ${open ? `<div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${cards.join("")}</div><div class="mt-6 flex justify-center">${all("")}</div>`
+        : `<div data-row class="slide-row mt-2 flex snap-x gap-4 overflow-x-auto pb-4 pt-2 sm:gap-5">${cards.map(c => `<div class="${CELL}">${c}</div>`).join("")}</div>`}</section>`;
+  }
+  function toggleShelf(b) {
+    const id = b.dataset.shelf, box = b.closest("[data-shelf-box]"), was = b.getAttribute("aria-expanded") === "true"; if (!SHELVES[id]) return;
+    opened[id] = !was; try { sessionStorage.setItem(OPEN, JSON.stringify(opened)); } catch (e) {}
+    box.outerHTML = shelf(id); arrows();
+    const now = [...document.querySelectorAll("[data-shelf-box]")].find(x => x.dataset.shelfBox === id); now.querySelector("[data-shelf]").focus({ preventScroll: true });
+    if (now.getBoundingClientRect().top < 80) now.scrollIntoView({ block: "start", behavior: "instant" });   // closed from the bottom of a long list
+  }
   function arrows() {   // shown only when a row has more than fits
-    document.querySelectorAll("[data-row]").forEach(r => { const b = r.parentElement.querySelector("[data-arrows]"), max = r.scrollWidth - r.clientWidth; b.hidden = max < 8; b.children[0].disabled = r.scrollLeft < 8; b.children[1].disabled = r.scrollLeft > max - 8; });
+    document.querySelectorAll("[data-row]").forEach(r => { const b = r.parentElement.querySelector("[data-arrows]"), max = r.scrollWidth - r.clientWidth; if (!r.clientWidth) return; b.hidden = max < 8; b.children[0].disabled = r.scrollLeft < 8; b.children[1].disabled = r.scrollLeft > max - 8; });
   }
   document.addEventListener("scroll", e => { if (e.target.matches && e.target.matches("[data-row]")) arrows(); }, { capture: true, passive: true });
   addEventListener("resize", arrows);
@@ -239,7 +263,12 @@
     const q = (P.get("q") || "").slice(0, 80), cat = GROUPS.includes(P.get("cat")) ? P.get("cat") : "", t = townOf(P.get("town")) ? P.get("town") : "", T = townOf(t);
     const g = group(find(q, cat), t), n = g.feat.length + g.local.length + g.near.length;
     const spot = T && !q && !cat && g.feat.length < FEATURED_MAX ? freeSpot(T) : "";   // only when looking at a whole town
-    const part = (title, l, f) => l.length || (f && spot) ? `<section class="mt-12"><h2 class="font-display text-2xl text-ink">${esc(title)}</h2>${grid(l, { town: t, featured: f, free: f ? spot : "" }).replace("mt-8", "mt-5")}</section>` : "";
+    /* Rows: Featured, then one row per category, then nearby towns. Words typed in the search or a chosen category start opened, so every match shows. */
+    SHELVES = {}; const key = [t, q, cat].join("|") + "|";
+    const row = (title, r) => { if (!r.list.length && !r.free) return ""; SHELVES[key + r.id] = { title, town: t, open: !!(q || cat), ...r }; return shelf(key + r.id); };
+    const kinds = [...GROUPS, ...new Set(g.local.map(p => p.group).filter(x => !GROUPS.includes(x)))].filter(x => g.local.some(p => p.group === x));
+    const local = q || cat ? row(T ? "In " + T.name : "All towns", { id: "local", list: g.local, all: true })
+      : kinds.length ? `<div class="mt-14 border-t border-border pt-10"><h2 class="font-display text-3xl font-light text-ink">${T ? "In " + esc(T.name) : "All towns"}</h2>${kinds.map((x, i) => row(x, { id: "g-" + x, list: g.local.filter(p => p.group === x), all: true, level: "h3", gap: i ? "mt-9" : "mt-5" })).join("")}</div>` : "";
     $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
       <div class="${T && !q && !cat ? "lg:grid lg:grid-cols-[1fr_1.25fr] lg:items-start lg:gap-12" : ""}"><div class="min-w-0"><p class="eyebrow text-clay">Results</p>
       <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
@@ -247,7 +276,7 @@
       </div>${T && !q && !cat ? hotlines(T) : ""}</div>
       <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
       ${closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
-      ${!ready ? "" : n ? part("Featured", g.feat, true) + part(T ? "In " + T.name : "All towns", g.local) + part("From nearby towns", g.near)
+      ${!ready ? "" : n ? row("Featured", { id: "feat", list: g.feat, featured: true, free: spot }) + local + row("From nearby towns", { id: "near", list: g.near, all: true, gap: "mt-14 border-t border-border pt-10" })
         : `<div class="mt-12 rounded-[1.5rem] border border-dashed border-border bg-card/60 px-6 py-16 text-center">${ic("search-x", "mx-auto h-7 w-7 text-clay")}<h2 class="mt-5 font-display text-2xl text-ink">${failed ? "Stores couldn't load" : "Wala pa"}</h2><p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">${failed ? "Please check your internet and try again." : T ? `We couldn't find that in ${esc(T.name)} yet. Try another word, or search all towns.` : "Try another word or category."}</p><div class="mt-6 flex flex-wrap justify-center gap-2">${quick()}</div></div>`}
     </div>`;
   }
@@ -316,6 +345,7 @@
   document.addEventListener("click", e => {
     if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
     const tn = e.target.closest("[data-town]"); if (tn && tn.dataset.town) setTown(tn.dataset.town);   // the link itself opens that town's store pages
+    const sh = e.target.closest("[data-shelf]"); if (sh) return toggleShelf(sh);
     const sl = e.target.closest("[data-slide]"); if (sl) { const r = sl.closest("section").querySelector("[data-row]"); r.scrollBy({ left: sl.dataset.slide * r.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); return; }
     const pk = e.target.closest("[data-pick]"); if (pk) return pickTown(pk.dataset.pick);
     if (e.target.closest("[data-skip-town]")) { skipped = true; try { sessionStorage.setItem(SKIP, "1"); } catch (x) {} askTown(); $("featured").scrollIntoView({ block: "start" }); return; }
