@@ -4,6 +4,9 @@
    (or whose category uses it). Everything shown comes from the owner's dashboard;
    anything left empty is hidden. Colors come only from the palettes table.
    Views: the store page, #checkout, and #thank-you.
+   ONE ENGINE, MANY LOOKS: another design can reuse the header, order list, checkout and footer by
+   calling KabungtoTemplates.karinderya({ ...ctx, look: { cls, words, nav, main(api), ready(root, api) } }).
+   template-panaderya.js (bakeries) does this, so online orders only need to be connected here.
    CHECKOUT IS A PLACEHOLDER: nothing is saved or sent yet. When online orders are ready,
    connect them in the "Checkout" part below (button #kd-place). */
 (function () {
@@ -56,6 +59,8 @@
   T.karinderya = function (ctx) {
     const { s, town, cat, hours, groups, items, photos, view } = ctx;
     const esc = K.esc, P = s.page || {}, show = s.show_sections || {}, name = s.name || "";
+    const L = ctx.look || {}, W = Object.assign({ browse: "Order now", empty: "Nothing here yet. Add a dish from the menu and it shows up right here.", emptyBig: "Pick a dish from the menu and it will be waiting here.",
+      checkout: "Almost on the table", notes: "Notes for the kitchen (optional)", notesHint: "Extra rice, less spicy, no onions" }, L.words);
     const ph = k => photos.filter(p => p.kind === k), url = p => K.photoUrl(p.path);
     const cover = ph("cover")[0], logo = ph("logo")[0];
     const gallery = show.gallery === false ? [] : ph("gallery"), boards = show.menu_boards === false ? [] : ph("menu_board");
@@ -68,6 +73,8 @@
     const peso = v => K.peso(v).replace(/&#8369;/g, "₱");
     const initial = t => esc((String(t).match(/[A-Za-z0-9Ññ]/) || ["•"])[0].toUpperCase());
     const soldOut = i => i.stock === "out" || i.is_available === false;
+    // Items that must be ordered ahead: items.extra.lead_days (1 = order a day before). extra.writing = a message can be written on it (cakes)
+    const leadOf = i => Math.max(0, Math.min(60, Math.floor(Number((i.extra || {}).lead_days)) || 0)), aheadText = n => `Order ${n} ${n === 1 ? "day" : "days"} ahead`;
     const byId = new Map(items.map(i => [String(i.id), i]));
     const about = show.about !== false && s.about;
     const links = [P.facebook && [P.facebook, "Facebook"], P.instagram && [P.instagram, "Instagram"], P.tiktok && [P.tiktok, "TikTok"]].filter(Boolean);
@@ -106,7 +113,7 @@
     const trayHtml = () => lines().length
       ? `<ul class="kd-tray">${trayRows()}</ul><div class="kd-sum"><span>Subtotal</span><b>${K.peso(total())}</b></div>
          <a class="kd-btn main wide" href="#checkout">Checkout &middot; ${K.peso(total())}</a>`
-      : `<div class="kd-none"><span>${I.bag(22)}</span><p>Nothing here yet. Add a dish from the menu and it shows up right here.</p></div>`;
+      : `<div class="kd-none"><span>${I.bag(22)}</span><p>${esc(W.empty)}</p></div>`;
 
     const how = [["Pick your ulam", "Tap Add on any dish and set how many you need."],
       delivers ? ["Choose pick-up or delivery", `Pick up at the store, or ask for delivery around ${town.name}.`] : ["Pick up at the store", `Find us in ${place || town.name}.`],
@@ -116,24 +123,12 @@
       [I.pin(18), "Find us", `<span>${esc(fullAddr)}</span>${show.map !== false ? `<a href="${mapUrl}" target="_blank" rel="noopener">Get directions</a>` : ""}`],
       [I.wallet(18), "Payment", `<span>Pay the store on pick-up${delivers ? " or delivery" : ""}</span>`]];
     const facts = [sv.includes("dine_in") && [I.plate(15), "Dine-in"], sv.includes("take_out") && [I.bag(15), "Take-out"], delivers && [I.bike(15), "Delivery available"], [I.wallet(15), "Pay when you receive it"]].filter(Boolean);
-    const nav = [["#menu", "Menu"], ["#how", "How to order"], about && ["#about", "About"]].filter(Boolean);
+    const nav = L.nav ? L.nav({ about, P }) : [["#menu", "Menu"], ["#how", "How to order"], about && ["#about", "About"]].filter(Boolean);
     const headline = P.headline || s.tagline || name, lead = P.headline ? s.tagline : "";
 
-    const html = `<div class="kd" id="kd">
-  <div class="kd-strip"><div class="kd-wrap">
-    <a href="index.html#/search?town=${encodeURIComponent(town.slug)}" class="bk">${I.back(14)}Back to Stores</a>
-    <span class="st ${fact.open ? "on" : ""}"><i></i>${esc(fact.t)}</span>
-    ${tel ? `<a class="ph" href="${tel}">${I.call(13)}${esc(s.phone)}</a>` : ""}
-  </div></div>
-  <header class="kd-head"><div class="kd-wrap">
-    <a class="kd-brand" href="#top">${logo ? `<img src="${url(logo)}" alt="">` : ""}<b>${esc(name)}</b></a>
-    <nav>${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join("")}</nav>
-    <button class="kd-cart" type="button" id="kd-open" aria-label="Open your order">${I.bag(20)}<em data-count hidden></em><span data-total></span></button>
-    <a class="kd-now" href="#menu">Order now</a>
-  </div></header>
-
-  <main data-v="store">
-    <section class="kd-hero ${cover ? "" : "nopic"}" id="top"><div class="kd-wrap">
+    const panel = `<aside class="kd-panel" aria-label="Your order"><div class="hd"><h2>Your order</h2><small data-items></small></div><div data-tray></div>
+        <dl><div><dt>Pick-up</dt><dd>${esc(s.barangay || town.name)}</dd></div>${delivers ? `<div><dt>Delivery</dt><dd>Fee depends on your address</dd></div>` : ""}<div><dt>Payment</dt><dd>When you receive it</dd></div></dl></aside>`;
+    const storeHtml = () => `    <section class="kd-hero ${cover ? "" : "nopic"}" id="top"><div class="kd-wrap">
       <div class="tx">
         <p class="kd-eye">${esc([cat && cat.name, place].filter(Boolean).join(" · "))}</p>
         <h1 class="${headline.length > 46 ? "long" : ""}">${esc(headline)}</h1>
@@ -151,8 +146,7 @@
         ${secs.map((x, n) => `<div class="kd-sec" id="g${n}">${x.name ? `<h3>${esc(x.name)}</h3>` : ""}<ul>${x.list.map(dish).join("")}</ul></div>`).join("")}
         ${boards.length ? `<div class="kd-sec"><h3>Menu board</h3><div class="kd-boards">${boards.map((p, n) => `<button type="button" data-view="boards" data-i="${n}" aria-label="View menu board"><img src="${url(p)}" alt="Menu board" loading="lazy"></button>`).join("")}</div></div>` : ""}
       </section>
-      <aside class="kd-panel" aria-label="Your order"><div class="hd"><h2>Your order</h2><small data-items></small></div><div data-tray></div>
-        <dl><div><dt>Pick-up</dt><dd>${esc(s.barangay || town.name)}</dd></div>${delivers ? `<div><dt>Delivery</dt><dd>Fee depends on your address</dd></div>` : ""}<div><dt>Payment</dt><dd>When you receive it</dd></div></dl></aside>
+      ${panel}
     </div>
 
     <section class="kd-how" id="how"><div class="kd-wrap"><h2>How ordering works</h2>
@@ -164,13 +158,31 @@
     ${about || gallery.length ? `<section class="kd-about" id="about"><div class="kd-wrap">
       ${about ? `<div class="tx"><h2>About ${esc(name)}</h2>${String(s.about).split(/\n\s*\n/).map(t => `<p>${esc(t.trim())}</p>`).join("")}</div>` : ""}
       ${gallery.length ? `<div class="kd-gal">${gallery.map((p, n) => `<button type="button" data-view="gallery" data-i="${n}" aria-label="View photo"><img src="${url(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-    </div></section>` : ""}
+    </div></section>` : ""}`;
+    // What a look (e.g. template-panaderya.js) can use to draw its own store page
+    const api = { s, P, town, cat, items, secs, gallery, boards, cover, logo, about, name, headline, lead, place, fullAddr, mapUrl, tel, msgUrl, delivers, facts, fact, rows, today, show, I, esc, url,
+      thumb, action, tag, soldOut, available, leadOf, aheadText, panel };
+    const html = `<div class="kd ${L.cls || ""}" id="kd">
+  <div class="kd-strip"><div class="kd-wrap">
+    <a href="index.html#/search?town=${encodeURIComponent(town.slug)}" class="bk">${I.back(14)}Back to Stores</a>
+    <span class="st ${fact.open ? "on" : ""}"><i></i>${esc(fact.t)}</span>
+    ${tel ? `<a class="ph" href="${tel}">${I.call(13)}${esc(s.phone)}</a>` : ""}
+  </div></div>
+  <header class="kd-head"><div class="kd-wrap">
+    <a class="kd-brand" href="#top">${logo ? `<img src="${url(logo)}" alt="">` : ""}<b>${esc(name)}</b></a>
+    <nav>${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join("")}</nav>
+    <button class="kd-cart" type="button" id="kd-open" aria-label="Open your order">${I.bag(20)}<em data-count hidden></em><span data-total></span></button>
+    <a class="kd-now" href="#menu">${esc(W.browse)}</a>
+  </div></header>
+
+  <main data-v="store">
+${L.main ? L.main(api) : storeHtml()}
   </main>
 
   <main data-v="checkout" class="kd-wrap kd-co" hidden>
     <a class="kd-bk" href="#menu">${I.back(16)}Back to the menu</a>
-    <div data-empty class="kd-blank"><span>${I.bag(26)}</span><h1>Your order is empty</h1><p>Pick a dish from the menu and it will be waiting here.</p><a class="kd-btn main" href="#menu">See the menu</a></div>
-    <div data-full><h1>Almost on the table</h1>
+    <div data-empty class="kd-blank"><span>${I.bag(26)}</span><h1>Your order is empty</h1><p>${esc(W.emptyBig)}</p><a class="kd-btn main" href="#menu">See the menu</a></div>
+    <div data-full><h1>${esc(W.checkout)}</h1>
       <form class="kd-form" id="kd-form" autocomplete="on"><div class="fl">
         <h2>How do you want to get it?</h2>
         <div class="kd-pick ${delivers ? "" : "one"}"><label><input type="radio" name="way" value="Pick-up" checked><span><b>Pick-up</b><small>${esc(place || town.name)}</small></span></label>
@@ -180,7 +192,10 @@
           <label>Mobile number<input id="kd-phone" name="tel" type="tel" maxlength="20" autocomplete="tel" placeholder="09XX XXX XXXX"></label></div>
         <div id="kd-addr" hidden><label>Delivery address<input id="kd-address" maxlength="160" autocomplete="street-address" placeholder="House number, street, barangay"></label>
           <label>Landmark<input id="kd-mark" maxlength="120" placeholder="Near the church, blue gate"></label></div>
-        <label>Notes for the kitchen (optional)<textarea id="kd-notes" rows="3" maxlength="300" placeholder="Extra rice, less spicy, no onions"></textarea></label>
+        <div id="kd-when" hidden><h2>When do you need it?</h2><p class="kd-hint" id="kd-whenwhy"></p>
+          <div class="two"><label>Date<input id="kd-date" type="date"></label><label>Time<select id="kd-time"></select></label></div><p class="kd-warn" id="kd-closed" role="status" hidden></p></div>
+        <label id="kd-writebox" hidden>Message on the cake (optional)<input id="kd-write" maxlength="60" placeholder="Happy birthday, Ana!"></label>
+        <label>${esc(W.notes)}<textarea id="kd-notes" rows="3" maxlength="300" placeholder="${esc(W.notesHint)}"></textarea></label>
       </div>
       <aside class="kd-panel"><div class="hd"><h2>Your order</h2><small data-items></small></div><ul class="kd-tray" data-lines></ul>
         <div class="kd-sum"><span>Subtotal</span><b data-total></b></div><p class="fee" id="kd-fee" hidden>The delivery fee is not included yet.</p>
@@ -217,6 +232,21 @@
     root.style.setProperty("--kd-tint", pal.accent || `color-mix(in srgb, ${pal.main} 18%, #FFFFFF)`);
     if (isLight(pal.main)) root.style.setProperty("--kd-on", "#1A1A1A");
 
+    // Date and time show only when something in the order must be ordered ahead; the times follow the store's hours
+    const ymd = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    const asDate = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+    function ahead() {
+      const ls = lines(), days = ls.reduce((m, l) => Math.max(m, leadOf(l.i)), 0), box = $("kd-when"), inp = $("kd-date");
+      box.hidden = !days; $("kd-writebox").hidden = !ls.some(l => (l.i.extra || {}).writing); if (!days) return;
+      $("kd-whenwhy").textContent = `${ls.filter(l => leadOf(l.i) === days).map(l => l.i.name).join(", ")}: ${aheadText(days).toLowerCase()}.`;
+      const first = new Date(); first.setDate(first.getDate() + days); inp.min = ymd(first); if (!inp.value || inp.value < inp.min) inp.value = inp.min; times();
+    }
+    function times() {
+      const v = $("kd-date").value, sel = $("kd-time"), old = sel.value, h = v && hours.find(r => r.day === asDate(v).getDay()), open = h && !h.is_closed && h.opens && h.closes, out = [];
+      if (open) for (let m = Math.ceil(toMin(h.opens) / 60) * 60; m < toMin(h.closes); m += 60) out.push(K.fmtTime(`${String(m / 60).padStart(2, "0")}:00`));
+      sel.innerHTML = (out.length ? '<option value="">Choose a time</option>' : "") + out.map(t => `<option ${t === old ? "selected" : ""}>${t}</option>`).join(""); sel.disabled = !out.length;
+      $("kd-closed").hidden = !v || !!out.length; $("kd-closed").textContent = v && !out.length ? `The store is closed on ${DAY_LONG[asDate(v).getDay()]}. Please choose another day.` : "";
+    }
     function refresh() {
       const n = count(), t = K.peso(total());
       all("[data-act]").forEach(el => { const i = byId.get(el.dataset.act); if (i) el.innerHTML = action(i); });
@@ -226,7 +256,7 @@
       all("[data-items]").forEach(el => el.textContent = n ? `${n} ${n === 1 ? "item" : "items"}` : "");
       all("[data-count]").forEach(el => { el.hidden = !n; el.textContent = n; });
       root.querySelector("[data-empty]").hidden = !!n; root.querySelector("[data-full]").hidden = !n;
-      root.classList.toggle("has", n > 0);
+      root.classList.toggle("has", n > 0); ahead();
       try { localStorage.setItem(KEY, JSON.stringify(tray)); } catch (e) {}
     }
     root.addEventListener("click", e => {
@@ -262,8 +292,11 @@
     $("kd-form").addEventListener("submit", e => e.preventDefault());
     const way = () => root.querySelector('[name="way"]:checked').value;
     all('[name="way"]').forEach(r => r.onchange = () => { const d = way() === "Delivery"; $("kd-addr").hidden = !d; $("kd-fee").hidden = !d; });
+    $("kd-date").addEventListener("change", () => { const i = $("kd-date"); if (!i.value || i.value < i.min) i.value = i.min; times(); });
+    const when = () => !$("kd-when").hidden && $("kd-date").value && `Needed on: ${asDate($("kd-date").value).toLocaleDateString("en-PH", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}${$("kd-time").value ? ", " + $("kd-time").value : ""}`;
     const val = id => $(id).value.trim() || null;
-    const orderText = () => [`Hi ${name}! I'd like to order (from your ${site} page):`, "", ...lines().map(l => `• ${l.q} × ${l.i.name}: ${peso(l.t)}`), "", `Subtotal: ${peso(total())}`, way(),
+    const orderText = () => [`Hi ${name}! I'd like to order (from your ${site} page):`, "", ...lines().map(l => `• ${l.q} × ${l.i.name}: ${peso(l.t)}`), "", `Subtotal: ${peso(total())}`, way(), when(),
+      !$("kd-writebox").hidden && val("kd-write") && "Message on the cake: " + val("kd-write"),
       val("kd-name") && "Name: " + val("kd-name"), val("kd-phone") && "Mobile: " + val("kd-phone"),
       way() === "Delivery" && val("kd-address") && "Address: " + val("kd-address"), way() === "Delivery" && val("kd-mark") && "Landmark: " + val("kd-mark"),
       val("kd-notes") && "Notes: " + val("kd-notes"), "", "Is everything available? Salamat!"].filter(x => x !== false && x != null).join("\n");
@@ -281,6 +314,7 @@
       if (await copy(text) && !direct) toast("Order copied. Paste it in Messenger.");
     });
 
+    if (L.ready) L.ready(root, { ...api, tray: () => tray, add: (id, n) => { tray[id] = Math.min(99, (tray[id] || 0) + n); refresh(); }, toast: t => toast(t) });
     refresh(); route();
   };
 })();

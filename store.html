@@ -231,7 +231,7 @@ async function load() {
   const cat = cats[0], type = types[0] || {}, plan = plans[0] || {};
   const fullPage = s.is_live && plan.has_page;
 
-  // Page template for this store's category (e.g. "kainan" for carinderias); "simple" is this page itself
+  // Page template for this store's category (e.g. "karinderya" for carinderias); "simple" is this page itself
   // A store can use another page design than its category's: stores.page.template (must be an active row in "templates")
   let tplCode = (cat && cat.template) || "simple";
   const own = (s.page || {}).template;
@@ -354,7 +354,10 @@ async function load() {
 function done() { $("loading").remove(); }
 
 // Load a page template's files: css/template-<code>.css and js/template-<code>.js
-function loadTemplate(code) {
+// A design can be built on another one: panaderya (bakeries) uses karinderya's order list and checkout
+const BUILT_ON = { panaderya: "karinderya" };
+async function loadTemplate(code) {
+  if (BUILT_ON[code]) await loadTemplate(BUILT_ON[code]);
   const v = KABUNGTO.version;
   const css = new Promise(ok => {
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/template-${code}.css?v=${v}`;

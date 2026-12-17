@@ -158,6 +158,9 @@ button.kd-pic{cursor:zoom-in}
 .kd-form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .kd-form .fl label:not(.kd-pick label){display:block;font-size:14px;font-weight:600;margin-bottom:16px}
 .kd-form .fl input:not([type=radio]),.kd-form textarea{display:block;width:100%;margin-top:7px;padding:13px 15px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px Inter,system-ui,sans-serif;color:var(--kd-ink)}
+.kd-form .fl select{display:block;width:100%;height:50px;margin-top:7px;padding:0 13px;border:1px solid #CFC7BC;border-radius:12px;background:var(--kd-card);font:400 16px Inter,system-ui,sans-serif;color:var(--kd-ink)}
+.kd-form .fl input[type=date]{height:50px}
+.kd-hint{font-size:14px;color:var(--kd-mute);margin:-8px 0 14px!important}.kd-warn{font-size:14px;font-weight:600;color:#A3271C;margin:-6px 0 16px!important}
 .kd-form textarea{resize:vertical}.kd-form ::placeholder{color:#8B8279}
 .kd-form .fee{font-size:13.5px;color:var(--kd-mute);margin:-8px 0 14px}
 .kd-form .note{font-size:14px;color:var(--kd-mute);text-align:center;margin:15px 0 11px}

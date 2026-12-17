@@ -10,6 +10,16 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.30.0 — 2026-12-17 · Bakery page design (Panaderya)
+- **New page design for bakeries and cake shops**, from RJ's Base44 bakeshop design: big headline with up to three photos, best sellers, category tiles, photo cards, "We also offer", About and Location. Colors come from our preset palettes.
+- **Fits small bakeries too:** items without a photo become a simple price list, and empty sections don't show.
+- **Tap a photo** to see the product: portion, how many days to order ahead, allergens, and how many to add.
+- **Order ahead:** when an item needs it, checkout asks for the date and time (within the store's open hours) and, for cakes, the message to write on it. Works on food pages too.
+- **"We also offer"** can be used by any design later. Owners will fill it in from the dashboard when that is redesigned.
+- The bakery uses the same order list and checkout as the food page, so online orders only need to be connected once.
+- **Removed the old Kainan design:** `js/template-kainan.js` and `css/template-kainan.css` (still in the backups).
+- Database: migration 24. New files: `js/template-panaderya.js`, `css/template-panaderya.css`, 7 drawn pictures in `img/sample`. New test store: Tiyo Ben's Bakeshop (sample).
+
 ## v0.29.0 — 2026-12-17 · Category buttons, fuller rows, shorter main page
 - **Category buttons** under the search box on a town's page: All, Food, Stores, Clinics and so on, with how many places each has. Tapping one shows everything in it at once, Featured first. Only categories with places in that town get a button.
 - **Categories with 1 or 2 places share one row**, "More in <town>". With 3 or more, a category gets its own row.

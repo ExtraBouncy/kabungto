@@ -755,7 +755,7 @@ function renderStyleAndChecklist() {
   const t = curTemplate();
   $("style-name").textContent = t.name;
   $("style-desc").textContent = t.description || "";
-  $("style-ico").innerHTML = t.code === "kainan" || t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
+  $("style-ico").innerHTML = t.code === "panaderya" ? "&#129360;" : t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
   document.querySelector('.qa [data-go="menu"]:not([data-add])').innerHTML = t.code === "tindahan" ? "<i>&#9745;</i>Stock" : "<i>&#9744;</i>Sold out";
   document.querySelector('.qa [data-add]').innerHTML = t.code === "tindahan" ? "<i>&#43;</i>Add product" : "<i>&#43;</i>Add item";
   const withPhoto = items.filter(i => i.photo_path).length;
@@ -769,7 +769,7 @@ function renderStyleAndChecklist() {
     ["Set your opening hours", openDays > 0, "info"],
     ["Write a short About us", !!S.about, "info"]
   ];
-  if (t.code === "kainan" || t.code === "karinderya") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
+  if (t.code === "karinderya" || t.code === "panaderya") list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
   const done = list.filter(x => x[1]).length, pct = Math.round(done / list.length * 100);
   $("chk-pct").textContent = `${done} of ${list.length}`;
   $("chk-bar").style.width = pct + "%";
