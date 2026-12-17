@@ -151,7 +151,15 @@
   .big{display:flex;gap:14px;align-items:center}
   .big .img{border-radius:12px}
 
-  /* Crop screen (cover and logo) */
+  /* Banners (the moving pictures at the top of a bakery page) */
+  .bn{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .bn:first-child{border-top:0}
+  .bn .img{flex:none;width:96px;aspect-ratio:3/2;border-radius:10px}
+  .bn .t{flex:1;min-width:0}.bn .t b{display:block;font-size:14.5px;overflow-wrap:anywhere}.bn .t span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bn .mv{display:flex;flex-direction:column;gap:4px}.bn .mv button{width:36px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:12px}.bn .mv button:disabled{opacity:.3}
+  .sheet .photo-up.wide{height:auto;aspect-ratio:3/2}
+
+  /* Crop screen (cover, logo and banners) */
   .crop-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#222;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
   .crop-stage.drag{cursor:grabbing}
   .crop-stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
@@ -222,7 +230,7 @@
   .bnav{display:none}
 
   @media (max-width:760px){
-    .app{grid-template-columns:1fr}
+    .app{grid-template-columns:minmax(0,1fr)}
     aside{display:none}
     main{padding:16px 16px 150px}
     .top h1{font-size:19px}
@@ -433,6 +441,13 @@
         <p class="muted" style="margin-top:8px">Cover size for your page style: <b id="cover-shape"></b></p>
         <p class="shape-warn hide" id="cover-warn">Your cover was made for a different page style. Tap <b>Adjust cover</b> to fit it to the new shape.</p>
       </div>
+      <div class="card hide" id="bn-card">
+        <h2>Banners <span class="muted" id="bn-count"></span></h2>
+        <p class="muted" style="margin-bottom:6px">The big pictures that move at the top of your page. Use them for new products and promos, like Christmas or graduation cakes.</p>
+        <p class="muted hide" id="bn-none">You have no banners yet, so your page shows your cover photo and your best sellers there for now.</p>
+        <div id="bn-list"></div>
+        <div class="row-btns"><button class="btn sm" id="bn-add">&#43; Add banner</button></div>
+      </div>
       <div class="card">
         <h2>Gallery <span class="muted" id="g-count"></span></h2>
         <div class="photos" id="gallery"></div>
@@ -512,6 +527,18 @@
   <div class="acts"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn danger" id="m-del">Delete</button><button class="btn" id="m-save">Save item</button></div>
 </div></div>
 
+<!-- Banner editor -->
+<div class="modal" id="bmodal"><div class="sheet">
+  <h3 id="b-title">Add banner</h3>
+  <button class="photo-up wide img" id="b-photo">Tap to add a photo</button>
+  <div class="photo-acts"><button class="btn ghost sm" id="b-photo-btn">Choose photo</button></div>
+  <label class="f">Title <span class="hint">(short and big, up to 40 letters)</span><input id="b-name" maxlength="40" placeholder="e.g. Christmas cakes are here"></label>
+  <label class="f">Text <span class="hint">(optional)</span><input id="b-text" maxlength="110" placeholder="e.g. Order until December 22 for pick-up on Christmas Eve"></label>
+  <label class="f">The button opens<select id="b-item"></select></label>
+  <p class="msg" id="b-msg"></p>
+  <div class="acts"><button class="btn ghost" id="b-cancel">Cancel</button><button class="btn danger" id="b-del">Delete</button><button class="btn" id="b-save">Save banner</button></div>
+</div></div>
+
 <!-- Crop screen: drag and zoom a cover or logo to fit the standard size -->
 <div class="modal" id="cmodal"><div class="sheet">
   <h3 id="c-title">Position your cover photo</h3>
@@ -560,7 +587,7 @@ const ico = d => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 // Data from the database
 let user, S, plan = {}, cats = [], groups = [], items = [], photos = [], maxKB = 300;
 // Standard photo sizes (from the app_settings table)
-let SIZE = { cover: [1500, 600], logo: [500, 500], defaultCover: [1500, 600] };
+let SIZE = { cover: [1500, 600], logo: [500, 500], banner: [1500, 1000], defaultCover: [1500, 600] };
 let templates = [], palettes = [];
 // The page template of the saved category: decides the page design and the cover shape
 function curTemplate() {
@@ -1224,7 +1251,7 @@ const CR = { kind: null, img: null, W: 0, H: 0, base: 1, zoom: 1, x: 0, y: 0, do
 function openCrop(kind, src, done) {
   CR.kind = kind; CR.done = done; CR.pts.clear(); CR.pinch = null;
   const [w, h] = SIZE[kind];
-  $("c-title").textContent = kind === "cover" ? "Position your cover photo" : "Position your logo";
+  $("c-title").textContent = { cover: "Position your cover photo", logo: "Position your logo", banner: "Position your banner photo" }[kind];
   $("c-stage").style.aspectRatio = w + " / " + h;
   $("c-stage").classList.toggle("square", kind === "logo");
   $("c-save").disabled = true;
@@ -1304,7 +1331,7 @@ $("c-save").onclick = async () => {
   try {
     const blob = await canvasToJpeg(c);
     closeCrop();
-    await savePhoto(kind, blob);
+    if (kind === "banner") bannerPhoto(blob); else await savePhoto(kind, blob);
   } catch (e) { fail(e); }
   finally { btn.disabled = false; btn.textContent = "Use this photo"; }
 };
@@ -1327,6 +1354,7 @@ async function removePhoto(id) {
 }
 
 function renderPhotos() {
+  renderBanners();
   const logo = photosOf("logo")[0], cover = photosOf("cover")[0];
   setImg($("ph-logo"), logo && logo.path, "Logo"); setImg($("ph-cover"), cover && cover.path, "Cover photo");
   $("rm-logo").classList.toggle("hide", !logo); $("rm-cover").classList.toggle("hide", !cover);
@@ -1356,6 +1384,88 @@ function renderPhotos() {
   document.querySelectorAll("button[data-add]").forEach(b => b.onclick = () => addPhoto(b.dataset.add));
 }
 document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => addPhoto(b.dataset.pick));
+
+/* ---------- banners (bakery pages): kept in stores.page.slides [{ photo, title, text, item }], saved right away ---------- */
+const MAX_BANNERS = 5;
+let BN = null;   // the banner being edited: { i: place in the list or -1, blob, url }
+const banners = () => (Array.isArray((S.page || {}).slides) ? S.page.slides : []);
+function renderBanners() {
+  const on = curTemplate().code === "panaderya", l = banners();
+  $("bn-card").classList.toggle("hide", !on); if (!on) return;
+  $("bn-count").textContent = `${l.length} of ${MAX_BANNERS}`;
+  $("bn-none").classList.toggle("hide", l.length > 0);
+  $("bn-add").classList.toggle("hide", l.length >= MAX_BANNERS);
+  $("bn-list").innerHTML = l.map((b, i) => {
+    const it = items.find(x => x.id === b.item);
+    return `<div class="bn"><div class="img"><img src="${K.photoUrl(b.photo)}" alt=""></div>
+      <div class="t"><b>${esc(b.title)}</b><span>Opens ${it ? esc(it.name) : "the menu"}</span></div>
+      <div class="mv"><button data-bup="${i}" aria-label="Move up" ${i ? "" : "disabled"}>&#9650;</button><button data-bdn="${i}" aria-label="Move down" ${i < l.length - 1 ? "" : "disabled"}>&#9660;</button></div>
+      <button class="btn ghost sm" data-bed="${i}">Edit</button></div>`; }).join("");
+}
+// Read the page settings again before saving, so a change made on another phone isn't lost
+async function saveBanners(change) {
+  const [row] = await q(sb.from("stores").select("page").eq("id", S.id));
+  const page = Object.assign({}, row.page || {}), list = change(Array.isArray(page.slides) ? page.slides.slice() : []);
+  if (list.length) page.slides = list; else delete page.slides;
+  const [saved] = await q(sb.from("stores").update({ page }).eq("id", S.id).select());
+  S.page = saved.page; renderBanners();
+}
+const sameBanner = (a, b) => a && b && a.photo === b.photo && a.title === b.title;
+// Only this store's own files are deleted, never a photo that another banner still uses
+const dropBannerFile = async p => { if (p && p.startsWith(S.id + "/banner-") && !banners().some(b => b.photo === p)) await removeFiles([p]); };
+function openBanner(i) {
+  const b = banners()[i] || {};
+  BN = { i, old: banners()[i] || null, blob: null, url: null };
+  $("b-title").textContent = BN.old ? "Edit banner" : "Add banner";
+  $("b-name").value = b.title || ""; $("b-text").value = b.text || ""; $("b-msg").textContent = "";
+  $("b-item").innerHTML = `<option value="">The menu</option>` + items.filter(x => x.photo_path).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("b-item").value = items.some(x => x.id === b.item && x.photo_path) ? b.item : "";
+  $("b-del").classList.toggle("hide", !BN.old);
+  showBannerPhoto(b.photo ? K.photoUrl(b.photo) : null);
+  $("bmodal").classList.add("show");
+}
+function showBannerPhoto(url) {
+  $("b-photo").innerHTML = url ? `<img src="${url}" alt="">` : "Tap to add a photo";
+  $("b-photo-btn").textContent = url ? "Change photo" : "Choose photo";
+}
+function bannerPhoto(blob) {   // called by the crop screen
+  if (!BN) return; if (BN.url) URL.revokeObjectURL(BN.url);
+  BN.blob = blob; BN.url = URL.createObjectURL(blob); $("b-msg").textContent = ""; showBannerPhoto(BN.url);
+}
+function closeBanner() { $("bmodal").classList.remove("show"); if (BN && BN.url) URL.revokeObjectURL(BN.url); BN = null; }
+$("bn-add").onclick = () => openBanner(-1);
+$("b-cancel").onclick = closeBanner;
+$("b-photo").onclick = $("b-photo-btn").onclick = () => pickFile(file => { const url = URL.createObjectURL(file); openCrop("banner", url, () => URL.revokeObjectURL(url)); });
+$("bn-list").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.bed) return openBanner(Number(b.dataset.bed));
+  const i = Number(b.dataset.bup || b.dataset.bdn), to = b.dataset.bup ? i - 1 : i + 1, me = banners()[i];
+  document.querySelectorAll("#bn-list button").forEach(x => x.disabled = true);
+  try { await saveBanners(l => { const k = l.findIndex(x => sameBanner(x, me)); if (k < 0 || to >= l.length) return l; l.splice(to, 0, l.splice(k, 1)[0]); return l; }); toast("Order saved"); }
+  catch (err) { fail(err); renderBanners(); }
+};
+$("b-save").onclick = async () => {
+  const title = $("b-name").value.trim(), text = $("b-text").value.trim(), item = $("b-item").value, was = BN.old;
+  if (!BN.blob && !was) { $("b-msg").textContent = "Please add a photo."; return; }
+  if (!title) { $("b-msg").textContent = "Please enter a title."; return; }
+  const btn = $("b-save"); btn.disabled = true; btn.textContent = "Saving…"; let fresh = null;
+  try {
+    if (BN.blob) fresh = await upload(BN.blob, "banner");
+    const b = { photo: fresh || was.photo, title }; if (text) b.text = text; if (item) b.item = item;
+    await saveBanners(l => {
+      const k = was ? l.findIndex(x => sameBanner(x, was)) : -1;
+      if (k >= 0) l[k] = b; else if (l.length >= MAX_BANNERS) throw new Error(`You can have up to ${MAX_BANNERS} banners.`); else l.push(b);
+      return l; });
+    closeBanner(); toast(was ? "Banner saved" : "Banner added");
+    if (fresh && was) await dropBannerFile(was.photo);
+  } catch (e) { if (fresh) await removeFiles([fresh]); console.error(e); $("b-msg").textContent = K.friendlyError(e); }
+  finally { btn.disabled = false; btn.textContent = "Save banner"; }
+};
+$("b-del").onclick = async () => {
+  const was = BN.old; if (!was || !confirm("Delete this banner?")) return;
+  try { await saveBanners(l => l.filter(x => !sameBanner(x, was))); closeBanner(); toast("Banner deleted"); await dropBannerFile(was.photo); }
+  catch (e) { $("b-msg").textContent = K.friendlyError(e); }
+};
 
 /* ---------- deliveries ---------- */
 // The store sends a delivery request -> dispatch replies with the fee -> the customer agrees -> a driver is sent.

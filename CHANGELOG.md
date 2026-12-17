@@ -10,6 +10,15 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.31.0 — 2026-12-17 · Bakery banners
+- **Moving banners at the top of the bakery page**, instead of the three photos that looked like our own front page. Each banner has a photo, a title, one line of text and a button that opens a product (with its price) or the menu.
+- They move every 6 seconds, with arrows, dots, a pause button and swiping on phones. They wait while the mouse is on them and stay still for people who turned animations off.
+- **Photos → Banners in the store dashboard:** owners of bakery pages add, edit, reorder and delete up to 5 banners. Saved right away.
+- No banners yet? The page uses the cover photo and the best sellers. A bakery without photos gets a plain colored banner.
+- Open hours, take-out, delivery and payment are now in a slim line under the banners. Gallery photos have their own "Photos" section.
+- **Fixed:** on phones, the dashboard's Menu and Photos tabs were wider than the screen.
+- Database: migration 25 (cover photo size for bakeries is now 1500 × 1000, wide).
+
 ## v0.30.0 — 2026-12-17 · Bakery page design (Panaderya)
 - **New page design for bakeries and cake shops**, from RJ's Base44 bakeshop design: big headline with up to three photos, best sellers, category tiles, photo cards, "We also offer", About and Location. Colors come from our preset palettes.
 - **Fits small bakeries too:** items without a photo become a simple price list, and empty sections don't show.
