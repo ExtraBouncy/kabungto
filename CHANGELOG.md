@@ -10,6 +10,17 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.32.0 — 2026-12-17 · Zoom out on photos in the store dashboard
+- **Banner, cover and logo photos can now zoom out to 50%** (lower when a very wide or tall photo needs it), like in Edit mode. The empty space is filled with a blurred copy of the photo, or white for logos.
+- Drag the photo in any direction. New buttons: **Center** and **Show whole photo**. The zoom shows as a percentage.
+- **Adjust photo** in the banner editor, to move or zoom again without choosing the photo again.
+- Banner photos on the bakery page now have exactly the same shape as in the editor, so nothing is cut off.
+
+## v0.31.1 — 2026-12-17 · Bakery banner adjustments
+- The banner photo has space around it and four round corners, so it no longer looks tucked under the header.
+- The banner text lines up with the store name, and the photo with the "Order now" button.
+- On computers, the whole banner and the open hours line fit on the screen without scrolling.
+
 ## v0.31.0 — 2026-12-17 · Bakery banners
 - **Moving banners at the top of the bakery page**, instead of the three photos that looked like our own front page. Each banner has a photo, a title, one line of text and a button that opens a product (with its price) or the menu.
 - They move every 6 seconds, with arrows, dots, a pause button and swiping on phones. They wait while the mouse is on them and stay still for people who turned animations off.

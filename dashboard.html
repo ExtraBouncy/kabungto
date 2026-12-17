@@ -163,6 +163,9 @@
   .crop-stage{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#222;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
   .crop-stage.drag{cursor:grabbing}
   .crop-stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+  .crop-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .crop-btns{display:flex;justify-content:center;gap:8px;margin:0 0 10px}
+  .zoom output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
   .crop-stage .frame{position:absolute;inset:0;border:2px solid rgba(255,255,255,.9);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
   .crop-stage .grid{position:absolute;inset:0;pointer-events:none;background:
      linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.35) 33.3%,rgba(255,255,255,.35) 33.5%,transparent 33.6%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,rgba(255,255,255,.35) 66.8%,transparent 66.9%),
@@ -531,7 +534,7 @@
 <div class="modal" id="bmodal"><div class="sheet">
   <h3 id="b-title">Add banner</h3>
   <button class="photo-up wide img" id="b-photo">Tap to add a photo</button>
-  <div class="photo-acts"><button class="btn ghost sm" id="b-photo-btn">Choose photo</button></div>
+  <div class="photo-acts"><button class="btn ghost sm" id="b-photo-btn">Choose photo</button><button class="btn ghost sm hide" id="b-adj">Adjust photo</button></div>
   <label class="f">Title <span class="hint">(short and big, up to 40 letters)</span><input id="b-name" maxlength="40" placeholder="e.g. Christmas cakes are here"></label>
   <label class="f">Text <span class="hint">(optional)</span><input id="b-text" maxlength="110" placeholder="e.g. Order until December 22 for pick-up on Christmas Eve"></label>
   <label class="f">The button opens<select id="b-item"></select></label>
@@ -542,9 +545,10 @@
 <!-- Crop screen: drag and zoom a cover or logo to fit the standard size -->
 <div class="modal" id="cmodal"><div class="sheet">
   <h3 id="c-title">Position your cover photo</h3>
-  <div class="crop-stage" id="c-stage"><img id="c-img" alt=""><div class="grid"></div><div class="frame"></div></div>
-  <div class="zoom"><span>&#8722;</span><input type="range" id="c-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>&#43;</span></div>
-  <p class="crop-help" id="c-help">Drag the photo to move it. Use the slider (or pinch) to zoom. Customers see exactly what is inside the frame.</p>
+  <div class="crop-stage" id="c-stage"><canvas id="c-fill" aria-hidden="true"></canvas><img id="c-img" alt=""><div class="grid"></div><div class="frame"></div></div>
+  <div class="zoom"><span>&#8722;</span><input type="range" id="c-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>&#43;</span><output id="c-pct">100%</output></div>
+  <div class="crop-btns"><button class="btn ghost sm" id="c-mid">Center</button><button class="btn ghost sm" id="c-whole">Show whole photo</button></div>
+  <p class="crop-help" id="c-help">Drag the photo to move it. Slide left to show more of it, for example when the photo is too wide. Customers see exactly what is inside the frame.</p>
   <div class="acts"><button class="btn ghost" id="c-cancel">Cancel</button><button class="btn" id="c-save">Use this photo</button></div>
 </div></div>
 
@@ -1260,7 +1264,7 @@ function openCrop(kind, src, done) {
   img.crossOrigin = "anonymous";       // needed to re-crop a photo that is already online
   img.onload = () => {
     CR.img = img; $("c-save").disabled = false;
-    requestAnimationFrame(() => { measureCrop(); CR.zoom = 1; $("c-zoom").value = 1; centerCrop(); });
+    requestAnimationFrame(() => { measureCrop(); CR.zoom = 1; $("c-zoom").min = minZoom(); showZoom(); centerCrop(); CR.fill = cropFill(); const f = $("c-fill"); f.width = CR.fill.width; f.height = CR.fill.height; f.getContext("2d").drawImage(CR.fill, 0, 0); });
   };
   img.onerror = () => { closeCrop(); toast("This photo can't be opened. Please choose a JPG or PNG photo.", true); };
   $("cmodal").classList.add("show");
@@ -1271,11 +1275,32 @@ function measureCrop() {
   CR.W = r.width; CR.H = r.height;
   CR.base = Math.max(CR.W / CR.img.naturalWidth, CR.H / CR.img.naturalHeight); // smallest size that fills the frame
 }
+// 100% fills the frame. Zooming out goes to 50%, or lower when a very wide or tall photo needs it to fit whole
+function wholeZoom() { return Math.min(CR.W / CR.img.naturalWidth, CR.H / CR.img.naturalHeight) / CR.base; }
+function minZoom() { return Math.min(0.5, Math.floor(wholeZoom() * 100) / 100); }
+function showZoom() { $("c-zoom").value = CR.zoom; $("c-pct").textContent = Math.round(CR.zoom * 100) + "%"; }
+// What shows behind a zoomed-out photo: a blurred copy of it (plain white for logos)
+function cropFill() {
+  const [w, h] = SIZE[CR.kind], c = document.createElement("canvas"); c.width = Math.round(w / 2); c.height = Math.round(h / 2);
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  if (CR.kind === "logo") return c;
+  const sw = 60, sh = Math.max(8, Math.round(60 * h / w)), t = document.createElement("canvas"); t.width = sw; t.height = sh;
+  const y = t.getContext("2d", { willReadFrequently: true }), iw = CR.img.naturalWidth, ih = CR.img.naturalHeight, k = Math.max(sw / iw, sh / ih) * 1.1;
+  y.fillStyle = "#fff"; y.fillRect(0, 0, sw, sh); y.imageSmoothingQuality = "high"; y.drawImage(CR.img, (sw - iw * k) / 2, (sh - ih * k) / 2, iw * k, ih * k);
+  const d = y.getImageData(0, 0, sw, sh), R = 4;   // blurred by hand, because some phones can't blur a canvas
+  for (let pass = 0; pass < 3; pass++) for (const [n, m, a, b] of [[sh, sw, sw, 1], [sw, sh, 1, sw]]) for (let i = 0; i < n; i++) {
+    const row = []; for (let j = 0; j < m; j++) { const o = (i * a + j * b) * 4; row.push([d.data[o], d.data[o + 1], d.data[o + 2]]); }
+    for (let j = 0; j < m; j++) { const o = (i * a + j * b) * 4; for (let q = 0; q < 3; q++) { let v = 0; for (let e = -R; e <= R; e++) v += row[Math.min(m - 1, Math.max(0, j + e))][q]; d.data[o + q] = v / (2 * R + 1); } }
+  }
+  y.putImageData(d, 0, 0); x.imageSmoothingQuality = "high"; x.drawImage(t, 0, 0, c.width, c.height);
+  return c;
+}
 function cropScale() { return CR.base * CR.zoom; }
 function clampCrop() {
   const s = cropScale(), w = CR.img.naturalWidth * s, h = CR.img.naturalHeight * s;
-  CR.x = Math.min(0, Math.max(CR.W - w, CR.x));
-  CR.y = Math.min(0, Math.max(CR.H - h, CR.y));
+  // Bigger than the frame: no empty edges. Smaller: anywhere inside the frame.
+  const keep = (v, room) => Math.min(Math.max(0, room), Math.max(Math.min(0, room), v));
+  CR.x = keep(CR.x, CR.W - w); CR.y = keep(CR.y, CR.H - h);
 }
 function drawCrop() { clampCrop(); $("c-img").style.transform = `translate(${CR.x}px,${CR.y}px) scale(${cropScale()})`; }
 function centerCrop() {
@@ -1284,10 +1309,10 @@ function centerCrop() {
 }
 // Zoom while keeping the point (px, py) of the frame in the same place
 function zoomCrop(z, px = CR.W / 2, py = CR.H / 2) {
-  z = Math.min(4, Math.max(1, z));
+  z = Math.min(4, Math.max(minZoom(), z));
   const s0 = cropScale(); CR.zoom = z; const s1 = cropScale();
   CR.x = px - (px - CR.x) * s1 / s0; CR.y = py - (py - CR.y) * s1 / s0;
-  $("c-zoom").value = z; drawCrop();
+  showZoom(); drawCrop();
 }
 function closeCrop() { $("cmodal").classList.remove("show"); CR.img = null; if (CR.done) CR.done(); CR.done = null; }
 
@@ -1318,15 +1343,18 @@ stage.addEventListener("wheel", e => {
 $("c-zoom").oninput = e => zoomCrop(Number(e.target.value));
 window.addEventListener("resize", () => {
   if (!CR.img || !$("cmodal").classList.contains("show")) return;
-  const fx = -CR.x / CR.W, fy = -CR.y / CR.H; measureCrop(); CR.x = -fx * CR.W; CR.y = -fy * CR.H; drawCrop();
+  const fx = -CR.x / CR.W, fy = -CR.y / CR.H; if (!$("c-stage").clientWidth) return; measureCrop(); CR.x = -fx * CR.W; CR.y = -fy * CR.H; drawCrop();
 });
+$("c-mid").onclick = () => { if (CR.img) centerCrop(); };
+$("c-whole").onclick = () => { if (CR.img) { CR.zoom = wholeZoom(); showZoom(); centerCrop(); } };
 $("c-cancel").onclick = closeCrop;
 $("c-save").onclick = async () => {
   const kind = CR.kind, [w, h] = SIZE[kind], s = cropScale();
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
   x.imageSmoothingQuality = "high";
-  x.drawImage(CR.img, -CR.x / s, -CR.y / s, CR.W / s, CR.H / s, 0, 0, w, h);
+  const k = w / CR.W; if (CR.fill) x.drawImage(CR.fill, 0, 0, w, h);
+  x.drawImage(CR.img, CR.x * k, CR.y * k, CR.img.naturalWidth * s * k, CR.img.naturalHeight * s * k);
   const btn = $("c-save"); btn.disabled = true; btn.textContent = "Saving…";
   try {
     const blob = await canvasToJpeg(c);
@@ -1427,15 +1455,19 @@ function openBanner(i) {
 function showBannerPhoto(url) {
   $("b-photo").innerHTML = url ? `<img src="${url}" alt="">` : "Tap to add a photo";
   $("b-photo-btn").textContent = url ? "Change photo" : "Choose photo";
+  $("b-adj").classList.toggle("hide", !url);
 }
 function bannerPhoto(blob) {   // called by the crop screen
   if (!BN) return; if (BN.url) URL.revokeObjectURL(BN.url);
-  BN.blob = blob; BN.url = URL.createObjectURL(blob); $("b-msg").textContent = ""; showBannerPhoto(BN.url);
+  BN.file = CR.file || BN.file; CR.file = null; BN.blob = blob; BN.url = URL.createObjectURL(blob); $("b-msg").textContent = ""; showBannerPhoto(BN.url);
 }
 function closeBanner() { $("bmodal").classList.remove("show"); if (BN && BN.url) URL.revokeObjectURL(BN.url); BN = null; }
 $("bn-add").onclick = () => openBanner(-1);
 $("b-cancel").onclick = closeBanner;
-$("b-photo").onclick = $("b-photo-btn").onclick = () => pickFile(file => { const url = URL.createObjectURL(file); openCrop("banner", url, () => URL.revokeObjectURL(url)); });
+$("b-photo").onclick = $("b-photo-btn").onclick = () => pickFile(file => cropBanner(file));
+// "Adjust photo" opens the photo as it was chosen; for a saved banner, the saved picture
+function cropBanner(file) { const url = URL.createObjectURL(file); CR.file = file; openCrop("banner", url, () => URL.revokeObjectURL(url)); }
+$("b-adj").onclick = () => BN.file ? cropBanner(BN.file) : openCrop("banner", K.photoUrl(BN.old.photo) + "?t=" + Date.now());
 $("bn-list").onclick = async e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.bed) return openBanner(Number(b.dataset.bed));
