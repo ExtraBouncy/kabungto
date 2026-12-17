@@ -192,6 +192,9 @@
   .chk.done .dot{background:var(--green);border-color:var(--green)}
   .chk.done span{color:var(--muted);text-decoration:line-through}
   .chk button{margin-left:auto}
+  .dr{border-top:1px solid var(--line);padding:14px 0 2px}.dr .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+  .dr .days{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.dr .days label{position:relative}.dr .days input{position:absolute;opacity:0}.dr .days span{display:grid;place-items:center;min-width:48px;height:40px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+  .dr .days input:checked+span{background:var(--green);border-color:var(--green);color:#fff}.dr .days input:focus-visible+span{outline:3px solid var(--green);outline-offset:2px}
   .svc{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 14px;font-size:14px}
   .svc label{display:inline-flex;align-items:center;gap:7px;font-weight:500}
   .svc input{width:18px;height:18px;accent-color:var(--green)}
@@ -346,6 +349,11 @@
           <div id="checklist"></div>
         </div>
       </div>
+      <div class="card hide" id="dt-card">
+        <h2>Doctors today <span class="pill" id="dt-day"></span></h2>
+        <p class="muted">Turn a doctor off when they can't come today. Your page shows "Not in today" right away, and it goes back to normal tomorrow.</p>
+        <div id="dt-list"></div>
+      </div>
       <div class="card">
         <h2>Quick actions</h2>
         <div class="qa">
@@ -418,7 +426,16 @@
         <div class="svc" id="pd-svc"></div>
         <div class="hide" id="pd-promises"><div style="font-size:13px;font-weight:600">Our promise <span class="hint">(up to 3 short lines on the paper stub beside your cover photo; only write what you really do)</span></div>
           <div style="margin-top:8px"><label class="f"><input data-promise="0" maxlength="32" placeholder="e.g. Free check-up" aria-label="Promise 1"></label><label class="f"><input data-promise="1" maxlength="32" placeholder="e.g. Price before any work" aria-label="Promise 2"></label><label class="f"><input data-promise="2" maxlength="32" placeholder="e.g. Old parts returned to you" aria-label="Promise 3"></label></div></div>
+        <div class="hide" id="pd-clinic">
+          <label class="f">What to bring and do <span class="hint">(one per line, up to 6)</span><textarea data-lines="prepare" data-max="6" placeholder="Bring a valid ID, and your PhilHealth or HMO card."></textarea></label>
+          <label class="f">Cards you accept <span class="hint">(one per line)</span><textarea data-lines="hmo" data-max="30" placeholder="PhilHealth"></textarea></label>
+          <label class="f">Not available in your clinic <span class="hint">(one per line, saves patients a trip)</span><textarea data-lines="not_offered" data-max="12" placeholder="X-ray"></textarea></label></div>
         <label class="f">Hours note <span class="hint">(e.g. Last cooking at 8 PM. When the ulam runs out, we close.)</span><input id="pd-hnote" maxlength="160"></label>
+      </div>
+      <div class="card hide" id="dr-card">
+        <h2>Doctors <button class="btn sm" type="button" id="dr-add">&#43; Add doctor</button></h2>
+        <p class="muted" style="margin-bottom:12px">Only add doctors who agreed to be on your page. Up to 12.</p>
+        <div id="dr-list"></div>
       </div>
       <div class="card">
         <h2>Page colors</h2>
@@ -772,6 +789,7 @@ function renderHead() {
 }
 
 function renderHome() {
+  renderDoctorsToday();
   const g = photosOf("gallery").length;
   $("st-items").innerHTML = items.length + (itemLimit() != null ? ` <small>/ ${itemLimit()}</small>` : "");
   $("st-items").nextElementSibling.textContent = isTindahan() ? "Products" : "Menu items";
@@ -805,7 +823,7 @@ function renderStyleAndChecklist() {
   const t = curTemplate();
   $("style-name").textContent = t.name;
   $("style-desc").textContent = t.description || "";
-  $("style-ico").innerHTML = t.code === "talyer" ? "&#128295;" : t.code === "panaderya" ? "&#129360;" : t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
+  $("style-ico").innerHTML = t.code === "klinika" ? "&#129658;" : t.code === "talyer" ? "&#128295;" : t.code === "panaderya" ? "&#129360;" : t.code === "karinderya" ? "&#127860;" : t.code === "tindahan" ? "&#127978;" : "&#128196;";
   document.querySelector('.qa [data-go="menu"]:not([data-add])').innerHTML = t.code === "tindahan" ? "<i>&#9745;</i>Stock" : "<i>&#9744;</i>Sold out";
   document.querySelector('.qa [data-add]').innerHTML = t.code === "tindahan" ? "<i>&#43;</i>Add product" : "<i>&#43;</i>Add item";
   const withPhoto = items.filter(i => i.photo_path).length;
@@ -814,12 +832,12 @@ function renderStyleAndChecklist() {
     ["Add your logo", photosOf("logo").length > 0, "photos"],
     ["Add a cover photo", photosOf("cover").length > 0, "photos"],
     ["Add your phone or Messenger link", !!(S.phone || S.messenger_url), "info"],
-    t.code === "tindahan" ? ["Add at least 10 products", items.length >= 10, "menu"] : [t.code === "talyer" ? "Add at least 3 services" : "Add at least 3 menu items", items.length >= 3, "menu"],
-    t.code === "tindahan" ? ["Sort products into shelves", groups.length >= 2, "menu"] : ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
+    t.code === "tindahan" ? ["Add at least 10 products", items.length >= 10, "menu"] : [t.code === "talyer" || t.code === "klinika" ? "Add at least 3 services" : "Add at least 3 menu items", items.length >= 3, "menu"],
+    t.code === "tindahan" ? ["Sort products into shelves", groups.length >= 2, "menu"] : t.code === "klinika" ? ["Add your doctors and their days", ((S.page || {}).doctors || []).length > 0, "info"] : ["Add photos to 3 of your items", withPhoto >= 3, "menu"],
     ["Set your opening hours", openDays > 0, "info"],
     ["Write a short About us", !!S.about, "info"]
   ];
-  if (["karinderya", "panaderya", "talyer"].includes(t.code)) list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
+  if (["karinderya", "panaderya", "talyer", "klinika"].includes(t.code)) list.splice(1, 0, ["Write your big headline", !!(S.page && S.page.headline), "info"]);
   const done = list.filter(x => x[1]).length, pct = Math.round(done / list.length * 100);
   $("chk-pct").textContent = `${done} of ${list.length}`;
   $("chk-bar").style.width = pct + "%";
@@ -1087,8 +1105,13 @@ function renderPageDetails() {
     $(id).value = D.page[k] || "";
     $(id).oninput = () => { D.page[k] = k === "since" ? $(id).value.replace(/\D/g, "").slice(0, 4) : $(id).value; if (k === "since") $(id).value = D.page.since; setDirty(true); };
   });
+  const clinic = code === "klinika"; $("pd-clinic").classList.toggle("hide", !clinic); $("dr-card").classList.toggle("hide", !clinic); if (clinic) renderDoctors();
+  document.querySelectorAll("[data-lines]").forEach(x => {
+    const v = D.page[x.dataset.lines]; x.value = (Array.isArray(v) ? v : []).join("\n");
+    x.oninput = () => { D.page[x.dataset.lines] = x.value.split("\n").slice(0, 60); setDirty(true); };
+  });
   const repair = code === "talyer";   // repair shops have their own service choices and the promise lines
-  const svc = repair ? [["walk_in", "Walk-ins welcome"], ["home_service", "Home service"], ["unit_pickup", "Pick up the unit"]] : [["dine_in", "Dine-in"], ["take_out", "Take-out"], ["delivery", "Delivery"]];
+  const svc = clinic ? [["walk_in", "Walk-ins welcome"], ["lab_on_site", "Laboratory on site"], ["philhealth", "PhilHealth"], ["hmo", "HMO cards"], ["telemedicine", "Online consultation"]] : repair ? [["walk_in", "Walk-ins welcome"], ["home_service", "Home service"], ["unit_pickup", "Pick up the unit"]] : [["dine_in", "Dine-in"], ["take_out", "Take-out"], ["delivery", "Delivery"]];
   $("pd-svc").innerHTML = svc.map(x => `<label><input type="checkbox" data-svc="${x[0]}">${x[1]}</label>`).join("");
   $("pd-promises").classList.toggle("hide", !repair);
   document.querySelectorAll("[data-promise]").forEach(x => {
@@ -1103,10 +1126,46 @@ function renderPageDetails() {
     };
   });
 }
+/* ---------- clinics: stores.page.doctors [{ name, specialty, days [0-6], from, to, out "YYYY-MM-DD" }] ---------- */
+const todayYmd = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+function renderDoctors() {
+  const l = D.page.doctors = (Array.isArray(D.page.doctors) ? D.page.doctors : []).map(d => ({ ...d, days: (d.days || []).slice() }));
+  $("dr-add").classList.toggle("hide", l.length >= 12);
+  $("dr-list").innerHTML = l.map((d, i) => `<div class="dr"><div class="top"><b>Doctor ${i + 1}</b><button class="btn ghost sm" type="button" data-drdel="${i}">Remove</button></div>
+    <div class="grid2"><label class="f">Name<input data-dr="${i}" data-k="name" maxlength="60" value="${esc(d.name || "")}" placeholder="e.g. Dra. Maria Santos"></label>
+    <label class="f">Specialty<input data-dr="${i}" data-k="specialty" maxlength="60" value="${esc(d.specialty || "")}" placeholder="e.g. Family medicine"></label></div>
+    <div style="font-size:13px;font-weight:600">Clinic days <span class="hint">(none = by appointment)</span></div>
+    <div class="days">${DAY_ORDER.map(x => `<label><input type="checkbox" data-dr="${i}" data-day="${x}" ${d.days.includes(x) ? "checked" : ""}><span>${K.DAYS[x].slice(0, 3)}</span></label>`).join("")}</div>
+    <div class="grid2"><label class="f">From<input type="time" data-dr="${i}" data-k="from" value="${esc(d.from || "")}"></label><label class="f">To<input type="time" data-dr="${i}" data-k="to" value="${esc(d.to || "")}"></label></div></div>`).join("") || `<p class="muted">No doctors yet. Your page hides this part until you add one.</p>`;
+  $("dr-list").querySelectorAll("[data-k]").forEach(x => x.oninput = () => { D.page.doctors[x.dataset.dr][x.dataset.k] = x.value; setDirty(true); });
+  $("dr-list").querySelectorAll("[data-day]").forEach(x => x.onchange = () => { const d = D.page.doctors[x.dataset.dr], n = Number(x.dataset.day); d.days = d.days.filter(y => y !== n).concat(x.checked ? [n] : []).sort(); setDirty(true); });
+  $("dr-list").querySelectorAll("[data-drdel]").forEach(b => b.onclick = () => { const d = D.page.doctors[b.dataset.drdel]; if (d.name && !confirm(`Remove ${d.name}?`)) return; D.page.doctors.splice(b.dataset.drdel, 1); renderDoctors(); setDirty(true); });
+}
+$("dr-add").onclick = () => { D.page.doctors = (D.page.doctors || []).concat({ name: "", specialty: "", days: [], from: "", to: "" }); renderDoctors(); setDirty(true); $("dr-list").querySelector(".dr:last-child input").focus(); };
+// Home tab: switch for the doctors who have clinic today, saved right away (reads the page again first, like the banners)
+function renderDoctorsToday() {
+  const on = curTemplate().code === "klinika", l = on && Array.isArray((S.page || {}).doctors) ? S.page.doctors : [], day = new Date().getDay(), now = l.filter(d => (d.days || []).includes(day));
+  $("dt-card").classList.toggle("hide", !on || !l.length); if (!on || !l.length) return;
+  $("dt-day").textContent = K.DAYS[day];
+  $("dt-list").innerHTML = now.map(d => { const out = d.out === todayYmd(); return `<div class="tg"><div style="flex:1;min-width:0"><b>${esc(d.name)}</b> <span class="muted">${out ? "Not in today" : d.from && d.to ? `${K.fmtTime(d.from)} – ${K.fmtTime(d.to)}` : "In today"}</span></div>
+    <label class="sw"><input type="checkbox" data-dt="${esc(d.name)}" aria-label="${esc(d.name)} is in today" ${out ? "" : "checked"}><span></span></label></div>`; }).join("") || `<p class="muted" style="margin-top:8px">No doctor has clinic today.</p>`;
+  $("dt-list").querySelectorAll("[data-dt]").forEach(x => x.onchange = async () => {
+    const name = x.dataset.dt, out = !x.checked, set = d => { if (d.name !== name) return d; const n = { ...d }; if (out) n.out = todayYmd(); else delete n.out; return n; };
+    x.disabled = true;
+    try {
+      const [row] = await q(sb.from("stores").select("page").eq("id", S.id)), page = Object.assign({}, row.page || {});
+      page.doctors = (Array.isArray(page.doctors) ? page.doctors : []).map(set);
+      const [saved] = await q(sb.from("stores").update({ page }).eq("id", S.id).select());
+      S.page = saved.page; if (Array.isArray(D.page.doctors)) D.page.doctors = D.page.doctors.map(set);
+      toast(out ? `${name}: not in today` : `${name} is in today`);
+    } catch (e) { fail(e); }
+    renderDoctorsToday();
+  });
+}
 function renderColors() {
   // 3-color palettes (from the palettes table)
   $("pals").innerHTML = palettes.map(p => `<button type="button" class="pal ${D.page.palette === p.code ? "on" : ""}" data-pal="${esc(p.code)}">
-      <span class="sw3"><i style="background:${p.main}"></i><i style="background:${p.soft}"></i><i style="background:${p.accent}"></i></span>
+      <span class="sw3">${(Array.isArray(p.bands) ? p.bands : [p.main, p.soft, p.accent]).map(c => `<i style="background:${c}"></i>`).join("")}</span>
       <b>${esc(p.name)}</b><small>${D.page.palette === p.code ? "Chosen" : "Tap to use"}</small></button>`).join("");
   $("pals").querySelectorAll("[data-pal]").forEach(b => b.onclick = () => {
     const p = palettes.find(x => x.code === b.dataset.pal);
@@ -1159,6 +1218,12 @@ $("save").onclick = async () => {
     const h = D.hours[d];
     if (h && (!h[0] || !h[1] || h[1] <= h[0])) { go("info"); return toast(`${K.DAYS[d]}: closing time must be later than opening time.`, true); }
   }
+  const drs = (D.page.doctors || []).map(d => ({ ...d, name: String(d.name || "").trim(), specialty: String(d.specialty || "").trim() }));
+  for (const d of drs) {
+    if (!d.name && (d.specialty || d.days.length)) { go("info"); return toast("Please write the doctor's name.", true); }
+    if (d.from && d.to && d.to <= d.from) { go("info"); return toast(`${d.name}: the "To" time must be later than the "From" time.`, true); }
+  }
+  if (new Set(drs.filter(d => d.name).map(d => d.name)).size < drs.filter(d => d.name).length) { go("info"); return toast("Two doctors have the same name.", true); }
   const cat = cats.find(c => c.id === D.category_id);
   const upd = {
     name: D.name.trim(), tagline: D.tagline.trim() || null, category_id: D.category_id || null,
@@ -1177,7 +1242,10 @@ $("save").onclick = async () => {
   if (pg.since && (Number(pg.since) < 1900 || Number(pg.since) > new Date().getFullYear())) { go("info"); return toast("Please enter a real year for \"Since\".", true); }
   upd.page = JSON.parse(JSON.stringify(Object.assign({}, S.page || {}, {
     headline: clean(pg.headline), since: clean(pg.since), closing: clean(pg.closing), hours_note: clean(pg.hours_note),
-    services: pg.services.length ? pg.services : undefined, promises: (pg.promises || []).some(clean) ? pg.promises.map(clean).filter(Boolean).slice(0, 3) : undefined, palette: clean(pg.palette),
+    services: pg.services.length ? pg.services : undefined, promises: (pg.promises || []).some(clean) ? pg.promises.map(clean).filter(Boolean).slice(0, 3) : undefined,
+    doctors: drs.filter(d => d.name).length ? drs.filter(d => d.name).map(d => ({ name: d.name, specialty: d.specialty || undefined, days: d.days, from: d.from || undefined, to: d.to || undefined, photo: d.photo, out: d.out >= todayYmd() ? d.out : undefined })) : undefined,
+    ...Object.fromEntries([["prepare", 6], ["hmo", 30], ["not_offered", 12]].map(([k, n]) => { const l = (Array.isArray(pg[k]) ? pg[k] : []).map(clean).filter(Boolean).slice(0, n); return [k, l.length ? l : undefined]; })),
+    palette: clean(pg.palette),
     facebook: social(pg.facebook, "https://facebook.com/"), instagram: social(pg.instagram, "https://instagram.com/"),
     tiktok: social(pg.tiktok, "https://www.tiktok.com/"), email: clean(pg.email) })));
   const hours = DAY_ORDER.map(d => ({ store_id: S.id, day: d,

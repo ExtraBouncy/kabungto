@@ -226,7 +226,7 @@ async function load() {
     K.get("items", `select=*&store_id=eq.${s.id}&order=sort`),
     K.get("store_photos", `select=*&store_id=eq.${s.id}&order=sort`),
     K.get("app_settings", "select=key,value").catch(() => []),
-    K.get("palettes", "select=code,name,main,soft,accent&is_active=eq.true").catch(() => [])
+    K.get("palettes", "select=code,name,main,soft,accent,bands&is_active=eq.true").catch(() => [])
   ]);
   const cat = cats[0], type = types[0] || {}, plan = plans[0] || {};
   const fullPage = s.is_live && plan.has_page;
@@ -355,7 +355,7 @@ function done() { $("loading").remove(); }
 
 // Load a page template's files: css/template-<code>.css and js/template-<code>.js
 // A design can be built on another one: panaderya (bakeries) uses karinderya's order list and checkout
-const BUILT_ON = { panaderya: "karinderya", talyer: "panaderya" };
+const BUILT_ON = { panaderya: "karinderya", talyer: "panaderya", klinika: "talyer" };
 async function loadTemplate(code) {
   if (BUILT_ON[code]) await loadTemplate(BUILT_ON[code]);
   const v = KABUNGTO.version;

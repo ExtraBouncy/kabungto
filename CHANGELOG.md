@@ -10,6 +10,13 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.34.0 — 2026-12-17 · Clinic page (Klinika)
+- **New page design for Clinic, Dental and Laboratory**, built on the repair page: "Doctors today" IN / OUT board, our doctors with clinic days and hours, services and fees that open when tapped, online consultation, what to bring, cards accepted, "Not available here", and an emergency line (911).
+- **Ask for an appointment:** service, doctor, preferred day and time. Warns when the clinic is closed or the doctor isn't in. It never asks for symptoms or other health details. The online button is a placeholder until online requests are ready.
+- **Two new color presets:** Klinika (white header, with yellow, green and blue bands in the footer) and Teal.
+- **Store dashboard for clinics:** Doctors (name, specialty, days, hours), a "Doctors today" switch on the Home tab, and lists for what to bring, cards accepted and what isn't available.
+- Database: migration 27 (template klinika; palettes klinika and teal; new column palettes.bands).
+
 ## v0.33.0 — 2026-12-17 · Repair shop page (Talyer) and the same fonts on every store page
 - **New page design for "Repair & Services"** (phones, laptops, appliances, motorcycles), built on the bakery page: one fixed banner, "What needs fixing?", most requested repairs, services with time, warranty and a fixed or "from" price, How it works, We also offer, Our work, Location.
 - **Ask for a price instead of an order:** customers pick services or just describe the problem, add the brand and model, and choose to bring it, ask for home service or have it picked up. Sent by Messenger, text, call or copy; the online button is a placeholder until online orders.

@@ -22,6 +22,7 @@
     wallet: w => svg("M4 7h15a1 1 0 0 1 1 1v11H5a1 1 0 0 1-1-1zM4 7l11-3v3M20 12h-4a1.5 1.5 0 0 0 0 3h4", w), plate: w => svg("M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", w),
     arrow: w => svg("M4 12h15M13 6l6 6-6 6", w), back: w => svg("M15 6l-6 6 6 6", w), menu: w => svg("M4 7h16M4 12h16M4 17h16", w), check: w => svg("M5 12.5l4.5 4.5L19 7.5", w),
     trash: w => svg("M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", w), copy: w => svg("M8 8h12v12H8zM16 8V4H4v12h4", w), sms: w => svg("M4 4h16v12H8l-4 4z", w), mail: w => svg("M4 6h16v12H4zM4 7l8 6 8-6", w),
+    heart: w => svg("M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.200 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z", w), flask: w => svg("M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9", w), video: w => svg("M4 7h11v10H4zM15 11l5-3v8l-5-3", w), card: w => svg("M3 6h18v12H3zM3 10h18M7 15h4", w), cal: w => svg("M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", w), alert: w => svg("M12 4l9 16H3zM12 10v4M12 17v.010", w), x: w => svg("M6 6l12 12M18 6L6 18", w),
     tool: w => svg("M15 6.5a4.5 4.5 0 0 0-5.8 5.6L4 17.300a1.900 1.900 0 0 0 2.700 2.700l5.200-5.200A4.500 4.500 0 0 0 17.500 9l-2.700 2.700-2.500-.5-.5-2.500z", w), home: w => svg("M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6", w), shield: w => svg("M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4", w), tag: w => svg("M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01", w),
     msg: (w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.5 5.5 3.8 7.2V22l3.5-1.9c.9.3 1.8.4 2.7.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4l-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z" fill="currentColor"/></svg>`
   };
@@ -62,7 +63,7 @@
     const esc = K.esc, P = s.page || {}, show = s.show_sections || {}, name = s.name || "";
     const L = ctx.look || {}, W = Object.assign({ browse: "Order now", empty: "Nothing here yet. Add a dish from the menu and it shows up right here.", emptyBig: "Pick a dish from the menu and it will be waiting here.",
       checkout: "Almost on the table", notes: "Notes for the kitchen (optional)", notesHint: "Extra rice, less spicy, no onions",
-      box: "Your order", view: "View order", back: "Back to the menu", foot: "Order now", visit: "Visit and order" }, L.words), ask = !!L.ask;
+      box: "Your order", view: "View order", back: "Back to the menu", foot: "Order now", visit: "Visit and order", noPrice: "Ask for a price", go: "Ask for a price", goEmpty: "Describe the problem", sendTo: "the shop", nameLabel: "Your name" }, L.words), ask = !!L.ask;
     const ph = k => photos.filter(p => p.kind === k), url = p => K.photoUrl(p.path);
     const cover = ph("cover")[0], logo = ph("logo")[0];
     const gallery = show.gallery === false ? [] : ph("gallery"), boards = show.menu_boards === false ? [] : ph("menu_board");
@@ -102,7 +103,7 @@
 
     const thumb = i => i.photo_path ? `<img src="${K.photoUrl(i.photo_path)}" alt="" loading="lazy">` : `<span class="kd-ph">${initial(i.name)}</span>`;
     const qty = i => `<div class="kd-qty"><button type="button" data-dec="${i.id}" aria-label="One less ${esc(i.name)}">&minus;</button><b>${tray[i.id]}</b><button type="button" data-inc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></div>`;
-    const cost = i => i.price == null ? "Ask for a price" : `${(i.extra || {}).from ? "from " : ""}${K.peso(i.price)}`;
+    const cost = i => i.price == null ? W.noPrice : `${(i.extra || {}).from ? "from " : ""}${K.peso(i.price)}`;
     const pick = i => soldOut(i) ? `<span class="kd-sold">Not available</span>` : `<button class="kd-add ${tray[i.id] ? "on" : "line"}" type="button" data-${tray[i.id] ? "dec" : "inc"}="${i.id}" aria-pressed="${!!tray[i.id]}" aria-label="${esc(i.name)}: ${tray[i.id] ? "remove from" : "add to"} your request">${tray[i.id] ? I.check(16) + "Added" : "Add"}</button>`;
     const action = i => ask ? pick(i) : soldOut(i) ? `<span class="kd-sold">Sold out</span>`
       : i.price == null ? (msgUrl || tel ? `<a class="kd-add line" href="${esc(msgUrl || tel)}">Ask price</a>` : "")
@@ -116,7 +117,7 @@
     const trayRows = () => lines().map(l => `<li><span class="th">${thumb(l.i)}</span><div class="nm"><b>${esc(l.i.name)}</b>${qty(l.i)}</div><span class="tt">${K.peso(l.t)}</span></li>`).join("");
     const askRows = () => lines().map(l => `<li><span class="th">${thumb(l.i)}</span><div class="nm"><b>${esc(l.i.name)}</b><small>${cost(l.i)}</small></div><button type="button" class="rm" data-dec="${l.i.id}" aria-label="Remove ${esc(l.i.name)}">${I.trash(18)}</button></li>`).join("");
     const askHtml = () => `${lines().length ? `<ul class="kd-tray">${askRows()}</ul>` : `<div class="kd-none"><span>${(I[L.icon] || I.bag)(22)}</span><p>${esc(W.empty)}</p></div>`}
-         <a class="kd-btn main wide" href="#checkout">${lines().length ? "Ask for a price" : "Describe the problem"}</a>`;
+         <a class="kd-btn main wide" href="#checkout">${esc(lines().length ? W.go : W.goEmpty)}</a>`;
     const trayHtml = () => ask ? askHtml() : lines().length
       ? `<ul class="kd-tray">${trayRows()}</ul><div class="kd-sum"><span>Subtotal</span><b>${K.peso(total())}</b></div>
          <a class="kd-btn main wide" href="#checkout">Checkout &middot; ${K.peso(total())}</a>`
@@ -169,8 +170,9 @@
       ${gallery.length ? `<div class="kd-gal">${gallery.map((p, n) => `<button type="button" data-view="gallery" data-i="${n}" aria-label="View photo"><img src="${url(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     </div></section>` : ""}`;
     // What a look (e.g. template-panaderya.js) can use to draw its own store page
-    const api = { s, P, town, cat, items, secs, gallery, boards, cover, logo, about, name, headline, lead, place, fullAddr, mapUrl, tel, msgUrl, delivers, facts, fact, rows, today, show, I, esc, url,
+    const api = { s, P, town, cat, items, secs, gallery, boards, cover, logo, about, name, headline, lead, place, fullAddr, mapUrl, tel, msgUrl, delivers, facts, fact, rows, hours, today, show, I, esc, url,
       thumb, action, cost, tag, soldOut, available, leadOf, aheadText, panel };
+    const bands = ctx.palette && Array.isArray(ctx.palette.bands) && ctx.palette.bands.length === 3 ? ctx.palette.bands : null;
     const html = `<div class="kd ${L.cls || ""}" id="kd">
   <div class="kd-strip"><div class="kd-wrap">
     <a href="index.html#/search?town=${encodeURIComponent(town.slug)}" class="bk">${I.back(14)}Back to Stores</a>
@@ -193,11 +195,11 @@ ${L.main ? L.main(api) : storeHtml()}
     <div data-empty class="kd-blank"><span>${I.bag(26)}</span><h1>Your order is empty</h1><p>${esc(W.emptyBig)}</p><a class="kd-btn main" href="#menu">See the menu</a></div>
     <div data-full><h1>${esc(W.checkout)}</h1>
       <form class="kd-form" id="kd-form" autocomplete="on"><div class="fl">
-        ${ask ? `<h2>What needs fixing?</h2><label>Brand and model<input id="kd-unit" maxlength="80" placeholder="${esc(W.unitHint)}"></label><label>${esc(W.notes)}<textarea id="kd-notes" rows="4" maxlength="400" placeholder="${esc(W.notesHint)}"></textarea></label>` : ""}
+        ${L.form ? L.form(api) : `${ask ? `<h2>What needs fixing?</h2><label>Brand and model<input id="kd-unit" maxlength="80" placeholder="${esc(W.unitHint)}"></label><label>${esc(W.notes)}<textarea id="kd-notes" rows="4" maxlength="400" placeholder="${esc(W.notesHint)}"></textarea></label>` : ""}
         <h2>${ask ? "How will the shop see it?" : "How do you want to get it?"}</h2>
-        <div class="kd-pick ${ways.length < 2 ? "one" : ways.length > 2 ? "three" : ""}">${ways.map((w, n) => `<label><input type="radio" name="way" value="${esc(w[0])}" ${n ? "" : "checked"}><span><b>${esc(w[0])}</b><small>${esc(w[1])}</small></span></label>`).join("")}</div>
+        <div class="kd-pick ${ways.length < 2 ? "one" : ways.length > 2 ? "three" : ""}">${ways.map((w, n) => `<label><input type="radio" name="way" value="${esc(w[0])}" ${n ? "" : "checked"}><span><b>${esc(w[0])}</b><small>${esc(w[1])}</small></span></label>`).join("")}</div>`}
         <h2>Your details</h2>
-        <div class="two"><label>Your name<input id="kd-name" name="name" maxlength="60" autocomplete="name" placeholder="Juan Dela Cruz"></label>
+        <div class="two"><label>${esc(W.nameLabel)}<input id="kd-name" name="name" maxlength="60" autocomplete="name" placeholder="Juan Dela Cruz"></label>
           <label>Mobile number<input id="kd-phone" name="tel" type="tel" maxlength="20" autocomplete="tel" placeholder="09XX XXX XXXX"></label></div>
         <div id="kd-addr" hidden><label>${ask ? "Your address" : "Delivery address"}<input id="kd-address" maxlength="160" autocomplete="street-address" placeholder="House number, street, barangay"></label>
           <label>Landmark<input id="kd-mark" maxlength="120" placeholder="Near the church, blue gate"></label></div>
@@ -209,7 +211,7 @@ ${L.main ? L.main(api) : storeHtml()}
       <aside class="kd-panel"><div class="hd"><h2>${esc(W.box)}</h2><small data-items></small></div><ul class="kd-tray" data-lines></ul>
         ${ask ? `<p class="kd-calm">${esc(W.calm)}</p>` : `<div class="kd-sum"><span>Subtotal</span><b data-total></b></div>`}<p class="fee" id="kd-fee" hidden>${ask ? "Ask the shop if there is a fee for this." : "The delivery fee is not included yet."}</p>
         <button class="kd-btn off wide" type="button" id="kd-place" disabled>${ask ? "Online requests coming soon" : "Online ordering coming soon"}</button>
-        <p class="note">${ask ? (msgUrl || tel ? "For now, send it straight to the shop:" : "For now, please visit the shop.") : msgUrl || tel ? "For now, send your order straight to the store:" : "For now, please order at the store."}</p>
+        <p class="note">${ask ? (msgUrl || tel ? `For now, send it straight to ${esc(W.sendTo)}:` : `For now, please visit ${esc(W.sendTo)}.`) : msgUrl || tel ? "For now, send your order straight to the store:" : "For now, please order at the store."}</p>
         <div class="send">${msgUrl ? `<button class="kd-btn main" type="button" data-send="msg">${I.msg(17)}Messenger</button>` : ""}
           ${tel ? `<a class="kd-btn ${msgUrl ? "line" : "main"}" href="${tel}">${I.call(16)}Call</a><button class="kd-btn line" type="button" data-send="sms">${I.sms(16)}Text</button>` : ""}
           <button class="kd-btn line" type="button" data-send="copy">${I.copy(16)}Copy</button></div>
@@ -220,11 +222,15 @@ ${L.main ? L.main(api) : storeHtml()}
     <div class="pv">Design preview only. No order was sent.</div><span class="ok">${I.check(32)}</span><h1>Salamat! Your order is in.</h1>
     <p>Order <b>#SAMPLE</b> &middot; for pick-up</p><div class="wt">${I.clock(18)}<span>The store will contact you to confirm your order.</span></div><a class="kd-btn line" href="#menu">Back to the menu</a></div></main>
 
-  <footer class="kd-foot"><div class="kd-wrap"><div class="cols">
+${bands ? `  <footer class="kd-foot">
+    <div class="b1"><div class="kd-wrap"><div><h2>${esc(name)}</h2><p>${esc(P.closing || s.tagline || "")}</p><a class="kd-btn main" href="${ask ? "#checkout" : "#menu"}">${esc(W.foot)}</a></div></div></div>
+    <div class="b2"><div class="kd-wrap cols"><div><small>${esc(W.visit)}</small><span>${I.clock(16)}${esc(fact.t)}</span>${tel ? `<a href="${tel}">${I.call(16)}${esc(s.phone)}</a>` : ""}<a href="${mapUrl}" target="_blank" rel="noopener">${I.pin(16)}${esc(fullAddr)}</a></div>
+    ${links.length || msgUrl || P.email ? `<div><small>Follow along</small>${msgUrl ? `<a href="${esc(msgUrl)}" target="_blank" rel="noopener">${I.msg(16)}Messenger</a>` : ""}${links.map(l => `<a href="${esc(l[0])}" target="_blank" rel="noopener">${I.arrow(16)}${l[1]}</a>`).join("")}${P.email ? `<a href="mailto:${esc(P.email)}">${I.mail(16)}${esc(P.email)}</a>` : ""}</div>` : ""}</div></div>
+    <div class="b3"><div class="kd-wrap"><div class="end"><span>&copy; ${new Date().getFullYear()} ${esc(name)}</span><span>Page by <a href="index.html">${esc(site)}</a> &middot; <a href="terms.html">Terms &amp; Privacy</a></span></div></div></div></footer>` : `  <footer class="kd-foot"><div class="kd-wrap"><div class="cols">
     <div><h2>${esc(name)}</h2><p>${esc(P.closing || s.tagline || "")}</p><a class="kd-btn main" href="${ask ? "#checkout" : "#menu"}">${esc(W.foot)}</a></div>
     <div><small>${esc(W.visit)}</small><span>${I.clock(16)}${esc(fact.t)}</span>${tel ? `<a href="${tel}">${I.call(16)}${esc(s.phone)}</a>` : ""}<a href="${mapUrl}" target="_blank" rel="noopener">${I.pin(16)}${esc(fullAddr)}</a></div>
     ${links.length || msgUrl || P.email ? `<div><small>Follow along</small>${msgUrl ? `<a href="${esc(msgUrl)}" target="_blank" rel="noopener">${I.msg(16)}Messenger</a>` : ""}${links.map(l => `<a href="${esc(l[0])}" target="_blank" rel="noopener">${I.arrow(16)}${l[1]}</a>`).join("")}${P.email ? `<a href="mailto:${esc(P.email)}">${I.mail(16)}${esc(P.email)}</a>` : ""}</div>` : ""}
-  </div><div class="end"><span>&copy; ${new Date().getFullYear()} ${esc(name)}</span><span>Page by <a href="index.html">${esc(site)}</a> &middot; <a href="terms.html">Terms &amp; Privacy</a></span></div></div></footer>
+  </div><div class="end"><span>&copy; ${new Date().getFullYear()} ${esc(name)}</span><span>Page by <a href="index.html">${esc(site)}</a> &middot; <a href="terms.html">Terms &amp; Privacy</a></span></div></div></footer>`}
 
   <div class="kd-bar" id="kd-bar"><button class="kd-btn main wide" type="button">${(I[L.icon] || I.bag)(19)}<span>${esc(W.view)}</span><b ${ask ? "data-items" : "data-total"}></b></button></div>
   <div class="kd-dim" id="kd-dim"><div class="kd-sheet" role="dialog" aria-modal="true" aria-label="${esc(W.box)}"><div class="hd"><h2>${esc(W.box)}</h2><button type="button" id="kd-x" aria-label="Close">&times;</button></div><div data-tray></div></div></div>
@@ -239,6 +245,7 @@ ${L.main ? L.main(api) : storeHtml()}
     root.style.setProperty("--kd-main", pal.main);
     root.style.setProperty("--kd-soft", pal.soft || `color-mix(in srgb, ${pal.main} 5%, #FAF8F4)`);
     root.style.setProperty("--kd-tint", pal.accent || `color-mix(in srgb, ${pal.main} 18%, #FFFFFF)`);
+    if (bands) { root.classList.add("kd-tri"); bands.forEach((c, n) => root.style.setProperty(`--kd-b${n + 1}`, c)); }   // palettes with 3 bands: white header, the 3 colors in the footer
     if (isLight(pal.main)) root.style.setProperty("--kd-on", "#1A1A1A");
 
     // Date and time show only when something in the order must be ordered ahead; the times follow the store's hours
@@ -304,7 +311,7 @@ ${L.main ? L.main(api) : storeHtml()}
     $("kd-date").addEventListener("change", () => { const i = $("kd-date"); if (!i.value || i.value < i.min) i.value = i.min; times(); });
     const when = () => !$("kd-when").hidden && $("kd-date").value && `Needed on: ${asDate($("kd-date").value).toLocaleDateString("en-PH", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}${$("kd-time").value ? ", " + $("kd-time").value : ""}`;
     const val = id => $(id).value.trim() || null;
-    const orderText = () => ask ? [`Hi ${name}! I'd like to ask for a price (from your ${site} page):`, "", ...lines().map(l => `• ${l.i.name}`), lines().length && "",
+    const orderText = () => L.text ? L.text({ name, site, lines: lines(), val }) : ask ? [`Hi ${name}! I'd like to ask for a price (from your ${site} page):`, "", ...lines().map(l => `• ${l.i.name}`), lines().length && "",
       val("kd-unit") && "Unit: " + val("kd-unit"), val("kd-notes") && "Problem: " + val("kd-notes"), way(), way() !== ways[0][0] && val("kd-address") && "Address: " + val("kd-address"), way() !== ways[0][0] && val("kd-mark") && "Landmark: " + val("kd-mark"),
       val("kd-name") && "Name: " + val("kd-name"), val("kd-phone") && "Mobile: " + val("kd-phone"), "", "How much will it cost? Salamat!"].filter(x => x !== false && x != null && x !== 0).join("\n") : [`Hi ${name}! I'd like to order (from your ${site} page):`, "", ...lines().map(l => `• ${l.q} × ${l.i.name}: ${peso(l.t)}`), "", `Subtotal: ${peso(total())}`, way(), when(),
       !$("kd-writebox").hidden && val("kd-write") && "Message on the cake: " + val("kd-write"),
