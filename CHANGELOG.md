@@ -10,6 +10,9 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.32.1 — 2026-12-17 · Shorter price list on phones
+- Bakery page on phones: the name, price and Add button of items without a photo are now on one line, so the list is much shorter.
+
 ## v0.32.0 — 2026-12-17 · Zoom out on photos in the store dashboard
 - **Banner, cover and logo photos can now zoom out to 50%** (lower when a very wide or tall photo needs it), like in Edit mode. The empty space is filled with a blurred copy of the photo, or white for logos.
 - Drag the photo in any direction. New buttons: **Center** and **Show whole photo**. The zoom shows as a percentage.
