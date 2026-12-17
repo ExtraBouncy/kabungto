@@ -10,6 +10,13 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.29.0 — 2026-12-17 · Category buttons, fuller rows, shorter main page
+- **Category buttons** under the search box on a town's page: All, Food, Stores, Clinics and so on, with how many places each has. Tapping one shows everything in it at once, Featured first. Only categories with places in that town get a button.
+- **Categories with 1 or 2 places share one row**, "More in <town>". With 3 or more, a category gets its own row.
+- A category's row and "View all" now also include its Featured places, so the number is complete.
+- **Main page:** "More in <town>" and "From nearby towns" are sliding rows with View all / View less.
+- No database change.
+
 ## v0.28.0 — 2026-12-17 · Town page: sliding rows and "View all"
 - **Featured** on a town's page is now one row that slides sideways, like on the main page.
 - **Every category has its own row** (Stores, Food, Clinics, Services and so on): 3 places, the rest slides sideways. A new category gets its row by itself.

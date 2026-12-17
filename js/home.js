@@ -126,7 +126,7 @@
     return `<a href="${p.sample ? "#/sample/" + p.slug : "store.html?s=" + encodeURIComponent(p.slug)}" class="group flex flex-col overflow-hidden rounded-[1.25rem] bg-card text-left ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_34px_70px_-34px_rgba(0,0,0,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay">
       <div class="relative aspect-[4/3] overflow-hidden bg-ink/10">${photo(p.photo, p.name, "transition-transform duration-500 group-hover:scale-[1.04]")}
         <span class="absolute left-3 top-3 flex">${pill(p.group, "bg-paper/95 text-ink")}</span>
-        ${o.featured ? `<span class="absolute right-3 top-3 flex">${pill("Featured", "bg-clay text-paper")}</span>` : ""}
+        ${o.featured || (o.marked || []).includes(p) ? `<span class="absolute right-3 top-3 flex">${pill("Featured", "bg-clay text-paper")}</span>` : ""}
         ${p.hit ? `<span class="absolute bottom-3 left-3 flex">${pill((VERB[p.group] || "Offers") + " " + p.hit, "bg-clay text-paper")}</span>` : ""}</div>
       <div class="flex flex-1 flex-col p-5">
         <div class="flex items-start justify-between gap-3"><h3 class="font-display text-xl leading-tight text-ink">${esc(p.name)}</h3>${ic("arrow-up-right", "mt-1 h-4 w-4 shrink-0 text-ink/25 transition-colors group-hover:text-clay")}</div>
@@ -174,14 +174,14 @@
   const FIT = 3, ROW_MAX = 12, OPEN = "proudplaza_open_rows";
   let SHELVES = {}, opened = {}; try { opened = JSON.parse(sessionStorage.getItem(OPEN)) || {}; } catch (e) {}
   function shelf(id) {
-    const r = SHELVES[id], more = r.all && r.list.length > FIT, open = more && (opened[id] ?? r.open), H = r.level || "h2";
-    const all = cls => `<button type="button" data-shelf="${esc(id)}" aria-expanded="${open}" class="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border border-ink/20 px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${cls}">${open ? "View less" : `View all ${r.list.length}`}</button>`;
+    const r = SHELVES[id], more = r.all && r.list.length > FIT, open = r.flat || (more && (opened[id] ?? r.open)), H = r.level || "h2", dark = r.dark;
+    const all = cls => `<button type="button" data-shelf="${esc(id)}" aria-expanded="${open}" class="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${dark ? "border-paper/30 text-paper hover:bg-paper hover:text-ink" : "border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-paper"} ${cls}">${open ? "View less" : `View all ${r.list.length}`}</button>`;
     const cards = (open ? r.list : r.list.slice(0, ROW_MAX)).map(p => card(p, r)).concat(r.free || []);
     if (more && !open && r.list.length > ROW_MAX) cards.push(`<button type="button" data-shelf="${esc(id)}" class="flex w-full flex-col items-center justify-center rounded-[1.25rem] border border-ink/15 bg-card p-8 text-ink transition-colors hover:border-ink/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay"><span class="font-display text-2xl">View all ${r.list.length}</span><span class="mt-2 text-sm text-muted-foreground">${r.list.length - ROW_MAX} more in ${esc(r.title)}</span></button>`);
     return `<section data-shelf-box="${esc(id)}" class="scroll-mt-24 ${r.gap || "mt-12"}" aria-label="${esc(r.title)}">
-      <div class="flex min-h-[2.5rem] items-center justify-between gap-4"><${H} class="min-w-0 font-display ${H === "h3" ? "text-xl" : "text-2xl"} text-ink">${esc(r.title)}</${H}>
-        <div class="flex shrink-0 items-center gap-2">${more ? all("") : ""}${open ? "" : arrowPair(false)}</div></div>
-      ${open ? `<div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${cards.join("")}</div><div class="mt-6 flex justify-center">${all("")}</div>`
+      <div class="flex min-h-[2.5rem] items-center justify-between gap-4"><${H} class="min-w-0 font-display ${dark ? "text-2xl font-light text-paper sm:text-3xl" : H === "h3" ? "text-xl text-ink" : "text-2xl text-ink"}">${esc(r.title)}</${H}>
+        <div class="flex shrink-0 items-center gap-2">${more ? all("") : ""}${open ? "" : arrowPair(dark)}</div></div>
+      ${open ? `<div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${cards.join("")}</div>${more ? `<div class="mt-6 flex justify-center">${all("")}</div>` : ""}`
         : `<div data-row class="slide-row mt-2 flex snap-x gap-4 overflow-x-auto pb-4 pt-2 sm:gap-5">${cards.map(c => `<div class="${CELL}">${c}</div>`).join("")}</div>`}</section>`;
   }
   function toggleShelf(b) {
@@ -225,14 +225,14 @@
     askTown();
     if (!ready) return;
     const rows = featuredRows(town), shown = rows.flatMap(r => r.list), rest = PLACES.filter(p => !shown.includes(p));
-    const g = { local: T ? rest.filter(p => p.town === town) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] }, head = t => `<h3 class="font-display text-2xl font-light text-paper sm:text-3xl">${t}</h3>`;
+    const g = { local: T ? rest.filter(p => p.town === town) : rest, near: T ? rest.filter(p => (T.near || []).includes(p.town)) : [] };
+    const homeRow = (title, id, list) => { const k = "home|" + town + "|" + id; if (!list.length) return ""; SHELVES[k] = { title, town, list, all: true, level: "h3", dark: true, gap: "mt-14" }; return shelf(k); };
     $("f-all").hidden = !!T; $("f-town").hidden = !T; $("f-town").textContent = T ? `${T.name} first.` : "";
     const line = h => `<p class="mt-14 border-t border-paper/15 pt-6 text-paper/75">${h}</p>`;
     $("home-list").innerHTML = (failed ? line("Stores couldn't load. Please check your internet and open the page again.") : "")
       + (rows.length ? rows.map(r => slideRow(r, T)).join("") : grid([], { free: freeSpot(T, true) }))
       + (closedNote(T) ? line(closedNote(T)) : "")
-      + (T && g.local.length ? `<div class="mt-14">${head("More in " + esc(T.name))}${grid(g.local, { town })}</div>` : "")
-      + (g.near.length ? `<div class="mt-16">${head("From nearby towns")}${grid(g.near, { town })}</div>` : "");
+      + (T ? homeRow("More in " + T.name, "more", g.local) + homeRow("From nearby towns", "near", g.near) : "");
     arrows(); backdrop();
   }
   function showTowns() {
@@ -264,21 +264,42 @@
     const g = group(find(q, cat), t), n = g.feat.length + g.local.length + g.near.length;
     const spot = T && !q && !cat && g.feat.length < FEATURED_MAX ? freeSpot(T) : "";   // only when looking at a whole town
     /* Rows: Featured, then one row per category, then nearby towns. Words typed in the search or a chosen category start opened, so every match shows. */
-    SHELVES = {}; const key = [t, q, cat].join("|") + "|";
+    Object.keys(SHELVES).forEach(k => { if (!k.startsWith("home|")) delete SHELVES[k]; }); const key = [t, q, cat].join("|") + "|";
     const row = (title, r) => { if (!r.list.length && !r.free) return ""; SHELVES[key + r.id] = { title, town: t, open: !!(q || cat), ...r }; return shelf(key + r.id); };
-    const kinds = [...GROUPS, ...new Set(g.local.map(p => p.group).filter(x => !GROUPS.includes(x)))].filter(x => g.local.some(p => p.group === x));
-    const local = q || cat ? row(T ? "In " + T.name : "All towns", { id: "local", list: g.local, all: true })
-      : kinds.length ? `<div class="mt-14 border-t border-border pt-10"><h2 class="font-display text-3xl font-light text-ink">${T ? "In " + esc(T.name) : "All towns"}</h2>${kinds.map((x, i) => row(x, { id: "g-" + x, list: g.local.filter(p => p.group === x), all: true, level: "h3", gap: i ? "mt-9" : "mt-5" })).join("")}</div>` : "";
+    /* The town's own places, Featured ones last (they already have the top row). Each category with 3 or more gets a row; smaller ones share one. */
+    const own = [...g.local, ...g.feat.filter(p => !t || p.town === t)], of = x => own.filter(p => p.group === x);
+    const kinds = [...GROUPS, ...new Set(own.map(p => p.group).filter(x => !GROUPS.includes(x)))].filter(x => of(x).length);
+    const big = kinds.filter(x => of(x).length >= FIT), small = kinds.filter(x => !big.includes(x)).flatMap(of), place = T ? "In " + T.name : "All towns";
+    const local = q ? row(place, { id: "local", list: g.local, all: true })
+      : !big.length ? row(place, { id: "small", list: small, all: true, gap: "mt-14 border-t border-border pt-10" })
+      : `<div class="mt-14 border-t border-border pt-10"><h2 class="font-display text-3xl font-light text-ink">${esc(place)}</h2>${big.map((x, i) => row(x, { id: "g-" + x, list: of(x), all: true, level: "h3", gap: i ? "mt-9" : "mt-5" })).join("")}${row(T ? "More in " + T.name : "More places", { id: "small", list: small, all: true, level: "h3", gap: "mt-9" })}</div>`;
+    /* One category chosen: everything in it at once, Featured first */
+    const one = !cat ? "" : row(T ? `${cat} in ${T.name}` : cat, { id: "cat", list: [...own].sort((a, b) => g.feat.includes(b) - g.feat.includes(a)), marked: g.feat, flat: true, gap: "mt-10" })
+      + row(T ? "From nearby towns" : "", { id: "near", list: T ? [...g.near, ...g.feat.filter(p => p.town !== t)] : [], all: true, gap: "mt-14 border-t border-border pt-10" });
+    /* Category buttons: only those with places here. The number is what the button shows. */
+    const every = group(find(q, ""), t), here = [...every.local, ...every.feat.filter(p => !t || p.town === t)], names = [...GROUPS, ...new Set(here.map(p => p.group).filter(x => !GROUPS.includes(x)))].filter(x => x === cat || here.some(p => p.group === x));
+    const chip = (x, label, c) => `<a href="${href(t, q, x)}" data-cat="${esc(x)}" ${x === cat ? 'aria-current="true"' : ""} class="inline-flex min-h-[2.75rem] shrink-0 snap-start items-center gap-2 rounded-full border px-4 text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${x === cat ? "border-ink bg-ink text-paper" : "border-border bg-card text-ink hover:border-ink/50"}">${esc(label)}${c == null ? "" : `<span class="text-xs font-normal ${x === cat ? "text-paper/70" : "text-muted-foreground"}">${c}</span>`}</a>`;
+    const chips = ready && names.length > 1 ? `<nav aria-label="Categories" data-cats class="slide-row -mx-5 mt-6 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-1">${chip("", "All")}${names.map(x => chip(x, x, here.filter(p => p.group === x).length)).join("")}</nav>` : "";
     $("v-other").innerHTML = `<div class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
-      <div class="${T && !q && !cat ? "lg:grid lg:grid-cols-[1fr_1.25fr] lg:items-start lg:gap-12" : ""}"><div class="min-w-0"><p class="eyebrow text-clay">Results</p>
-      <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : cat || (T ? esc(T.name) : "Every place we know")}</h1>
+      <div class="${T && !q ? "lg:grid lg:grid-cols-[1fr_1.25fr] lg:items-start lg:gap-12" : ""}"><div class="min-w-0"><p class="eyebrow text-clay">Results</p>
+      <h1 tabindex="-1" class="mt-4 max-w-3xl break-words font-display text-[clamp(2rem,4.6vw,3.2rem)] font-light leading-[1.05] tracking-[-0.02em] text-ink outline-none">${q ? `“${esc(q)}”` : T ? esc(T.name) : esc(cat) || "Every place we know"}</h1>
       <p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground">${ic("map-pin", "h-3.5 w-3.5 shrink-0 text-clay")}<span>${ready ? `${n} ${n === 1 ? "place" : "places"}${T ? ` in ${esc(T.name)}${g.near.length ? " and nearby" : ""}` : " across all towns"}` : "Searching…"}</span></p>
-      </div>${T && !q && !cat ? hotlines(T) : ""}</div>
+      </div>${T && !q ? hotlines(T) : ""}</div>
       <div class="mt-8 rounded-[1.5rem] border border-border/70 bg-card p-2 shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]">${searchForm(t, q)}</div>
+      ${chips}
       ${closedNote(T) ? `<p class="mt-6 text-sm text-muted-foreground">${closedNote(T)}</p>` : ""}
-      ${!ready ? "" : n ? row("Featured", { id: "feat", list: g.feat, featured: true, free: spot }) + local + row("From nearby towns", { id: "near", list: g.near, all: true, gap: "mt-14 border-t border-border pt-10" })
+      ${!ready ? "" : n ? cat ? one : row("Featured", { id: "feat", list: g.feat, featured: true, free: spot }) + local + row("From nearby towns", { id: "near", list: g.near, all: true, gap: "mt-14 border-t border-border pt-10" })
         : `<div class="mt-12 rounded-[1.5rem] border border-dashed border-border bg-card/60 px-6 py-16 text-center">${ic("search-x", "mx-auto h-7 w-7 text-clay")}<h2 class="mt-5 font-display text-2xl text-ink">${failed ? "Stores couldn't load" : "Wala pa"}</h2><p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">${failed ? "Please check your internet and try again." : T ? `We couldn't find that in ${esc(T.name)} yet. Try another word, or search all towns.` : "Try another word or category."}</p><div class="mt-6 flex flex-wrap justify-center gap-2">${quick()}</div></div>`}
     </div>`;
+  }
+
+  function pickCat(a) {
+    const nav = a.closest("[data-cats]"), x = nav.scrollLeft, top = nav.getBoundingClientRect().top, h = a.getAttribute("href");
+    if (h !== location.hash) history.pushState(null, "", h);
+    showSearch(new URLSearchParams(h.split("?")[1])); arrows();
+    const now = document.querySelector("[data-cats]"); if (!now) return;
+    now.scrollLeft = x; scrollBy({ top: now.getBoundingClientRect().top - top, behavior: "instant" });
+    const on = now.querySelector("[aria-current]"); if (on) { on.focus({ preventScroll: true }); const l = on.offsetLeft - now.offsetLeft; if (l < now.scrollLeft || l + on.offsetWidth > now.scrollLeft + now.clientWidth) now.scrollLeft = l - 20; }
   }
 
   /* ---- Page of a placeholder store ---- */
@@ -345,6 +366,7 @@
   document.addEventListener("click", e => {
     if (document.documentElement.classList.contains("editing") && e.target.closest("[data-t],[data-i]")) return;
     const tn = e.target.closest("[data-town]"); if (tn && tn.dataset.town) setTown(tn.dataset.town);   // the link itself opens that town's store pages
+    const ct = e.target.closest("[data-cat]"); if (ct && ct.matches("a") && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); return pickCat(ct); }
     const sh = e.target.closest("[data-shelf]"); if (sh) return toggleShelf(sh);
     const sl = e.target.closest("[data-slide]"); if (sl) { const r = sl.closest("section").querySelector("[data-row]"); r.scrollBy({ left: sl.dataset.slide * r.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); return; }
     const pk = e.target.closest("[data-pick]"); if (pk) return pickTown(pk.dataset.pick);
