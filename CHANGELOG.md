@@ -10,6 +10,12 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.36.1 — 2026-12-18 · News as a carousel
+- **Front page news is now a big turning carousel** (like the Windows news widget): the newest Regional (the visitor's region), National and World stories take turns every 7 seconds. Back / Next buttons and dots; swipe on phones. It stops turning while the mouse is on it or after a tap, and doesn't move for visitors who turn off motion on their phone or computer.
+- Dark slides with a big faint topic icon (no photos).
+- Beside it: the newest **local** story of the visitor's town (or "Which town are you in?"), then **More news**. The tabs moved to the News page only.
+- No database change.
+
 ## v0.36.0 — 2026-12-18 · News on the front page
 - **New "News today" section right under the top of the front page**, with four tabs: Local, Regional, National, International. Local shows the visitor's town and province, Regional shows their region (Dagami = Eastern Visayas, Region 8). Each card has a topic, a short headline and summary in our own words, the source, how long ago, and opens the original story on the source's website.
 - **New page `news.html`** with every story of the week, by tab and by topic. A "News" link was added to the menu.

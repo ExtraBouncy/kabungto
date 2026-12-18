@@ -390,25 +390,18 @@
   /* ---- News today: 4 stories per tab. Local = the visitor's town and province, Regional = their region.
      Stories come from Admin → News (only published ones that haven't expired). ---- */
   const LEVELS = [["local", "Local"], ["regional", "Regional"], ["national", "National"], ["international", "International"]];
-  const NTAB = "proudplaza_news_tab", NEWS_SHOW = 4;
-  let NEWS = [], NCATS = [], newsReady = false, newsFailed = false, ntab = "local";
-  try { const v = sessionStorage.getItem(NTAB); if (LEVELS.some(l => l[0] === v)) ntab = v; } catch (e) {}
+  let NEWS = [], NCATS = [], newsReady = false, newsFailed = false;
   const ago = d => { if (!d) return ""; const m = Math.max(0, (Date.now() - new Date(d)) / 6e4); return m < 60 ? (m < 2 ? "Just now" : Math.floor(m) + "m ago") : m < 1440 ? Math.floor(m / 60) + "h ago" : Math.floor(m / 1440) + "d ago"; };
   const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
   function newsFor(level, T) {
     return NEWS.filter(n => n.level === level && (level === "local" ? T && (n.town_id ? n.town_id === T.id : n.province === T.province)
       : level === "regional" ? !T || !T.region || n.region === T.region : true));
   }
-  function newsScope(level, T) {
-    return level === "local" ? (T ? `${esc(T.name)} and ${esc(T.province)}` : "Your town")
-      : level === "regional" ? (T && T.region ? esc(T.region) : "All regions")
-      : level === "national" ? "Across the Philippines" : "Hand-picked world news";
-  }
-  function newsCard(n) {
+  function newsCard(n, pre) {
     const c = NCATS.find(x => x.code === n.category_code), url = safeUrl(n.url), tag = url ? "a" : "div";
     return `<${tag} ${url ? `href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : ""} class="group flex w-[80%] shrink-0 snap-start flex-col rounded-[1.25rem] bg-card p-5 text-left ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-34px_rgba(27,26,23,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay sm:w-auto">
       <div class="flex items-center justify-between gap-3">
-        <span class="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-clay/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-clay">${ic(c && IC[c.icon] ? c.icon : "newspaper", "h-3 w-3 shrink-0")}<span class="truncate">${esc(c ? c.name : "News")}</span></span>
+        <span class="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-clay/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-clay">${ic(c && IC[c.icon] ? c.icon : "newspaper", "h-3 w-3 shrink-0")}<span class="truncate">${pre ? esc(pre) + " · " : ""}${esc(c ? c.name : "News")}</span></span>
         <span class="shrink-0 text-xs text-muted-foreground">${ago(n.story_date || n.published_at)}</span></div>
       <div class="flex-1"><h3 class="mt-4 font-display text-[1.15rem] leading-snug text-ink">${esc(n.title)}</h3>
       ${n.summary ? `<p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">${esc(n.summary)}</p>` : ""}</div>
@@ -416,23 +409,63 @@
         <span class="min-w-0 truncate font-medium text-ink/70">${esc(n.source_name)}</span>
         ${url ? `<span class="inline-flex shrink-0 items-center gap-1 font-medium text-clay">Read${ic("external-link", "h-3.5 w-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px")}</span>` : ""}</div></${tag}>`;
   }
+  /* Big carousel: the newest regional (the visitor's region), national and world stories. Turns every 7 seconds,
+     stops while the mouse is on it or a finger touches it. Swipe on phones, Back / Next and dots everywhere. */
+  const TOP_MAX = 8, TURN = 7000;
+  const where = (n, T) => n.level === "regional" ? "Regional" + (n.region ? " · " + n.region.replace(/\s*\(.*\)$/, "") : "") : n.level === "national" ? "Philippines" : "World";
+  function slide(n, i, all, T) {
+    const c = NCATS.find(x => x.code === n.category_code), url = safeUrl(n.url), icon = c && IC[c.icon] ? c.icon : "newspaper";
+    return `<article class="relative flex min-h-[19rem] w-full shrink-0 snap-start flex-col overflow-hidden px-6 pb-4 pt-6 sm:px-8 sm:pt-8" aria-roledescription="slide" aria-label="${i + 1} of ${all}">
+      <span aria-hidden="true" class="pointer-events-none absolute -bottom-12 -right-10 text-paper/[0.07]">${ic(icon, "h-72 w-72")}</span>
+      <div class="relative flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-paper">${ic(icon, "h-3 w-3")}${esc(c ? c.name : "News")}</span>
+        <span class="text-paper/60">${esc(where(n, T))} · ${ago(n.story_date || n.published_at)}</span></div>
+      <h3 class="relative mt-6 max-w-xl font-display text-[clamp(1.6rem,3vw,2.35rem)] font-light leading-[1.1] tracking-[-0.01em]">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="outline-none after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-paper/40 hover:underline-offset-4 focus-visible:underline">${esc(n.title)}</a>` : esc(n.title)}</h3>
+      ${n.summary ? `<p class="relative mt-3 max-w-lg line-clamp-3 text-[15px] leading-relaxed text-paper/70">${esc(n.summary)}</p>` : ""}
+      <p class="relative mt-auto flex items-center gap-2 pt-6 text-xs text-paper/60"><span class="truncate font-medium text-paper/80">${esc(n.source_name)}</span>${url ? `<span class="inline-flex shrink-0 items-center gap-1 text-[#e9b49b]">Read${ic("external-link", "h-3.5 w-3.5")}</span>` : ""}</p></article>`;
+  }
+  function carousel(list, T) {
+    if (!list.length) return `<div class="flex min-h-[19rem] flex-col justify-end rounded-[1.5rem] bg-ink p-8 text-paper sm:col-span-2"><p class="font-display text-2xl font-light">No top stories yet today.</p><p class="mt-2 text-sm text-paper/60">Check back later.</p></div>`;
+    const btn = (d, icon, name) => `<button type="button" data-nslide="${d}" aria-label="${name}" class="grid h-9 w-9 place-items-center rounded-full border border-paper/25 text-paper transition-colors hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper">${ic(icon, "h-4 w-4")}</button>`;
+    return `<div data-ncar class="relative flex flex-col overflow-hidden rounded-[1.5rem] bg-ink text-paper shadow-[0_40px_80px_-50px_rgba(27,26,23,0.7)] sm:col-span-2" role="region" aria-roledescription="carousel" aria-label="Top stories">
+      <div data-ntrack class="slide-row flex flex-1 snap-x snap-mandatory overflow-x-auto" aria-live="off">${list.map((n, i) => slide(n, i, list.length, T)).join("")}</div>
+      ${list.length > 1 ? `<div class="flex items-center justify-between gap-4 px-6 pb-6 sm:px-8"><div class="flex flex-wrap gap-1.5">${list.map((n, i) => `<button type="button" data-ndot="${i}" aria-label="Story ${i + 1}" class="h-1.5 rounded-full transition-all ${i ? "w-3 bg-paper/30" : "w-7 bg-paper"}"></button>`).join("")}</div>
+        <div class="flex shrink-0 gap-2">${btn(-1, "arrow-left", "Back")}${btn(1, "arrow-right", "Next")}</div></div>` : ""}</div>`;
+  }
+  let carTimer = 0, carHold = 0;
+  function carIndex(tr) { return Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); }
+  function carGo(i, smooth) {
+    const tr = document.querySelector("[data-ntrack]"); if (!tr) return; const n = tr.children.length; i = (i + n) % n;
+    tr.scrollTo({ left: i * tr.clientWidth, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" });
+  }
+  function carDots() {
+    const tr = document.querySelector("[data-ntrack]"); if (!tr) return; const i = carIndex(tr);
+    document.querySelectorAll("[data-ndot]").forEach((d, k) => { d.className = `h-1.5 rounded-full transition-all ${k === i ? "w-7 bg-paper" : "w-3 bg-paper/30 hover:bg-paper/60"}`; d.setAttribute("aria-current", k === i); });
+  }
+  function carStart() {
+    clearInterval(carTimer); const car = document.querySelector("[data-ncar]"); if (!car || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    carTimer = setInterval(() => {
+      const tr = document.querySelector("[data-ntrack]"); if (!tr || tr.children.length < 2) return clearInterval(carTimer);
+      if (document.hidden || Date.now() < carHold || car.matches(":hover") || car.querySelector(":focus-visible")) return;
+      carGo(carIndex(tr) + 1, true);
+    }, TURN);
+    car.addEventListener("pointerdown", () => carHold = Date.now() + 15000);
+    car.querySelector("[data-ntrack]").addEventListener("scroll", () => requestAnimationFrame(carDots), { passive: true });
+  }
   function news() {
-    const T = townOf(town), tabs = $("news-tabs"); if (!tabs) return;
-    tabs.innerHTML = LEVELS.map(([k, name]) => `<button type="button" role="tab" data-ntab="${k}" aria-selected="${k === ntab}" class="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay ${k === ntab ? "bg-ink text-paper" : "border border-ink/15 text-ink hover:border-ink/50"}">${name}</button>`).join("");
-    $("news-scope").innerHTML = ic(ntab === "international" ? "globe" : "map-pin", "h-4 w-4 text-clay") + `<span>${newsScope(ntab, T)}</span>`;
-    $("news-all").href = "news.html?tab=" + ntab;
-    const box = (h, more) => `<div class="flex w-full shrink-0 flex-col items-start justify-center rounded-[1.25rem] border-2 border-dashed border-ink/15 p-8 sm:col-span-2 lg:col-span-4">${h}${more || ""}</div>`;
-    if (!newsReady) return;
+    if (!$("news-list") || !newsReady) return;
+    const T = townOf(town), box = h => `<div class="flex flex-col items-start justify-center rounded-[1.25rem] border-2 border-dashed border-ink/15 p-8 sm:col-span-2 lg:col-span-4">${h}</div>`;
     if (newsFailed) { $("news-list").innerHTML = box(`<p class="text-sm text-muted-foreground">News couldn't load. Please check your internet and open the page again.</p>`); return; }
-    if (ntab === "local" && !T) {
-      $("news-list").innerHTML = box(`<p class="font-display text-2xl leading-tight text-ink">Which town are you in?</p><p class="mt-2 text-sm text-muted-foreground">Pick your town to see its local news. We'll remember it next time.</p>`,
-        `<div class="mt-5 flex flex-wrap gap-2.5">${TOWNS.filter(t => !t.sample).map(t => `<button type="button" data-news-town="${esc(t.slug)}" class="rounded-full border border-ink/20 px-5 py-2.5 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper">${esc(t.name)}</button>`).join("")}</div>`);
-      return;
-    }
-    const list = newsFor(ntab, T).slice(0, NEWS_SHOW);
-    const more = `<a href="news.html?tab=${ntab}" class="group flex w-[80%] shrink-0 snap-start flex-col items-start justify-end rounded-[1.25rem] border-2 border-dashed border-ink/15 p-6 text-ink transition-colors hover:border-ink/50 sm:w-auto"><span class="font-display text-2xl leading-tight">More news</span><span class="mt-2 text-sm leading-relaxed text-muted-foreground">Regional, national and world stories, sorted by topic.</span><span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-clay">See all news${ic("arrow-right", "h-4 w-4 transition-transform group-hover:translate-x-0.5")}</span></a>`;
-    $("news-list").innerHTML = list.length ? list.map(newsCard).join("") + (list.length < NEWS_SHOW ? more : "")
-      : box(`<p class="font-display text-xl leading-tight text-ink">No ${LEVELS.find(l => l[0] === ntab)[1].toLowerCase()} news yet today.</p><p class="mt-2 text-sm text-muted-foreground">Check back later, or look at the other tabs.</p>`);
+    const top = NEWS.filter(n => n.level !== "local" && (n.level !== "regional" || !T || !T.region || n.region === T.region)).slice(0, TOP_MAX);
+    const loc = T ? newsFor("local", T)[0] : null;
+    const tile = "flex w-[80%] shrink-0 snap-start flex-col rounded-[1.25rem] p-6 sm:w-auto";
+    const local = !T ? `<div class="${tile} justify-end border-2 border-dashed border-ink/15"><p class="font-display text-2xl leading-tight text-ink">Local news</p><p class="mt-2 text-sm text-muted-foreground">Which town are you in?</p>
+          <div class="mt-4 flex flex-wrap gap-2">${TOWNS.filter(t => !t.sample).map(t => `<button type="button" data-news-town="${esc(t.slug)}" class="rounded-full border border-ink/20 px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper">${esc(t.name)}</button>`).join("")}</div></div>`
+      : loc ? newsCard(loc, "Local")
+      : `<div class="${tile} justify-end bg-card ring-1 ring-ink/5"><span class="text-clay">${ic("map-pin", "h-5 w-5")}</span><p class="mt-4 font-display text-xl leading-tight text-ink">No ${esc(T.name)} news yet today.</p><p class="mt-2 text-sm text-muted-foreground">Check back later.</p></div>`;
+    const more = `<a href="news.html" class="group ${tile} justify-end border-2 border-dashed border-ink/15 text-ink transition-colors hover:border-ink/50"><span class="font-display text-2xl leading-tight">More news</span><span class="mt-2 text-sm leading-relaxed text-muted-foreground">Local, regional, national and world stories, sorted by topic.</span><span class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-clay">See all news${ic("arrow-right", "h-4 w-4 transition-transform group-hover:translate-x-0.5")}</span></a>`;
+    $("news-list").innerHTML = carousel(top, T) + `<div class="slide-row -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:contents">${local}${more}</div>`;
+    carStart();
   }
   async function loadNews() {
     try {
@@ -443,13 +476,11 @@
     newsReady = true; news();
   }
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-ntab]"); if (t) { ntab = t.dataset.ntab; try { sessionStorage.setItem(NTAB, ntab); } catch (x) {} news(); $("news-tabs").querySelector(`[data-ntab="${ntab}"]`).focus(); return; }
+    const sl = e.target.closest("[data-nslide]"); if (sl) { carHold = Date.now() + 15000; const tr = document.querySelector("[data-ntrack]"); return carGo(carIndex(tr) + Number(sl.dataset.nslide), true); }
+    const dt = e.target.closest("[data-ndot]"); if (dt) { carHold = Date.now() + 15000; return carGo(Number(dt.dataset.ndot), true); }
     const w = e.target.closest("[data-news-town]"); if (w) setTown(w.dataset.newsTown);
   });
-  $("news-tabs").addEventListener("keydown", e => {
-    if (!/^Arrow(Left|Right)$/.test(e.key)) return; const i = LEVELS.findIndex(l => l[0] === ntab), n = (i + (e.key === "ArrowRight" ? 1 : 3)) % 4;
-    e.preventDefault(); $("news-tabs").querySelector(`[data-ntab="${LEVELS[n][0]}"]`).click();
-  });
+  $("news-list").addEventListener("keydown", e => { if (/^Arrow(Left|Right)$/.test(e.key) && e.target.closest("[data-ncar]")) { const tr = document.querySelector("[data-ntrack]"); e.preventDefault(); carGo(carIndex(tr) + (e.key === "ArrowRight" ? 1 : -1), true); } });
 
   /* ---- Load everything ---- */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
