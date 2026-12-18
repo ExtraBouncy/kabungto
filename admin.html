@@ -327,8 +327,13 @@
     <!-- NOTICES -->
     <section class="tab" id="tab-notices">
       <div class="card">
-        <h2>Notices bar <button class="btn sm" data-add="notices">+ Add notice</button></h2>
-        <p class="intro">Short alerts at the top of the town page, like a power interruption or the last van. A notice hides by itself after its end time.</p>
+        <h2><span>Waiting for review <span class="pill warn" id="nrev-count">0</span></span></h2>
+        <p class="intro">Advisories found by Claude's morning check (power, water, roads, classes) for this town. Check the time and the place, then tap <b>Publish</b>. <b>Not now</b> keeps it hidden.</p>
+        <div class="rows" id="list-nrev"></div>
+      </div>
+      <div class="card">
+        <h2>Notices and advisories <button class="btn sm" data-add="notices">+ Add notice</button></h2>
+        <p class="intro">Short alerts for this town, like a power interruption, a water schedule or the last van. They show on the front page for visitors from this town, and hide by themselves after their end time.</p>
         <div class="rows" id="list-notices"></div>
       </div>
     </section>
@@ -459,7 +464,7 @@ const SITE_TAB = ["site", "Site settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM1
 const SOON = [["Stores", "M4 9l2-5h12l2 5M4 9h16v11H4z"]];
 const TEAM_TAB = ["team", "Team", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"];
 
-const KIND_NOTICE = [["power","Power"],["water","Water"],["transport","Transport"],["weather","Weather"],["general","General"]];
+const KIND_NOTICE = [["power","Power"],["water","Water"],["transport","Road / transport"],["classes","Class suspension"],["weather","Weather"],["general","General"]];
 const KIND_HOT = [["police","Police"],["fire","Fire"],["health","Health / Ambulance"],["disaster","Disaster (MDRRMO)"],["utility","Power / Water"],["other","Other"]];
 const VEHICLES = ["Tricycle","Van","Jeepney","Bus","Multicab","Habal-habal","Boat"];
 const HOT_PILL = { police:"blue", fire:"red", health:"", disaster:"warn", utility:"grey", other:"grey" };
@@ -475,12 +480,16 @@ const T = {
       { k:"kind", label:"Type", type:"select", opts:KIND_NOTICE, def:"general" },
       { row:[ { k:"starts_at", label:"Show from", type:"datetime", def:"now" },
               { k:"ends_at", label:"Hide after", type:"datetime", hint:"Empty = until you hide it" } ] },
-      { k:"is_published", label:"Show on the town page", type:"check", def:true }
+      { row:[ { k:"source_name", label:"Source", type:"text", hint:"e.g. DORELCO Facebook page" },
+              { k:"source_url", label:"Link to the advisory", type:"text", hint:"https://…" } ] },
+      { k:"is_published", label:"Show on the website", type:"check", def:true }
     ],
     show(r) {
       const st = noticeState(r);
-      return `<b>${esc(r.label)}</b><div class="l2">${esc(r.message)}</div>
-        <div class="l3"><span class="pill ${st[1]}">${st[0]}</span><span class="muted">${when(r)}</span></div>`;
+      return `<b>${esc(r.label)}</b> <span class="pill grey">${esc(label(KIND_NOTICE, r.kind))}</span><div class="l2">${esc(r.message)}</div>
+        <div class="l3"><span class="pill ${st[1]}">${st[0]}</span><span class="muted">${when(r)}</span></div>
+        ${r.source_name || r.source_url ? `<div class="l2">Source: ${/^https?:\/\//.test(r.source_url || "") ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--green);text-decoration:underline">${esc(r.source_name || r.source_url)} &#8599;</a>` : esc(r.source_name)}</div>` : ""}
+        ${r.added_by === "claude" ? `<div class="edited">Added by Claude</div>` : ""}`;
     }
   },
   hotlines: {
@@ -663,7 +672,8 @@ function showTab(id) {
 function who(id) { const m = team.find(t => t.user_id === id); return m ? (m.user_id === user.id ? "you" : (m.name || m.email)) : "a removed user"; }
 function edited(r) { return r.updated_by ? `<div class="edited">Last edited by ${esc(who(r.updated_by))} &middot; ${fmtDT(r.updated_at)}</div>` : ""; }
 function render(name) {
-  const rows = DATA[name], cfg = T[name];
+  const cfg = T[name], rows = name === "notices" ? DATA[name].filter(r => r.reviewed !== false) : DATA[name];
+  if (name === "notices") renderReview();
   $("list-" + name).innerHTML = rows.length ? rows.map((r, i) => `
     <div class="r ${r.is_published ? "" : "off"}">
       <div class="main">${cfg.show(r)}${edited(r)}</div>
@@ -698,6 +708,23 @@ document.addEventListener("change", async e => {
     DATA[name].find(r => r.id === id).is_published = e.target.checked;
     render(name); toast(e.target.checked ? "Shown on the town page" : "Hidden from the town page");
   } catch (err) { e.target.checked = !e.target.checked; fail(err); }
+});
+
+function renderReview() {
+  const list = DATA.notices.filter(r => r.reviewed === false);
+  $("nrev-count").textContent = list.length;
+  document.querySelectorAll('[data-tab="notices"]').forEach(b => { const c = b.querySelector(".nbadge"); if (c) c.remove(); if (list.length) b.insertAdjacentHTML("beforeend", `<em class="nbadge" style="margin-left:auto;font-style:normal;font-size:11px;font-weight:800;background:#fff4d6;color:#8a6410;border-radius:999px;padding:1px 7px">${list.length}</em>`); });
+  $("list-nrev").innerHTML = list.length ? list.map(r => `<div class="r nw"><div class="main">${T.notices.show(r)}</div>
+      <div class="acts"><button class="btn sm" data-nrpub="${r.id}">Publish</button><button class="btn sm ghost" data-nrno="${r.id}">Not now</button>
+        <button class="icon" title="Edit" data-edit="notices|${r.id}">${ico(I.edit)}</button>${isAdmin ? `<button class="icon del" title="Delete" data-del="notices|${r.id}">${ico(I.del)}</button>` : ""}</div></div>`).join("")
+    : `<div class="empty">Nothing to review for ${esc(townName())}.</div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-nrpub],[data-nrno]"); if (!b) return;
+  const id = b.dataset.nrpub || b.dataset.nrno, patch = b.dataset.nrpub ? { is_published: true, reviewed: true } : { reviewed: true };
+  b.disabled = true;
+  try { const [saved] = await q(sb.from("notices").update(patch).eq("id", id).select()); Object.assign(DATA.notices.find(r => r.id === id), saved); render("notices"); toast(b.dataset.nrpub ? "Published on the website" : "Kept hidden. You'll find it in the list below, switched off."); }
+  catch (err) { b.disabled = false; fail(err); }
 });
 
 async function removeRow(name, row) {
@@ -791,6 +818,8 @@ async function save(e) {
     err.textContent = `"Hide after" must be later than "Show from".`; return;
   }
   if (name === "notices" && !rec.starts_at) rec.starts_at = new Date().toISOString();
+  if (name === "notices" && rec.source_url && !/^https?:\/\//i.test(rec.source_url)) { err.textContent = "The link should start with https://"; return; }
+  if (name === "notices" && row && row.reviewed === false && rec.is_published) rec.reviewed = true;
   if (name === "trips" && !rec.days) rec.days = "Daily";
   $("f-save").disabled = true; err.textContent = "";
   try {

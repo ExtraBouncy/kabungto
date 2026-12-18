@@ -10,6 +10,13 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.37.0 — 2026-12-18 · News in order of closeness, and town advisories
+- **Front page news follows the visitor's town:** the carousel now goes Town → Province → Region → Philippines → World. A closer story goes first only while it's fresh (3 days for the town, 2 for province and region, 1 for national and world), then moves behind the fresh ones. At most 2 national and 1 world story. Each slide shows where it's from (e.g. Dagami, Leyte, Eastern Visayas).
+- **Advisory card:** an active power, water, road or class advisory for the visitor's town shows beside the carousel (above it on phones), with the time, the message, the source and "Also today" for other advisories. With none: "No advisories in <town> today" and a link to the town's hotlines.
+- **Admin → Notices:** new "Waiting for review" list (Publish / Not now) for advisories found by Claude's morning check; notices get a source and a link; new type "Class suspension".
+- The town page is unchanged (its advisories box is on hold).
+- Database: migration 29 (notices: source_name, source_url, added_by, reviewed; type "classes").
+
 ## v0.36.1 — 2026-12-18 · News as a carousel
 - **Front page news is now a big turning carousel** (like the Windows news widget): the newest Regional (the visitor's region), National and World stories take turns every 7 seconds. Back / Next buttons and dots; swipe on phones. It stops turning while the mouse is on it or after a tap, and doesn't move for visitors who turn off motion on their phone or computer.
 - Dark slides with a big faint topic icon (no photos).
