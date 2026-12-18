@@ -10,6 +10,17 @@ The current version is also written in `js/config.js` (`version`).
 
 ---
 
+## v0.36.0 — 2026-12-18 · News on the front page
+- **New "News today" section right under the top of the front page**, with four tabs: Local, Regional, National, International. Local shows the visitor's town and province, Regional shows their region (Dagami = Eastern Visayas, Region 8). Each card has a topic, a short headline and summary in our own words, the source, how long ago, and opens the original story on the source's website.
+- **New page `news.html`** with every story of the week, by tab and by topic. A "News" link was added to the menu.
+- **"What this is" moved lower**, below the Featured places, in a light card, so returning visitors see the news first.
+- **Admin page → new News tab** (editors and admins), for the whole website:
+  - **Waiting for review:** drafts written by Claude's morning check (or added by the team). Publish, Not now, Edit; admins can delete.
+  - **Sources:** paste a website address; choose level, area and topic; switch it on or off. Facebook links get a warning (they can't be read automatically).
+  - **On the website:** published stories, with Unpublish. Stories stay a week, then drop off by themselves (setting `news_days`).
+- 10 sample stories (marked "Sample", with example.com links) to show how it looks. Delete them before launch.
+- Database: migration 28 (tables news_categories, news_sources, news_items; towns.region; setting news_days) and 28b (publishing again starts a fresh week).
+
 ## v0.35.0 — 2026-12-17 · A more elegant clinic page
 - **Clinic page redesigned** after the PrimeHealth design: large two-color headline beside a tall clinic photo, thin lines, lots of white space, and its own fonts (Inter Tight, Inter, IBM Plex Mono).
 - **No more Add buttons.** Services are numbered and open to a clean price list. Patients tap "Ask for a schedule"; in the form they can tick the tests or services they need, and the ticked ones go in the message to the clinic.

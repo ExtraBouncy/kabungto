@@ -136,6 +136,11 @@
   .big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .big .row-btns{margin-top:0}
   /* Posts */
+  .nw .acts{flex-wrap:wrap;justify-content:flex-end}
+  .nw .main a.src{color:var(--green);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+  .nw .main .sum{font-size:13px;margin-top:3px;color:var(--ink)}
+  .fbwarn{display:none;margin:-4px 0 12px;border-radius:10px;padding:8px 11px;font-size:12.5px;background:#fff4d6;border:1px solid #f0c96a}
+  .fbwarn.show{display:block}
   .pfilter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
   .pfilter button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
   .pfilter button.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -294,6 +299,31 @@
       </div>
     </section>
 
+    <!-- NEWS (whole website, editors and admins) -->
+    <section class="tab" id="tab-news">
+      <div class="note"><b>How it works:</b> add the website address of a trusted news source under <b>Sources</b>. Every morning Claude reads the sources that are <b>On</b> and writes short stories in our own words as drafts. Nothing shows on the website until you tap <b>Publish</b>. You can also paste a post to Claude in a chat, or add a story yourself.</div>
+      <div class="card">
+        <h2><span>Waiting for review <span class="pill warn" id="nw-count">0</span></span> <button class="btn sm" id="nw-add">+ Add story</button></h2>
+        <p class="intro">Check each story: is the headline right, and is it in our own words? Then tap <b>Publish</b>. <b>Not now</b> hides it without deleting.</p>
+        <div class="rows" id="list-nreview"></div>
+      </div>
+      <div class="card">
+        <h2>Sources <button class="btn sm" id="ns-add">+ Add source</button></h2>
+        <p class="intro">Websites Claude reads every morning (news sites, government pages, PAGASA…). Switch a source <b>off</b> to skip it. Facebook pages can't be read automatically: paste their posts to Claude instead.</p>
+        <form id="ns-quick" style="display:flex;gap:8px;margin:4px 0 6px" novalidate>
+          <input id="ns-url" type="url" inputmode="url" placeholder="Paste a website address, e.g. https://pia.gov.ph/…" style="flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px">
+          <button class="btn sm">Add</button>
+        </form>
+        <div class="rows" id="list-nsources"></div>
+      </div>
+      <div class="card">
+        <h2>On the website</h2>
+        <p class="intro">Published stories stay for a week, then drop off by themselves. <b>Unpublish</b> takes one off right away.</p>
+        <div class="pfilter" id="nfilter"></div>
+        <div class="rows" id="list-npub"></div>
+      </div>
+    </section>
+
     <!-- NOTICES -->
     <section class="tab" id="tab-notices">
       <div class="card">
@@ -420,6 +450,7 @@ const I = {
 const TABS = [
   ["town", "Town page", "M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6", "Town"],
   ["posts", "Posts", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
+  ["news", "News", "M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3M11 8h6M11 12h6M11 16h4"],
   ["notices", "Notices", "M12 3l9 16H3zM12 10v4M12 17h.01"],
   ["hotlines", "Hotlines", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"],
   ["fares", "Fares & trips", "M3 7h18v9H3zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01M3 11h18", "Fares"]
@@ -576,6 +607,7 @@ async function load() {
     setTown(e.target.value);
   });
   renderSite();
+  loadNews().catch(fail);
   buildNav();
   await loadTown();
   $("gate").classList.add("hide");
@@ -621,7 +653,7 @@ function showTab(id) {
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + id));
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
   $("title").textContent = myTabs().find(t => t[0] === id)[1];
-  $("view-town").classList.toggle("hide", id === "team" || id === "site");
+  $("view-town").classList.toggle("hide", id === "team" || id === "site" || id === "news");
   $("sub").textContent = subFor(id);
   history.replaceState(null, "", "#" + id);
   window.scrollTo(0, 0);
@@ -775,13 +807,174 @@ async function save(e) {
   } catch (x) { $("f-save").disabled = false; err.textContent = K.friendlyError(x); console.error(x); }
 }
 
+
+/* ---------- NEWS: sources, review queue and published stories (whole website) ---------- */
+const LEVEL = [["local","Local"],["regional","Regional"],["national","National"],["international","International"]];
+const isFB = u => /(^|\/\/|\.)(facebook\.com|fb\.com|fb\.watch|m\.me)(\/|$)/i.test(u || "");
+const okUrl = u => /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u || "");
+let NS = [], NI = [], NC = [], nfil = "published";
+async function loadNews() {
+  [NS, NI, NC] = await Promise.all([
+    q(sb.from("news_sources").select("*").order("level").order("name")),
+    q(sb.from("news_items").select("*").order("created_at", { ascending: false }).limit(300)),
+    q(sb.from("news_categories").select("*").order("sort"))]);
+  renderNews();
+}
+function regions() { return [...new Set(towns.map(t => t.region).filter(Boolean).concat(NS.map(s => s.region), NI.map(n => n.region)).filter(Boolean))].sort(); }
+function provinces() { return [...new Set(towns.map(t => t.province).filter(Boolean))].sort(); }
+function areaOf(r) {
+  if (r.level === "local") { const t = towns.find(x => x.id === r.town_id); return t ? t.name + ", " + t.province : r.province ? "All of " + r.province : "No area"; }
+  if (r.level === "regional") return r.region || "No region";
+  return r.level === "national" ? "Philippines" : "World";
+}
+function areaValue(r) { return r.level === "local" ? (r.town_id ? "t:" + r.town_id : r.province ? "p:" + r.province : "") : r.level === "regional" ? (r.region ? "r:" + r.region : "") : ""; }
+function areaOptions(level, v) {
+  const o = level === "local" ? towns.map(t => ["t:" + t.id, `${t.name}, ${t.province} (town)`]).concat(provinces().map(p => ["p:" + p, `All of ${p} (province)`]))
+    : level === "regional" ? regions().map(x => ["r:" + x, x]) : [];
+  return `<option value="">Choose…</option>` + o.map(x => `<option value="${esc(x[0])}" ${x[0] === v ? "selected" : ""}>${esc(x[1])}</option>`).join("");
+}
+function setArea(rec, level, v) {
+  rec.town_id = null; rec.province = null; rec.region = null;
+  if (level === "local" && v.startsWith("t:")) { rec.town_id = v.slice(2); rec.province = (towns.find(t => t.id === rec.town_id) || {}).province || null; }
+  if (level === "local" && v.startsWith("p:")) rec.province = v.slice(2);
+  if (level === "regional" && v.startsWith("r:")) rec.region = v.slice(2);
+}
+const catLabel = c => { const x = NC.find(y => y.code === c); return x ? x.name : ""; };
+const levelPill = r => `<span class="pill blue">${label(LEVEL, r.level)}</span><span class="muted">${esc(areaOf(r))}</span>`;
+function renderNews() {
+  if (!$("list-nreview")) return;
+  const review = NI.filter(n => n.status === "draft");
+  $("nw-count").textContent = review.length;
+  const tab = TABS.find(t => t[0] === "news"); if (tab) document.querySelectorAll('[data-tab="news"]').forEach(b => { const c = b.querySelector(".nbadge"); if (c) c.remove(); if (review.length) b.insertAdjacentHTML("beforeend", `<em class="nbadge" style="margin-left:auto;font-style:normal;font-size:11px;font-weight:800;background:#fff4d6;color:#8a6410;border-radius:999px;padding:1px 7px">${review.length}</em>`); });
+  const story = (n, acts) => `<div class="r nw ${n.status === "hidden" ? "off" : ""}"><div class="main">
+      <b>${esc(n.title)}</b>${n.is_sample ? ` <span class="pill grey">Sample</span>` : ""}
+      ${n.summary ? `<div class="sum">${esc(n.summary)}</div>` : ""}
+      <div class="l3">${levelPill(n)}${n.category_code ? `<span class="pill grey">${esc(catLabel(n.category_code))}</span>` : ""}</div>
+      <div class="l2">Source: ${n.url ? `<a class="src" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.source_name)} &#8599;</a>` : esc(n.source_name)}</div>
+      <div class="edited">${n.added_by === "claude" ? "Added by Claude" : "Added by the team"} &middot; ${fmtDT(n.created_at)}${n.status === "published" ? ` &middot; ${n.expires_at ? "on the website until " + fmtDate(n.expires_at) : "stays until unpublished"}` : ""}${n.updated_by ? ` &middot; last edited by ${esc(who(n.updated_by))}` : ""}</div></div>
+    <div class="acts">${acts}<button class="icon" title="Edit" data-nedit="${n.id}">${ico(I.edit)}</button>${isAdmin ? `<button class="icon del" title="Delete" data-ndel="${n.id}">${ico(I.del)}</button>` : ""}</div></div>`;
+  $("list-nreview").innerHTML = review.length ? review.map(n => story(n, `<button class="btn sm" data-npub="${n.id}">Publish</button><button class="btn sm ghost" data-nhide="${n.id}">Not now</button>`)).join("")
+    : `<div class="empty">Nothing to review. New drafts from Claude show up here every morning.</div>`;
+  const live = n => !n.expires_at || new Date(n.expires_at) > new Date();
+  const groups = { published: NI.filter(n => n.status === "published" && live(n)), hidden: NI.filter(n => n.status === "hidden" || (n.status === "published" && !live(n))) };
+  $("nfilter").innerHTML = [["published", "On the website"], ["hidden", "Hidden or expired"]].map(x => `<button data-nfil="${x[0]}" class="${x[0] === nfil ? "on" : ""}">${x[1]} (${groups[x[0]].length})</button>`).join("");
+  const pub = groups[nfil];
+  $("list-npub").innerHTML = pub.length ? pub.map(n => story(n, n.status === "published" && live(n) ? `<button class="btn sm ghost" data-nunpub="${n.id}">Unpublish</button>` : `<button class="btn sm ghost" data-npub="${n.id}">Publish again</button>`)).join("")
+    : `<div class="empty">${nfil === "published" ? "No stories on the website right now." : "Nothing hidden."}</div>`;
+  $("list-nsources").innerHTML = NS.length ? NS.map(s => {
+    const n = NI.filter(x => x.source_id === s.id).length;
+    return `<div class="r nw ${s.is_active ? "" : "off"}"><div class="main">
+      <b>${esc(s.name)}</b>${isFB(s.url) ? ` <span class="pill warn">Facebook: paste posts to Claude</span>` : ""}
+      <div class="l2"><a class="src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a></div>
+      <div class="l3">${levelPill(s)}${s.category_code ? `<span class="pill grey">${esc(catLabel(s.category_code))}</span>` : `<span class="pill grey">Any topic</span>`}</div>
+      <div class="edited">${s.last_checked_at ? "Last checked " + fmtDT(s.last_checked_at) : "Not checked yet"} &middot; ${n} ${n === 1 ? "story" : "stories"}${s.notes ? " &middot; " + esc(s.notes) : ""}</div></div>
+      <div class="acts"><label class="sw" title="Claude reads this source every morning"><input type="checkbox" ${s.is_active ? "checked" : ""} data-nson="${s.id}"><span></span></label>
+        <button class="icon" title="Edit" data-nsedit="${s.id}">${ico(I.edit)}</button>${isAdmin ? `<button class="icon del" title="Delete" data-nsdel="${s.id}">${ico(I.del)}</button>` : ""}</div></div>`;
+  }).join("") : `<div class="empty">No sources yet. Paste the address of a trusted news website above.</div>`;
+}
+
+/* One form for sources and stories */
+function newsForm(kind, row, preset) {
+  const r = row || Object.assign({ level: "local", is_active: true }, preset || {}), src = kind === "source";
+  const cats = `<option value="">${src ? "Any topic" : "Choose…"}</option>` + NC.filter(c => c.is_active || c.code === r.category_code).map(c => `<option value="${c.code}" ${c.code === r.category_code ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  form = { news: kind, row };
+  $("sheet").innerHTML = `<h3>${row ? "Edit" : "Add"} ${src ? "news source" : "story"} <span class="muted" style="font-weight:500">· whole website</span></h3>
+    <form id="f" novalidate>
+      ${src ? `<label class="f">Website address <span class="hint">Copy it from the browser's address bar</span><input type="url" name="url" inputmode="url" value="${esc(r.url || "")}" required></label>
+        <div class="fbwarn" id="fbw">This is a Facebook link. Facebook pages can't be read automatically, so Claude will skip it in the morning check. You can still save it as a reminder, and paste its posts to Claude in a chat.</div>
+        <label class="f">Name <span class="hint">e.g. PIA Region 8, GMA Regional TV, PAGASA</span><input name="name" value="${esc(r.name || "")}" required></label>`
+      : `<label class="f">Headline <span class="hint">Short, in our own words</span><input name="title" maxlength="140" value="${esc(r.title || "")}" required></label>
+        <label class="f">Summary <span class="hint">1 or 2 sentences in our own words. Never copy their article.</span><textarea name="summary" maxlength="400">${esc(r.summary || "")}</textarea></label>
+        <div class="grid2"><label class="f">Source name <span class="hint">e.g. GMA News Online</span><input name="source_name" value="${esc(r.source_name || "")}" required></label>
+        <label class="f">Link to the story <span class="hint">Opens their website</span><input type="url" name="url" inputmode="url" value="${esc(r.url || "")}"></label></div>`}
+      <div class="grid2">
+        <label class="f">Level<select name="level">${LEVEL.map(l => `<option value="${l[0]}" ${l[0] === r.level ? "selected" : ""}>${l[1]}</option>`).join("")}</select></label>
+        <label class="f" id="f-area">Area <span class="hint" id="f-area-hint"></span><select name="area"></select></label>
+      </div>
+      <label class="f">Topic<select name="category_code">${cats}</select></label>
+      ${src ? `<label class="f">Notes <span class="hint">Optional, e.g. "only the Leyte posts"</span><input name="notes" value="${esc(r.notes || "")}"></label>
+        <label class="chk"><input type="checkbox" name="is_active" ${r.is_active ? "checked" : ""}>On: Claude reads it every morning</label>` : ""}
+      <div class="err" id="f-err"></div>
+      <div class="sacts"><button type="button" class="btn ghost" id="f-cancel">Cancel</button>${src ? `<button class="btn" id="f-save">${row ? "Save changes" : "Add source"}</button>`
+        : `<button class="btn ghost" id="f-save" data-as="draft">${row && row.status === "published" ? "Save" : "Save as draft"}</button>${row && row.status === "published" ? "" : `<button class="btn" data-as="published">Publish</button>`}`}</div>
+    </form>`;
+  const f = $("f"), area = () => { const lv = f.elements.level.value, has = lv === "local" || lv === "regional"; $("f-area").classList.toggle("hide", !has);
+    f.elements.area.innerHTML = areaOptions(lv, lv === r.level ? areaValue(r) : ""); $("f-area-hint").textContent = lv === "local" ? "A town, or a whole province" : "Which region"; };
+  f.elements.level.onchange = area; area();
+  if (src) { const w = () => $("fbw").classList.toggle("show", isFB(f.elements.url.value)); f.elements.url.oninput = w; w(); }
+  $("modal").classList.add("show"); $("f-cancel").onclick = closeForm;
+  f.onsubmit = e => { e.preventDefault(); saveNews((e.submitter && e.submitter.dataset.as) || "draft"); };
+  const first = f.querySelector("input"); if (first && matchMedia("(min-width:761px)").matches) first.focus();
+}
+async function saveNews(as) {
+  const { news: kind, row } = form, f = $("f"), err = $("f-err"), el = f.elements, rec = {};
+  const val = k => el[k] ? el[k].value.trim() : "";
+  const need = (k, name) => { if (!val(k)) { err.textContent = `Please fill in "${name}".`; el[k].focus(); return true; } };
+  if (kind === "source") {
+    if (need("url", "Website address") || need("name", "Name")) return;
+    if (!okUrl(val("url"))) { err.textContent = "The website address should start with https://"; el.url.focus(); return; }
+    Object.assign(rec, { url: val("url"), name: val("name"), notes: val("notes") || null, is_active: el.is_active.checked });
+  } else {
+    if (need("title", "Headline") || need("source_name", "Source name")) return;
+    if (val("url") && !okUrl(val("url"))) { err.textContent = "The link should start with https://"; el.url.focus(); return; }
+    Object.assign(rec, { title: val("title"), summary: val("summary") || null, source_name: val("source_name"), url: val("url") || null });
+    if (as === "published" || !row || row.status !== "published") rec.status = as;
+    if (as === "published" && (!row || row.status !== "published")) { rec.published_at = null; rec.expires_at = null; }   // a fresh week on the website
+  }
+  rec.level = el.level.value; rec.category_code = val("category_code") || null;
+  setArea(rec, rec.level, val("area"));
+  if ((rec.level === "local" || rec.level === "regional") && !val("area")) { err.textContent = `Please choose the area for ${rec.level} ${kind === "source" ? "sources" : "stories"}.`; el.area.focus(); return; }
+  const table = kind === "source" ? "news_sources" : "news_items", list = kind === "source" ? NS : NI;
+  f.querySelectorAll(".sacts .btn").forEach(b => b.disabled = true); err.textContent = "";
+  try {
+    if (row) { const [saved] = await q(sb.from(table).update(rec).eq("id", row.id).select()); Object.assign(row, saved); }
+    else { const [saved] = await q(sb.from(table).insert(rec).select()); list.unshift(saved); }
+    closeForm(); renderNews(); toast(kind === "source" ? (row ? "Saved" : "Source added") : rec.status === "published" ? "Published on the website" : "Saved");
+  } catch (x) {
+    f.querySelectorAll(".sacts .btn").forEach(b => b.disabled = false);
+    err.textContent = /duplicate|unique/i.test(x.message || "") ? (kind === "source" ? "This website is already in your sources." : "A story with this link is already saved.") : K.friendlyError(x); console.error(x);
+  }
+}
+async function setNews(id, patch, msg) {
+  const n = NI.find(x => x.id === id); if (!n) return;
+  const [saved] = await q(sb.from("news_items").update(patch).eq("id", id).select()); Object.assign(n, saved); renderNews(); toast(msg);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-npub],[data-nhide],[data-nunpub],[data-nedit],[data-ndel],[data-nsedit],[data-nsdel],[data-nfil],#nw-add,#ns-add");
+  if (!b) return;
+  try {
+    if (b.id === "nw-add") return newsForm("story", null);
+    if (b.id === "ns-add") return newsForm("source", null);
+    if (b.dataset.nfil) { nfil = b.dataset.nfil; return renderNews(); }
+    if (b.dataset.npub) { b.disabled = true; return setNews(b.dataset.npub, { status: "published", published_at: null, expires_at: null }, "Published on the website"); }   // the database sets the date and the week on the website
+    if (b.dataset.nhide) return setNews(b.dataset.nhide, { status: "hidden" }, "Hidden. You'll find it under \"Hidden or expired\".");
+    if (b.dataset.nunpub) return setNews(b.dataset.nunpub, { status: "hidden" }, "Taken off the website");
+    if (b.dataset.nedit) return newsForm("story", NI.find(x => x.id === b.dataset.nedit));
+    if (b.dataset.nsedit) return newsForm("source", NS.find(x => x.id === b.dataset.nsedit));
+    if (b.dataset.ndel) { const n = NI.find(x => x.id === b.dataset.ndel); if (!confirm(`Delete this story?\n\n${n.title}\n\nThis can't be undone. (To keep it, tap Not now or Unpublish instead.)`)) return;
+      await q(sb.from("news_items").delete().eq("id", n.id)); NI = NI.filter(x => x !== n); renderNews(); return toast("Deleted"); }
+    if (b.dataset.nsdel) { const s = NS.find(x => x.id === b.dataset.nsdel); if (!confirm(`Delete this source?\n\n${s.name}\n\nIts stories stay. (To pause it, switch it off instead.)`)) return;
+      await q(sb.from("news_sources").delete().eq("id", s.id)); NS = NS.filter(x => x !== s); renderNews(); return toast("Deleted"); }
+  } catch (err) { b.disabled = false; fail(err); }
+});
+document.addEventListener("change", async e => {
+  const id = e.target.dataset.nson; if (!id) return;
+  try { const [saved] = await q(sb.from("news_sources").update({ is_active: e.target.checked }).eq("id", id).select()); Object.assign(NS.find(x => x.id === id), saved); renderNews(); toast(e.target.checked ? "On: Claude reads it every morning" : "Off: skipped in the morning check"); }
+  catch (err) { e.target.checked = !e.target.checked; fail(err); }
+});
+$("ns-quick").addEventListener("submit", e => {
+  e.preventDefault(); let u = $("ns-url").value.trim(); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+  let name = ""; try { name = new URL(u).hostname.replace(/^www\./, ""); } catch (x) {}
+  newsForm("source", null, { url: u, name }); $("ns-url").value = "";
+});
+
 /* ---------- town page (cover, logo, welcome text, details) ---------- */
 const MEDIA = "site-media";
 // width, height, "photo" (JPEG, white background) or "logo" (keeps a clear background)
 const SHAPES = { pcover: [1200, 630, "photo"], cover: [1800, 900, "photo"], tlogo: [400, 400, "logo"], slogo: [400, 400, "logo"] };
 function setting(k) { const r = settings.find(x => x.key === k); return r ? r.value : null; }
 function curTown() { return towns.find(t => t.id === townId) || {}; }
-function subFor(id) { return id === "team" ? "Everyone who can edit Kabungto" : id === "site" ? "For the whole website" : townName(); }
+function subFor(id) { return id === "team" ? "Everyone who can edit Kabungto" : id === "site" || id === "news" ? "For the whole website" : townName(); }
 function townOptions() {
   const opts = towns.map(t => `<option value="${t.id}">${esc(t.name)}${t.is_active ? "" : " (hidden)"}</option>`).join("")
     + (isAdmin ? `<option value="__add">+ Add town…</option>` : "");
